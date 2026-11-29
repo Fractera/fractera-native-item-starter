@@ -131,6 +131,7 @@ export function rootPage(opts: { segments: string[]; subPath: string; titleInBod
       // 340-2: закрытые ветки (кабинеты, гость) закрыты от поиска своим layout; страница обязана это знать, иначе печатает
       // набор hreflang, который поисковик не учтёт (сторож: noindex-with-hreflang).
       closedBranch: !isPublic(opts.segments),
+      noindex: page.meta.noindex === true,
       meta: { subPath: opts.subPath, ogImage: ogImageOf(page.meta.ogImage, opts.segments, opts.subPath), service: page.meta.service },
       resolve: (lang) => contentOf(page, lang, opts.segments),
       // 423: виджеты ветки рисуются там, где стоят в последовательности `body`.
@@ -179,6 +180,7 @@ export function childRoute(opts: { segments: string[]; subPath: string; widgets?
     const factory = createContentPage({
       data: { overrides: page.overrides },
       closedBranch: !isPublic(opts.segments),
+      noindex: page.meta.noindex === true,
       meta: { subPath: `${opts.subPath}/${slug}`, ogImage: ogImageOf(page.meta.ogImage, opts.segments, `${opts.subPath}/${slug}`), service: page.meta.service },
       resolve: (lang) => contentOf(page, lang, opts.segments),
       widgets: opts.widgets,

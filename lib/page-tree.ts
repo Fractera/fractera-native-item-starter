@@ -28,6 +28,9 @@ export type PageMeta = {
   bare?: boolean
   /** Картинка для соцсетей. */
   ogImage?: string
+  /** 868-3: the page is closed to search engines (`robots: noindex, follow`, no hreflang) whatever the site settings say — a page of
+   *  an element with no public face (a helper of the node, its start page for the architect). */
+  noindex?: boolean
   /** 431: страница предлагает услугу — разметка schema.org `Service` вместо `Article`. Название и описание — слова страницы
    *  на её языке; здесь только то, что не переводится. Нет поля — обычная статья. */
   service?: ServiceMeta
