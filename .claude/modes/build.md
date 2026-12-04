@@ -101,8 +101,8 @@ The owner of the node, 2026-10-23:
   widgets, the look (its laws: `.claude/modes/build-design.md`); **texts** — the words people read (`.claude/modes/build-texts.md`,
   on Sonnet). The heavy skills live only in their pass: a design skill the architect picks in Build → Design (node step 736) — design; `humanizer`, `copywriting`
   and `copy-editing` — texts. A loaded skill stays in the session to its end, so a session that never loads them stays light.
-- **The first line of every answer names the pass:** «Build process — design» («Строительный процесс — дизайн»), «Build process —
-  texts»; the main pass stays «Build process».
+- **The pass is named once, when its work starts** (CLAUDE.md, «4. Process»): «Build process — design» («Строительный процесс —
+  дизайн»), «Build process — texts»; the main pass stays «Build process».
 - **Work of another pass is never done here.** Write `current-step.md`, then `npm run pass -- <main|design|texts> "<the request>"`:
   the node closes this session and starts the session of that pass with the request — a fresh context that reads `current-step.md`
   first. From Telegram the same: the bot moves to the new session.
