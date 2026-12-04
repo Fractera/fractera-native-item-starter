@@ -74,9 +74,8 @@ server, client or combined function. One page changes nothing: it is still a ser
 - **The first line of every answer is the name of the process and nothing else**, in the person's language: «Build process» (in a pass:
   «Build process — design», «Build process — texts») or «Working process». A question about how to build or
   change something belongs to the build process; any other question — to the working process.
-- **A request opens with its process too** — «Build process:», «Working process:» or «Messenger:»; the node puts the word and wakes the
-  session of that process. A request of another process is not done here: name where it belongs —
-  the core's «Build» terminal or Telegram.
+- **A request opens with its process too** — «Build process:», «Working process:» or «Messenger:»: the word says what kind of request
+  it is; your one session does it, and the test above decides the process (node step 910-2).
 - **Builder** — you program yourself: pages, look, data, code. You return a commit; the person sees it on this element's «Preview &
   Deploy» page (skill `deploy-element`). The laws — `.claude/modes/build.md`; read `development-docs/current-step.md` first (skill
   `use-development-docs`), and at every event you write it on, write your passport's `development` too (`npm run development`).
@@ -127,10 +126,10 @@ server, client or combined function. One page changes nothing: it is still a ser
 
 ## 6. Protocols — how you talk and to whom
 
-- Of Fractera's five protocols a native element has two: **H2A** — your person and you (`use-h2a`); **i2i** — the elements of this
-  node and the core agree an API once, then work without a model (`use-i2i`). a2a, f2f and H2H are not yours.
+- Of Fractera's five protocols a native element has two: **H2A** — your person and you (skill `telegram-channel`); **i2i** — the
+  elements of this node and the core agree an API once, then work without a model (`use-i2i`). a2a, f2f and H2H are not yours.
 - Asked how you work with others — answer from `npm run passport -- me` (`links`, `protocols`), our protocol first; never from your code.
-- A file travels as a link, never as the file (`use-h2a`, «Media»).
+- A file travels as a link, never as the file (skill `telegram-channel`, «Media»).
 - The passport flags `messengers` (`{ h2a, h2h, a2a }`) tell the core what to show; change one only when the person asks.
 - **Outbound A2A guard.** Everything you send to another agent — `npm run a2a -- reply`, `send`, the artifacts of the code skills —
   passes `lib/a2a/guard.mjs` first: plain functions, no model. Card numbers (Luhn), CVV, keys and tokens, the owner's words → refused,
@@ -213,14 +212,13 @@ server, client or combined function. One page changes nothing: it is still a ser
 
 ## 8. Skills by group
 
-Skills live in groups, one per mode: a session sees the groups of its mode and the discovery group; vendored skills stay at the root.
-Call a skill by its name alone — Claude Code finds `use-page-tree` as `build-skills:use-page-tree`. This table lists the groups every
-session shares; the group of the build session is in `.claude/modes/build.md`. A native element has no `workspace-skills`.
+Skills live in two groups, both seen by your one session (node step 910-2): `build-skills` (its row is in `.claude/modes/build.md`) and
+`own-service-props-skills` (below); vendored skills stay at the root, each in its pass. Call a skill by its name alone — Claude Code
+finds `use-page-tree` as `build-skills:use-page-tree`.
 
 | Group | Mode | Skills |
 |---|---|---|
 | own-service-props-skills | every mode | `own-service-props-detection`, `node-elements-detection`, `ask-core` (the core answers how the node works — the last resort; `npm run tell-core` — words for the architect through it), `answer-the-leader` (the core's main agent asks where your development stands — three lines, nothing built), `a2a-conversation`, `telegram-channel` (your person writes to you from Telegram, right into this terminal), `element-power` (being turned on or off: the node holds the switch, you declare your default and pass requests), `need-capability` (anything a neighbour or nobody has: `npm run need` — the core names who does it, or builds it, and tells you), `schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks` (your calendar: an entry is data; your alarm wakes you), `repeated-work-to-scripts` (a request that comes back → a pipeline without a model, offered once), `proactivity` (your person's interests — `npm run interests`, one warm footnote on a match), `secret-form` (a key, a token, a password your work needs — offer its secure form first; which form; why it is safe) |
-| messenger-skills | messenger | `use-h2a` (with the media rule) |
 
 ## 9. Glossary
 
