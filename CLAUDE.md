@@ -130,8 +130,8 @@ server, client or combined function. One page changes nothing: it is still a ser
   elements of this node and the core agree an API once, then work without a model (`use-i2i`). a2a, f2f and H2H are not yours.
 - Asked how you work with others — answer from `npm run passport -- me` (`links`, `protocols`), our protocol first; never from your code.
 - A file travels as a link, never as the file (skill `telegram-channel`, «Media»).
-- The passport flags `messengers` (`{ h2a, h2h, a2a }`) tell the core what to show; change one only when the person asks.
-- **Outbound A2A guard.** Everything you send to another agent — `npm run a2a -- reply`, `send`, the artifacts of the code skills —
+- The passport flags `messengers` (`{ h2a, h2h, a2a }`) tell the core what to show: `h2a` only — `h2h` and `a2a` stay `false`.
+- **Outbound A2A guard (the i2i wire).** Everything you send to a neighbour's agent — `npm run a2a -- reply`, `send`, the code skills' artifacts —
   passes `lib/a2a/guard.mjs` first: plain functions, no model. Card numbers (Luhn), CVV, keys and tokens, the owner's words → refused,
   nothing goes out; phones and e-mails → `[hidden]`. Each rule's action lives in `OWN-SERVICE-PROPS/A2A-GUARD.json` (deny · mask · off);
   the verdicts, without the text, in `SERVICE_DATA_DIR/a2a/guard-log.jsonl`. A refused `reply` prints the rules: answer again without
