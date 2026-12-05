@@ -110,7 +110,7 @@ The test is one question: **does it change what the product does for someone?** 
    recommendation. At the last level: the counts per level and one question — deeper everywhere, in one branch, or on to the versions.
    **Every turn ends with `npm run quiz:tree`** (numbered, ✓ the person · ◇ you · ○ open) — whole up to 40 branches; a bigger tree: its
    modules, what is open, and your line on what this turn changed — and the link to your quiz page in the core (`<the node's architect
-   address>/<lang>/<your id>/product-design/quiz`, «Скачать результат» there gives the PDF): the person corrects by number — «for
+   address>/<lang>/<your id>/build/product-design/quiz`, «Скачать результат» there gives the PDF): the person corrects by number — «for
    2.3.4 add …» lands exactly in 2.3.4. Before you say a
    revision or a PDF is ready, read it yourself: `npm run quiz:pdf` saves the same PDF the person downloads (your own key, your quiz
    only) — never ask them to send it to you.
