@@ -41,6 +41,7 @@ provider — is its own.
 - **One line of the node's ledger per paid call** (`lib/usage-ledger.cjs`, `npm run money` in the core): for whom, whose key paid —
   never the key, the prompt or the answer.
 - Optional: the caller's own settings (not secret), set through a door of yours.
+- A settings screen says only `keyState()` (lib/callers): whether the owner's key is set and how many callers gave their own — never a key.
 
 ## Build it
 1. The integration and `spends` in the card → `npm run check:passport` (the core's rule) prints no violation.
