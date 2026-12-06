@@ -6,8 +6,8 @@ description: >
   line per call. Load before building a door that spends money or keeps a caller's history, and when a caller asks to pay with its own key.
 ---
 
-<!-- PROOF · NOT PROVEN yet: written 2026-12-06 (core step 920-1); the card rule is proven by the core's samples
-     (scripts/passport-payer.test.mjs), the code skeleton and its guard come in 920-2 and 920-3 -->
+<!-- PROOF · NOT PROVEN live yet: written 2026-12-06 (core step 920-1..3); proven by samples — the card rule (core
+     scripts/passport-payer.test.mjs), lib/callers (callers.test.mjs), the guard (check-callers.test.mjs, --spoil); live with Exa in 920-7 -->
 
 # Serve callers on their own key
 
@@ -45,7 +45,11 @@ provider — is its own.
 ## Build it
 1. The integration and `spends` in the card → `npm run check:passport` (the core's rule) prints no violation.
 2. The door — skill `add-door`; its work goes through the skeleton `lib/callers/` (920-2): the key by the order above, the call, the
-   ledger line, the cost back; history through it too. Never read the provider's key from `process.env` or `.env.local` in a door.
+   ledger line, the cost back; history through it too (`tagged`, `mine`). Never read the provider's key from `process.env` or
+   `.env.local` in a door.
+2a. `npm run check:callers` (in the prebuild) holds it: the key of a paid integration has one reader (`lib/callers/`); the card and the
+   code agree (`spends` ↔ `paidCall`); a door's outside call without `paidCall` carries `// @owner-call <why>` (this element's own work,
+   its owner pays) or `// @free-call <why>` (nothing is paid).
 3. Samples in the door's test: two callers — one never sees the other's history; a caller without a key — 412 with the window; a caller
    of another owner — never the owner's key.
 4. The README section «Callers» names your integrations; one commit → `npm run describe:publish` → deploy.

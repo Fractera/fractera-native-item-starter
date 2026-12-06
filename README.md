@@ -45,8 +45,9 @@ request, the settings, the provider — is its own. Keep this section when you r
 
 Always also: the cost of the call in every answer; history and memory belong to the caller and another caller never reads them; one
 line of the node's ledger per paid call (`lib/usage-ledger.cjs`) — for whom and whose key paid, never the key. Optional: the caller's own
-settings (not secret) through a door of yours. How to build it — the skill `serve-callers`; the core checks the card on
-`describe:publish` (`npm run check:passport`). The code that calls a provider holds the key it calls with: advise a separate key for
+settings (not secret) through a door of yours. How to build it — the skill `serve-callers` and `lib/callers/callers.mjs` (`paidCall`); the core checks the card on
+`describe:publish` (`npm run check:passport`), and `npm run check:callers` (in the prebuild) checks the code: the key has one reader,
+the card and the code agree, a door's outside call is paid through `paidCall` or marked `@owner-call` / `@free-call` with its reason. The code that calls a provider holds the key it calls with: advise a separate key for
 every native element.
 
 ## Run on its own
