@@ -7,8 +7,6 @@ import { ThemeInit } from "@/components/theme-init";
 import { AppWidthInit } from "@/components/app-width-init";
 import { buildDesignCss } from "@/lib/design-css";
 import { DrawerProvider } from "@/providers/drawer-provider.client";
-import { TopMenu } from "@/components/menu/top/top-menu.server";
-import { FooterMenu } from "@/components/menu/footer/footer-menu.server";
 import { DrawerMenu } from "@/components/menu/drawer/drawer-menu.server";
 import { ViewportBadge } from "@/components/dev/viewport-badge.client";
 import { viewportBadgeWords } from "@/components/dev/viewport-badge.i18n";
@@ -164,11 +162,11 @@ export default async function LangLayout({
               between the header toggle icons and the drawer panels (sub-step 3).
               Footer is always present (site furniture + theme/language). */}
           <DrawerProvider>
-            <TopMenu lang={lang} />
             {/* 662-6 (владелец 2026-11-06: «Его нужно убрать. Баннерный шаблон должен существовать только в рут и внутри кастомного стартового
                 элемента»): у нативного элемента жёлтой вывески стартера нет — его не «удаляют и создают своё». 🪦 542 её возвращал. */}
             {children}
-            <FooterMenu lang={lang} />
+            {/* 925: the header and the footer belong to the layers — the protected and guest layers draw both, the public layer of a
+                native element only the Fractera mark (its own layout). */}
             {/* Left & right slide-in drawers (shadcn Sheet), controlled by the same
                 DrawerProvider state as the header toggle icons; each renders nothing
                 until a group enables its side's slot. */}

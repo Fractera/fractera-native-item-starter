@@ -24,11 +24,12 @@ const ALLOWED = new Map([
   ['app/og-default.png/route.ts', 'картинка соцсетей по умолчанию'],
   ['app/llms.txt/route.ts', 'карта для ИИ-агентов'],
   ['app/llms-full.txt/route.ts', 'полные тексты для ИИ-агентов'],
-  ['app/[lang]/layout.tsx', 'макет языка: <html>, шапка, подвал'],
+  ['app/[lang]/layout.tsx', 'макет языка: <html>; шапку и подвал рисуют слои (925)'],
   ['app/[lang]/llms.txt/route.ts', 'карта для ИИ-агентов на языке'],
   ['app/[lang]/llms-full.txt/route.ts', 'полные тексты для ИИ-агентов на языке'],
   ['app/[lang]/manifest.webmanifest/route.ts', 'манифест на языке'],
   // ветка «публичная»
+  ['app/[lang]/(publicLayer)/layout.tsx', 'лицо нативного элемента: без шапки, без входа, только знак Fractera (шаг ядра 925)'],
   ['app/[lang]/(publicLayer)/page.tsx', 'КОРЕНЬ публичной ветки — главная'],
   ['app/[lang]/(publicLayer)/index.md/route.ts', 'главная для агентов (markdown)'],
   ['app/[lang]/(publicLayer)/[slug]/page.tsx', 'РЕБЁНОК публичной ветки — все страницы _pages/'],

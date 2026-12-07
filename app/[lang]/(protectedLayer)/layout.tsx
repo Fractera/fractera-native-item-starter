@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { FooterMenu } from "@/components/menu/footer/footer-menu.server"
+import { TopMenu } from "@/components/menu/top/top-menu.server"
 
 // Layout of the protected layer. It exists for exactly ONE reason, and that
 // reason is worth a file: every page under it must stay out of search results.
@@ -19,6 +21,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function ProtectedLayerLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+// 925: the header and the footer of the project live here and in the guest branch, not in `app/[lang]/layout.tsx` — a native element's
+// public page shows neither (its own layout). Both are static server parts: no session is read.
+export default async function ProtectedLayerLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+  const { lang } = await params
+  return (
+    <>
+      <TopMenu lang={lang} />
+      {children}
+      <FooterMenu lang={lang} />
+    </>
+  )
 }

@@ -8,6 +8,6 @@ import { siteShellData } from "@/lib/shell/site-shell-data";
 // снятые навигатор слоёв и полоса действий, мёртвые выключатели 522, подвал вне переключателя ширины). Все
 // ДЕЙСТВУЮЩИЕ правила перенесены в `components/shell/project-footer.tsx` и `lib/shell/site-shell-data.ts`;
 // полный прежний текст — `git show v1.6.0:components/menu/footer/footer-menu.server.tsx`.
-export function FooterMenu({ lang }: { lang: string }) {
-  return <ProjectFooter data={siteShellData(lang)} />;
+export function FooterMenu({ lang, bare = false }: { lang: string; bare?: boolean }) {
+  return <ProjectFooter data={siteShellData(lang)} bare={bare} />;
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import { GuestGate } from "../_components/guest-gate.client"
+import { FooterMenu } from "@/components/menu/footer/footer-menu.server"
+import { TopMenu } from "@/components/menu/top/top-menu.server"
 import { branchRoot, wordsIn } from "@/lib/page-tree"
 
 // Замок гостевой ветки: нет сессии → служба входа создаёт гостя и возвращает сюда (одна попытка на вкладку).
@@ -15,5 +17,12 @@ export default async function Layout(
   const root = branchRoot("(guestLayer)", "guest")
   const gate = ((root?.overrides[lang] as { gate?: GateWords } | undefined)?.gate ?? (root?.en as { gate?: GateWords } | undefined)?.gate) ?? { signingIn: "", failed: "" }
   void wordsIn
-  return <GuestGate signingIn={gate.signingIn} failed={gate.failed}>{children}</GuestGate>
+  // 925: the project's header and footer are drawn by the layers (see the protected layer's layout).
+  return (
+    <>
+      <TopMenu lang={lang} />
+      <GuestGate signingIn={gate.signingIn} failed={gate.failed}>{children}</GuestGate>
+      <FooterMenu lang={lang} />
+    </>
+  )
 }
