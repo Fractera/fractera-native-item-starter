@@ -60,7 +60,7 @@ Three of your apps need pictures. Instead of teaching each of them to draw, you 
 
 It is the mould of the other eleven: they share its doors, lock and checks. The core holds its exact version and makes a new service from it when neither the neighbours nor the store have one.
 
-## Claude Code lives inside: finish it for yourself
+## A Claude Code agent lives inside: finish it for yourself
 
 Nothing here is final except the frame. Claude Code moves into every service born from it, and the first sentence you write to it becomes the job: covers for posts, prices of competitors, letters.
 
