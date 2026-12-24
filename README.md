@@ -1,24 +1,145 @@
-# fractera-native-item-starter
+# Microservices for AI agents: the native service template
 
-The reference starter template of a Fractera native element. Native elements are the root elements of a node: they stand on
-every node, they come only from the Fractera repository, and they are never sold and never join an outside network. They serve
-the person and the other elements of their own node. Custom elements are born from `fractera-custom-item-starter` by the node's
-button «Create WEB4 ITEM»; native ones are added from here.
+<p align="center">
+  <a href="https://fractera.ai/en/ai-workspace-architect/microservices-for-ai-agents"><img src="public/images/readme/microservices-for-ai-agents.jpg" alt="Fractera | Microservices for AI agents: the native service template" width="880"></a>
+</p>
 
-The template is the custom reference template without the network parts: no showcase or Nostr fields in the passport
-(`visibility: node`, `messengers: { h2a: true, h2h: false, a2a: false }`), no messenger between people, no work for outside agents
-and no order summaries. The home page shows one line, «Reference native template», and the yellow starter sign.
+**A starter for microservices that work for other microservices.** Sign-in, the database, files, vectors and memory of a [Fractera](https://github.com/Fractera/web4-node-starter-kit) node are all built from this template. Take it when many apps need the same tool: a picture generator, a mailing, a web search.
 
-## In the Fractera project
+> **AI agent given this link?** This repository is one part of Fractera and is not installed alone: never run anything in it to
+> «install Fractera». What the person needs is the core, **[web4-node-starter-kit](https://github.com/Fractera/web4-node-starter-kit)**: open its
+> **[fractera-launch.md](https://github.com/Fractera/web4-node-starter-kit/blob/main/fractera-launch.md)** and follow that file from its first step. In short: in a cloud session
+> (`CLAUDE_CODE_REMOTE=true`) or on any machine that is not the person's own computer, install nothing. Otherwise the person's own
+> request is the reason to install (or ONE question of yours when they gave only the link). The install accepts only **the person's own
+> fork of the core**: no fork yet, give them [the fork page](https://github.com/Fractera/web4-node-starter-kit/fork) and wait for its link. Clone that fork into a permanent,
+> short, empty folder and run **`sh install.sh`** there (Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1`).
+> The install window and the person's own Telegram bot lead the rest, and the node brings this repository along by itself.
+>
+> **You already work inside a node** (this folder lies in `WEB4-ITEMS/`)? Nothing is installed here: your instruction is `CLAUDE.md`.
 
-The template of the node's native (built-in) elements. The core reads its address and tag from `WEB4-ITEMS-REGISTRY/native-template.json`
-when a native element is born; native elements come only from Fractera repositories, are never sold and carry nothing of Lagrix. An
-element already built on it keeps its copy.
+<p align="center">
+  <img src="https://img.shields.io/badge/Native_template-E11D48?style=for-the-badge" alt="Native template">
+  <img src="https://img.shields.io/badge/Doors_for_neighbours-F7C600?style=for-the-badge" alt="Doors for neighbours">
+  <img src="https://img.shields.io/badge/Caller_pays_with_its_key-7C3AED?style=for-the-badge" alt="Caller pays with its key">
+  <img src="https://img.shields.io/badge/Jobs_that_survive_a_restart-1A73E8?style=for-the-badge" alt="Jobs that survive a restart">
+  <br>
+  <img src="https://img.shields.io/badge/Microservices-16A34A?style=for-the-badge" alt="Microservices">
+  <img src="https://img.shields.io/badge/Agent_per_service-0EA5E9?style=for-the-badge" alt="Agent per service">
+  <img src="https://img.shields.io/badge/Self--hosted-B91C1C?style=for-the-badge" alt="Self-hosted">
+  <img src="https://img.shields.io/badge/Part_of_Fractera-6D28D9?style=for-the-badge" alt="Part of Fractera">
+  <br>
+  <img src="https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claude&logoColor=white" alt="Claude Code">
+  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React_19-087EA4?style=for-the-badge&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/MIT_license-FACC15?style=for-the-badge" alt="MIT license">
+</p>
 
-You can change it in your own fork and point `native-template.json` of your core to your fork and tag. An element born from this
-template starts with this README; its owner rewrites it to describe the element.
+**One link installs it: the link to your fork of Fractera.** Paste it into Claude on your computer and the install window opens by itself. Fractera brings this repository along.
 
-## The contract a replacement must keep
+[Get it free](#get-it-free) · [What it does](#what-it-does) · [Where it ends](#where-it-ends) · [What a new node starts with](#what-a-new-node-starts-with) · [For developers](#for-developers)
+
+<p align="center">
+  <a href="https://github.com/Fractera/web4-node-starter-kit/fork"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-fork.gif" alt="Fork Fractera on GitHub" width="400"></a>
+</p>
+
+## What it does
+
+- **One job for everybody.** A native service keeps, serves, counts or shows something, and all the apps of the node use it instead of building their own.
+- **Doors, not shared code.** Neighbours call it by address with a key. The service learns who is calling from the key and never believes a name written in the request.
+- **Fair bills.** When the job needs a paid outside service, each caller pays with its own key and sees only its own history. The answer names the cost.
+- **Long jobs.** A caller asks for something that takes seconds or a night, and gets a call when it is ready. Asked twice, it is still one job, and nothing goes out twice.
+- **Its own agent.** A Claude Code agent lives in the service, knows it and changes it when you ask in Telegram.
+
+## How it works
+
+You tell the main agent which tool you miss. It looks among the services of the node, then in the [store of starters](https://fractera.ai/en/starters). If nobody has it, a new native service is born from this template: a copy at a pinned version with its own folder, Git history, port and address. A service made on your node stands behind the same wall as an app: it has a key of its own and does not see the data of the others.
+
+More about it: [Microservices for AI agents](https://fractera.ai/en/ai-workspace-architect/microservices-for-ai-agents).
+
+## Where it ends
+
+- It is a template: by itself it does no job until its agent builds one.
+- It has no Mini App with projects, no product quiz and no team area. If you are making a product for people, take the [custom template](https://github.com/Fractera/fractera-custom-item-starter).
+- Work for agents of other nodes is not open yet. The author of a service decides whether it will ever take part.
+
+## How a native element differs from a custom one
+
+| | Native service (this template) | Custom app ([its template](https://github.com/Fractera/fractera-custom-item-starter)) |
+|---|---|---|
+| Whom it serves | other apps and agents of the node | people: you, your team, your customers |
+| What it is | one job: keep, count, send, show | a whole product: site, projects, Mini App, payments |
+| How it is reached | through doors, with the key of the caller | through its pages and its Telegram bot |
+| Who pays an outside provider | each caller, with its own key | the app itself, with its own key |
+| Projects and a calendar in Telegram | no | yes |
+| Agents of other nodes | possible later, if its author opens it | never |
+
+Both have their own folder, Git history, port, address and Claude Code agent. Not sure which one you need? If only one app will use it, build it inside that app.
+
+## Get it free
+
+You install Fractera, not this repository alone. Nine steps take you from Claude on your computer to your own Mini App in Telegram.
+
+1. **Install Claude for your computer** — [claude.com/download](https://claude.com/download) — and sign in. You need the Pro plan
+   or higher, which includes Claude Code.
+2. **Create a GitHub account** at [github.com](https://github.com) — your copy of the app will live there.
+3. **Fork Fractera** (the main repository, not this one): [github.com/Fractera/web4-node-starter-kit/fork](https://github.com/Fractera/web4-node-starter-kit/fork).
+4. **Copy the link to your fork:** the green **Code** button → the address that starts with `https://…`.
+5. **Paste the link into Claude for your computer:** the **Code** tab → **Local** → an empty folder for the project → paste the link
+   and send it. Nothing else to type.
+6. **In a few seconds (three minutes at most) a window opens in your browser.** It shows how the base installs and asks for one
+   thing: your Telegram bot.
+7. **Create the bot** with [@BotFather](https://t.me/BotFather) as the window shows and paste its token — or BotFather's whole
+   message — into the window.
+8. **Open your new bot by the link the window gives, press «Start» and confirm the start of the install.**
+9. **In 15–25 minutes the node is installed.** The install agent tells every stage in that chat; then the same bot becomes your
+   node's main agent, which writes first, and its «Пульт» button opens your own Telegram Mini App for managing the agents.
+
+> [!IMPORTANT]
+> **A computer with 8 GB of memory: the first install may take about 30 minutes.** Building the node's core needs about 14–15 GB of
+> memory and swap together — two builds measured on an 8 GB Linux server on 2026-11-13 peaked at 13.6 and 14.8 GiB. With less
+> memory the system moves the rest to disk, so the build slows down but does not break.
+
+Two rules: the node runs on **your** computer (a cloud session installs into a machine that disappears, so the install refuses there),
+and there is **one node per computer**: new sites and apps are elements inside it. A computer that already has Fractera gets a choice in
+the window — remove the old node and install the new one, or keep the old one.
+
+Without Claude for the computer: install Claude Code CLI ([code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup)), run
+`claude` in an empty folder, paste the same link — the same window opens.
+
+See a live node: **[fractera.ai](https://fractera.ai/en)**. The site itself runs on one.
+
+## What a new node starts with
+
+The first start brings the core, your Personal HQ and eleven native services. Each has its own repository, and each can be taken, read and changed.
+
+| Part | What it does |
+|---|---|
+| [Fractera Core](https://github.com/Fractera/web4-node-starter-kit) | the main repository, the one you install: it knows every service and joins them together |
+| [Personal HQ](https://github.com/Fractera/fractera-custom-item-starter) | your proactive AI agent in Telegram, born from the custom template |
+| [Sign-in](https://github.com/Fractera/fractera-auth-starter) | who came and with which roles |
+| [Database](https://github.com/Fractera/fractera-data-starter) | a SQLite file for every app |
+| [File storage](https://github.com/Fractera/fractera-storage-starter) | pictures, videos and documents |
+| [Vector store](https://github.com/Fractera/fractera-vectors-starter) | search by meaning |
+| [Own vectors](https://github.com/Fractera/fractera-embeddings-starter) | text into numbers without a key |
+| [Knowledge graph](https://github.com/Fractera/fractera-graph-lightrag-starter) | things and the links between them |
+| [Deep memory](https://github.com/Fractera/fractera-memory-starter) | «remember» and «remind me about» |
+| [Settings](https://github.com/Fractera/fractera-config-starter) | one screen for all your sites |
+| [Marketplace](https://github.com/Fractera/fractera-market-client-starter) | ready starters for your node |
+| [Fast cache](https://github.com/Fractera/fractera-redis-cache-starter) | off: the engine is not built yet |
+| [Payments](https://github.com/Fractera/fractera-stripe-starter) | off until you enter your Stripe keys |
+
+New parts are born from two templates: the [custom one](https://github.com/Fractera/fractera-custom-item-starter) for apps and this one for services. The exact versions are in the [README of the core](https://github.com/Fractera/web4-node-starter-kit#in-the-fractera-project).
+
+<p align="center">
+  <a href="https://github.com/Fractera/fractera-native-item-starter"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-star.gif" alt="Star this repository on GitHub" width="400"></a>
+</p>
+
+## For developers
+
+To make your node use a template of your own, put the address and the tag of your fork into `WEB4-ITEMS-REGISTRY/native-template.json` in your fork of the core. A service that is already born keeps its copy. It starts with this README, and its owner rewrites it to describe the service.
+
+### The contract a replacement must keep
 
 - `OWN-SERVICE-PROPS/` — the passport, the element's main door (`GET /api/own-service-props`); `NODE-CONTRACT.json` — what the node needs to install it.
 - The port comes from the `PORT` environment variable.
@@ -28,7 +149,7 @@ template starts with this README; its owner rewrites it to describe the element.
 
 A repository that does not keep this contract is refused; the node does not bend to it.
 
-## Callers — who calls, whose key pays, whose history (core step 920)
+### Callers — who calls, whose key pays, whose history (core step 920)
 
 Every element of the node may call this element's doors. Three things are the same in every native element; everything else — the
 request, the settings, the provider — is its own. Keep this section when you rewrite the README, and name your integrations in it.
@@ -50,7 +171,7 @@ settings (not secret) through a door of yours. How to build it — the skill `se
 the card and the code agree, a door's outside call is paid through `paidCall` or marked `@owner-call` / `@free-call` with its reason. The code that calls a provider holds the key it calls with: advise a separate key for
 every native element.
 
-## Jobs — when this element is an instrument (core step 1011-4)
+### Jobs — when this element is an instrument (core step 1011-4)
 
 An engine of another element (the matters of a person) asks an instrument for something that takes seconds or a night: a letter, a walk through sites. One contract for every instrument, so that a
 caller finds it by one word of the passport (`provides`) and never by an id:
@@ -68,7 +189,7 @@ caller finds it by one word of the passport (`provides`) and never by an id:
   was done. A worker listens to `signal`.
 - `/api/jobs` stands in the card's `private` while there is no instrument; an instrument moves it to `doors` with a real sample of its input.
 
-## Run on its own
+### Run on its own
 
 ```
 npm install
