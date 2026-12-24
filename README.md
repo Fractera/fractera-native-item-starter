@@ -1,7 +1,7 @@
-# Microservices for AI agents: the native service template
+# AI microservice starter template: a service that works for all your apps
 
 <p align="center">
-  <a href="https://fractera.ai/en/ai-workspace-architect/microservices-for-ai-agents"><img src="public/images/readme/microservices-for-ai-agents.jpg" alt="Fractera | Microservices for AI agents: the native service template" width="880"></a>
+  <a href="https://fractera.ai/en/starters/service-template"><img src="public/images/readme/service-template-starter.jpg" alt="Fractera | AI microservice starter template: a service that works for all your apps" width="880"></a>
 </p>
 
 **A starter for microservices that work for other microservices.** Sign-in, the database, files, vectors and memory of a [Fractera](https://github.com/Fractera/web4-node-starter-kit) node are all built from this template. Take it when many apps need the same tool: a picture generator, a mailing, a web search.
@@ -37,13 +37,13 @@
 
 **One link installs it: the link to your fork of Fractera.** Paste it into Claude on your computer and the install window opens by itself. Fractera brings this repository along.
 
-[Get it free](#get-it-free) · [What it does](#what-it-does) · [Where it ends](#where-it-ends) · [What a new node starts with](#what-a-new-node-starts-with) · [For developers](#for-developers)
+[Get it free](#get-it-free) · [What it does](#what-the-ai-microservice-starter-template-does) · [Where it ends](#where-it-ends) · [What a new node starts with](#what-a-new-node-starts-with) · [For developers](#for-developers)
 
 <p align="center">
   <a href="https://github.com/Fractera/web4-node-starter-kit/fork"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-fork.gif" alt="Fork Fractera on GitHub" width="400"></a>
 </p>
 
-## What it does
+## What the AI microservice starter template does
 
 - **One job for everybody.** A native service keeps, serves, counts or shows something, and all the apps of the node use it instead of building their own.
 - **Doors, not shared code.** Neighbours call it by address with a key. The service learns who is calling from the key and never believes a name written in the request.
@@ -51,11 +51,13 @@
 - **Long jobs.** A caller asks for something that takes seconds or a night, and gets a call when it is ready. Asked twice, it is still one job, and nothing goes out twice.
 - **Its own agent.** A Claude Code agent lives in the service, knows it and changes it when you ask in Telegram.
 
+For example: three of your apps need pictures. Instead of teaching each of them to draw, you make one service from this template, and all three send it their requests.
+
 ## How it works
 
 You tell the main agent which tool you miss. It looks among the services of the node, then in the [store of starters](https://fractera.ai/en/starters). If nobody has it, a new native service is born from this template: a copy at a pinned version with its own folder, Git history, port and address. A service made on your node stands behind the same wall as an app: it has a key of its own and does not see the data of the others.
 
-More about it: [Microservices for AI agents](https://fractera.ai/en/ai-workspace-architect/microservices-for-ai-agents).
+The same starter told at length, with a call you can copy: [AI microservice starter template](https://fractera.ai/en/starters/service-template). The idea behind it: [Microservices for AI agents](https://fractera.ai/en/ai-workspace-architect/microservices-for-ai-agents).
 
 ## Where it ends
 
