@@ -243,6 +243,10 @@ caller finds it by one word of the passport (`provides`) and never by an id:
 - An instrument whose letters are answered (core step 1011-5): `answers: true` beside the input asks it to wait. `run` sends and returns `{ wait: <unix seconds> }` — the job is `waiting` and holds no seat; each
   answer goes in by `give(caller, key, { id, from, to, name?, text, at, spam? })` and stands in the view as `items`: `id` is the letter's own, `to` — the address of the caller's that it answers. Only an answer that
   is proven to be one goes in; a job that is `done` still takes them, people answer late.
+- `lang` beside the input is the person's language: a job's `why` is shown to them as it is (`ctx.lang`). An error with `needs: "box"` says what the person must give first — the caller asks for exactly that.
+- An instrument that looks outside only when it is asked has `look(caller, jobs)` in its line: called at every question about a waiting or a done job, it answers at once, works on by itself, and what it returns
+  stands in the view — `{ looked: <unix seconds> }`, `{ trouble: "<why it could not look>" }`. No timer: nobody waits, nobody looks. `jobs.of(caller, tool)` — this caller's jobs, `ctx.give(item)` — an answer.
+- A provider that costs nothing by the call (a person's own mailbox) goes through `paidCall` with `free: true`: the key is the caller's own, the ledger of money hears nothing.
 - 🔒 The power may go off at any moment: a job is begun again with what it kept. So `keep({ sending: id })` BEFORE an act outside, and, begun again with `kept.sending`, first ask the outside world whether it
   was done. A worker listens to `signal`.
 - `/api/jobs` stands in the card's `private` while there is no instrument; an instrument moves it to `doors` with a real sample of its input.
