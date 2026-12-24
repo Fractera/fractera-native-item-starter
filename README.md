@@ -37,13 +37,50 @@
 
 **One link installs it: the link to your fork of Fractera.** Paste it into Claude on your computer and the install window opens by itself. Fractera brings this repository along.
 
-[Get it free](#get-it-free) · [What it does](#what-the-ai-microservice-starter-template-does) · [Where it ends](#where-it-ends) · [What a new node starts with](#what-a-new-node-starts-with) · [For developers](#for-developers)
+[Get it free](#get-it-free) · [What it solves](#what-the-ai-microservice-starter-template-solves) · [What is new](#what-is-new) · [Input and output](#input-and-output) · [Comparison](#compared-with-fastmcp-mastra-and-shipfast) · [Where it ends](#where-it-ends) · [What a new node starts with](#what-a-new-node-starts-with) · [For developers](#for-developers)
 
 <p align="center">
   <a href="https://github.com/Fractera/web4-node-starter-kit/fork"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-fork.gif" alt="Fork Fractera on GitHub" width="400"></a>
 </p>
 
-## What the AI microservice starter template does
+## What the AI microservice starter template solves
+
+Three apps need the same tool, and three agents write it three times. This template turns it into one service that all of them call.
+
+Three of your apps need pictures. Instead of teaching each of them to draw, you make one service from this template, and all three send it their requests.
+
+## What is new
+
+- **Callers are known by key.** What a request claims about itself is not believed.
+- **Whoever asks, pays.** A paid provider is called with the key of the asking app, and the answer names the cost.
+- **A job is the caller's own key.** Repeated, it stays one job, and after a power cut it checks the outside world before it acts again.
+- **A developer moves in.** A Claude Code agent with skills and a bot lives in the folder.
+
+## Why every Fractera server has it
+
+It is the mould of the other eleven: they share its doors, lock and checks. The core holds its exact version and makes a new service from it when neither the neighbours nor the store have one.
+
+## What is inside
+
+- Frame: Next.js 16.2, React 19, TypeScript. Pages and doors in one server.
+- Caller check: the key of each app. Who asks and what it may do.
+- Paid calls: one function, paidCall. The caller's key, the cost, a line in the journal.
+- Jobs: POST, GET and DELETE /api/jobs. Queued, running, waiting, done, failed, cancelled.
+- Agent: Claude Code, an instruction with a seal. Builds and repairs the service.
+- Checks: more than fifty steps before a build. A red one stops it.
+- Card: a passport and an A2A card. Tells the neighbours what it can do.
+
+## Input and output
+
+| Request | It takes | It returns |
+|---|---|---|
+| your own door | what you decide, shown by an example in the card | the result and its cost |
+| `POST /api/jobs` | the tool, the caller's key of the job, the input | the state and when it means to be ready |
+| `GET /api/jobs/<key>` | the key of the job | the state, the result or the reason |
+| `DELETE /api/jobs/<key>` | the key of the job | a stopped job |
+| `GET /api/own-service-props` | nothing | the passport of the service |
+
+## What you get
 
 - **One job for everybody.** A native service keeps, serves, counts or shows something, and all the apps of the node use it instead of building their own.
 - **Doors, not shared code.** Neighbours call it by address with a key. The service learns who is calling from the key and never believes a name written in the request.
@@ -51,7 +88,20 @@
 - **Long jobs.** A caller asks for something that takes seconds or a night, and gets a call when it is ready. Asked twice, it is still one job, and nothing goes out twice.
 - **Its own agent.** A Claude Code agent lives in the service, knows it and changes it when you ask in Telegram.
 
-For example: three of your apps need pictures. Instead of teaching each of them to draw, you make one service from this template, and all three send it their requests.
+## Compared with FastMCP, Mastra and ShipFast
+
+|  | This template | FastMCP | Mastra | ShipFast |
+|---|---|---|---|---|
+| What it is | a whole service with its agent | a framework for MCP servers | a framework for agents | a boilerplate of one product |
+| Language | TypeScript | Python | TypeScript | JavaScript or TypeScript |
+| Who calls it | apps and agents of your server | any MCP client | your code | people |
+| Sign-in, database, files | from the neighbours, ready | you add them | you add them | a sign-in and payments inside |
+| Own developer inside | a Claude Code agent | no | no | no |
+| Price | free, MIT | free, open | open source | from $199 once |
+
+The facts about the others are from their own pages, 24 December 2026.
+
+An MCP tool in Python to run anywhere: FastMCP. The inner logic of agents in your TypeScript product: Mastra. A product for customers: a boilerplate such as ShipFast.
 
 ## How it works
 
