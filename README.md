@@ -235,10 +235,12 @@ An engine of another element (the matters of a person) asks an instrument for so
 caller finds it by one word of the passport (`provides`) and never by an id:
 
 - `POST /api/jobs { tool, key, input }` → `{ ok, key, state, ready? }` · `GET /api/jobs/<key>` → the same with `result` or `why` · `DELETE /api/jobs/<key>` stops it. States: `queued`, `running`, `waiting`, `done`,
-  `failed`, `cancelled`. **The key is the caller's own and it is the job**: asked twice, it is one job, and nothing goes out twice.
+  `failed`, `cancelled`. **The key is the caller's own and it is the job**: asked twice, it is one job, and nothing goes out twice; with another
+  `input` it is refused: 409 `other_letter`. `lang` beside the input goes to the worker. A failed job may say `needs`: what is missing.
 - When a job ends, this element calls the caller's `POST /api/job-done { key }` — «look now», with no result in it; a lost call costs minutes.
-- An instrument is a line of `lib/jobs/tools.mjs`: `{ mail: { seats: 1, check, run } }`, its word the same as in the passport's `provides` (`npm run test:jobs` holds the two together). `check(input)` says in
-  words why an input cannot be taken. `run({ input, caller, key, kept, signal, keep, ready })` does the work: `ready(unixSeconds)` — when it means to be ready; the returned object is the result — `{ text }`
+- An instrument is a line of `lib/jobs/tools.mjs`: `{ mail: { seats: 1, check, run } }`, its word the same as in the passport's `provides` (`npm run test:jobs` holds the two together). `check(input, caller, lang)` says in
+  words why an input cannot be taken. `allow(input, caller, lang)` is the same when the outside world must be asked. `wait` — milliseconds the door waits
+  for the end; `erase` — fields of the input that are erased when the job is over, their hash stays. `run({ input, lang, caller, key, kept, signal, keep, ready })` does the work: `ready(unixSeconds)` — when it means to be ready; the returned object is the result — `{ text }`
   for words, `{ list: [{ title, price, when, url, party }] }` for several ways to choose from.
 - An instrument whose letters are answered (core step 1011-5): `answers: true` beside the input asks it to wait. `run` sends and returns `{ wait: <unix seconds> }` — the job is `waiting` and holds no seat; each
   answer goes in by `give(caller, key, { id, from, to, name?, text, at, spam? })` and stands in the view as `items`: `id` is the letter's own, `to` — the address of the caller's that it answers. Only an answer that
