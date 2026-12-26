@@ -43,9 +43,7 @@
   <a href="https://github.com/Fractera/web4-node-starter-kit/fork"><img src="https://raw.githubusercontent.com/Fractera/web4-node-starter-kit/main/public/video/git-fork.gif" alt="Fork Fractera on GitHub" width="400"></a>
 </p>
 
-<img align="left" width="150" height="164" src="public/images/readme/part.webp" alt="Fractera | What the AI microservice starter template solves">
-
-## What the AI microservice starter template solves
+## <img align="left" width="150" height="164" src="public/images/readme/part.webp" alt="Fractera | What the AI microservice starter template solves">What the AI microservice starter template solves
 
 Three apps need the same tool, and three agents write it three times. This template turns it into one service that all of them call.
 
@@ -60,17 +58,13 @@ Three of your apps need pictures. Instead of teaching each of them to draw, you 
 - **A job is the caller's own key.** Repeated, it stays one job, and after a power cut it checks the outside world before it acts again.
 - **A developer moves in.** A Claude Code agent with skills and a bot lives in the folder.
 
-<img align="left" width="150" height="164" src="public/images/readme/ai-agent-orchestrator.webp" alt="Fractera | Why every Fractera server has it">
-
-## Why every Fractera server has it
+## <img align="left" width="150" height="164" src="public/images/readme/ai-agent-orchestrator.webp" alt="Fractera | Why every Fractera server has it">Why every Fractera server has it
 
 It is the mould of the other eleven: they share its doors, lock and checks. The core holds its exact version and makes a new service from it when neither the neighbours nor the store have one.
 
 <br clear="left">
 
-<img align="left" width="150" height="164" src="public/images/readme/claude-code-agents.webp" alt="Fractera | A Claude Code agent lives inside: finish it for yourself">
-
-## A Claude Code agent lives inside: finish it for yourself
+## <img align="left" width="150" height="164" src="public/images/readme/claude-code-agents.webp" alt="Fractera | A Claude Code agent lives inside: finish it for yourself">A Claude Code agent lives inside: finish it for yourself
 
 Nothing here is final except the frame. Claude Code moves into every service born from it, and the first sentence you write to it becomes the job: covers for posts, prices of competitors, letters.
 
@@ -121,9 +115,7 @@ The facts about the others are from their own pages, 24 December 2026.
 
 An MCP tool in Python to run anywhere: FastMCP. The inner logic of agents in your TypeScript product: Mastra. A product for customers: a boilerplate such as ShipFast.
 
-<img align="left" width="150" height="164" src="public/images/readme/launch-agent.webp" alt="Fractera | How it works">
-
-## How it works
+## <img align="left" width="150" height="164" src="public/images/readme/launch-agent.webp" alt="Fractera | How it works">How it works
 
 You tell the main agent which tool you miss. It looks among the services of the node, then in the [store of starters](https://fractera.ai/en/starters). If nobody has it, a new native service is born from this template: a copy at a pinned version with its own folder, Git history, port and address. A service made on your node stands behind the same wall as an app: it has a key of its own and does not see the data of the others.
 
@@ -150,9 +142,7 @@ The same starter told at length, with a call you can copy: [AI microservice star
 
 Both have their own folder, Git history, port, address and Claude Code agent. Not sure which one you need? If only one app will use it, build it inside that app.
 
-<img align="left" width="150" height="164" src="public/images/readme/launch-fork.webp" alt="Fractera | Get it free">
-
-## Get it free
+## <img align="left" width="150" height="164" src="public/images/readme/launch-fork.webp" alt="Fractera | Get it free">Get it free
 
 You install Fractera, not this repository alone. Nine steps take you from Claude on your computer to your own Mini App in Telegram.
 
@@ -187,9 +177,7 @@ Without Claude for the computer: install Claude Code CLI ([code.claude.com/docs/
 
 See a live node: **[fractera.ai](https://fractera.ai/en)**. The site itself runs on one.
 
-<img align="left" width="150" height="164" src="public/images/readme/launch-hero.webp" alt="Fractera | What a new node starts with">
-
-## What a new node starts with
+## <img align="left" width="150" height="164" src="public/images/readme/launch-hero.webp" alt="Fractera | What a new node starts with">What a new node starts with
 
 The first start brings the core, your Personal HQ and eleven native services. Each has its own repository, and each can be taken, read and changed.
 
