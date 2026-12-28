@@ -52,7 +52,8 @@ export function lastSeen(raw: string | null | undefined, lang: string): LastSeen
   if (raw === undefined) return { kind: "unknown" }
   if (raw === null || raw === "") return { kind: "never" }
 
-  const at = new Date(raw)
+  // 1034: the sign-in keeps `datetime('now')`, «2026-12-28 10:00:00» of Greenwich with no mark of it — read bare, it is the reader's own hour
+  const at = new Date(/^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?$/.test(raw) ? `${raw.replace(" ", "T")}Z` : raw)
   // Непонятная строка — это тоже «сказать нечего»: показать `Invalid Date`
   // человеку хуже, чем честно промолчать.
   if (Number.isNaN(at.getTime())) return { kind: "unknown" }
