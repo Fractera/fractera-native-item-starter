@@ -1,0 +1,17 @@
+{
+  "about": "Lines that take the machine for the person (core step 1036-1), by kind and file, as they stood when the guard check:two-places came. The number only falls.",
+  "lawful": [
+    {
+      "kind": "words",
+      "file": "README.md",
+      "lines": 5,
+      "why": "the launch guide: the person’s own computer, where they paste the link and where a home node starts"
+    }
+  ],
+  "total": 1,
+  "owed": {
+    "screen": {
+      "app/[lang]/(protectedLayer)/admin/_widgets/dynamic/widget-dynamic-users-table/row.client.tsx": 1
+    }
+  }
+}

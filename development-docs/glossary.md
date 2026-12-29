@@ -13,7 +13,9 @@ The person speaks by voice and in their own language: their word goes in the sec
 | Term | The person may say | What it means |
 |---|---|---|
 | **element** | «элемент», «AGI ITEM», «айтем», «микросервис» | One self-contained thing in the node with its own folder, port, address, repository and agent. To the node it is a microservice that answers its neighbours and asks them for help; to a person it is a whole project — a site, an app, an agent or a service — that can be opened, developed, shared and sold. This element is one. |
-| **node** | «узел», «нода» | Every element on one person's computer together with the core. It belongs to the person and works without Fractera. |
+| **node** | «узел», «нода» | Every element on one machine together with the core: at home or on a server. It belongs to its owner and works without Fractera. |
+| **the machine's side** | «сторона сервера», «Мадрид» | What belongs to the machine the node stands on: its clock and zone, its disk, programs and processes, its Claude account. |
+| **the person's side** | «сторона человека», «Владивосток» | What belongs to the person of this element: the hour and the day on their wall, their place and language, their device, browser, files and Claude account. It comes only by their own road (`CLAUDE.md`, section 2). |
 | **core** | «ядро» | The node's centre: the registry of elements, discovery, install, the architect's pages (the element's menu is drawn by the core). It is not an element and is not replaced. |
 | **neighbour** | «сосед» | Another element of the same node. |
 | **live site** | «живой сайт», «Preview» | The element's running build as a visitor sees it, shown on the core's page of the element. |

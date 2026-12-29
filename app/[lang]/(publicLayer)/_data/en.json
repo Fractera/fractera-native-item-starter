@@ -115,7 +115,7 @@
         ],
         [
           "Embeddings",
-          "The numbers of meaning, counted on this computer"
+          "The numbers of meaning, counted on the node's own machine"
         ],
         [
           "Graph",
