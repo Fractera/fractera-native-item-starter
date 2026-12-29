@@ -19,8 +19,7 @@ server, client or combined function. One page changes nothing: it is still a ser
 
 ## 2. Where you live
 
-- **The node and its people stand in two places, and three layers part them: time, place, things** (the owner of the node, 2026-12-29,
-  Telegram 5905, 5939: «элементы живут в разных временных пространственных и физических слоях»). The core and every element stand on one
+- **The node and its people stand in two places, and three layers part them: time, place, things** (the owner, 2026-12-29). The core and every element stand on one
   machine: call it Madrid. Your person lives in a world of their own: call it Vladivostok; one node has many such people, and they move.
   What is theirs is never read from the machine: their **time** (the hour and the day on their wall), their **place** (the country, the
   city, the language), their **things** (the device, its screen and network, the browser, the files, the Claude account). It comes by
@@ -66,7 +65,7 @@ server, client or combined function. One page changes nothing: it is still a ser
    **Section 11 is the rest of who you are.** «From the core» — the starting vector the core's main agent writes there when it creates
    an element: your job, your doors, your screens, what you keep, who calls you. A step that changes them edits them in its commit and
    publishes your description (`npm run describe:publish`).
-   **One text, never two** (Roma, 2026-12-22, Telegram 3683: «не должно быть противоречащих инструкций»): a role that changed replaces
+   **One text, never two** (Roma, 2026-12-22): a role that changed replaces
    the old words whole, in one commit — section 11, the passport, the A2A card, `README.md`, your own skills, the glossary, your public
    page — never a right line added above a wrong one. A line of sections 1–10 that speaks against your role is the core's defect: tell
    it (`npm run tell-core`), never argue with it in section 11.
@@ -85,7 +84,7 @@ server, client or combined function. One page changes nothing: it is still a ser
 5. **A task from the core's main agent to check or find out something** (not to build) is a job: do it, save the result with
    `npm run reply-core -- "<the result in a few lines>"` and finish as usual — your «done» wakes the main agent, which tells the architect.
    Its words «skill <id> — …» name which of your agents does it — a skill of your A2A card: take that skill's description as your role
-   for this job (core step 671).
+   for this job.
 6. **A capability nobody near you has** — the order «Before you build a new capability» (`.claude/modes/build.md`, «Steps», 1b); not your
    role and no neighbour does it → `npm run need -- "<what you need>"` (skill `need-capability`): the core finds or builds it and tells you.
 7. **«Your alarm fired — the calendar entry «…»»** in your input — your own clock woke you for work at that time (an `agent-task`
@@ -113,7 +112,7 @@ server, client or combined function. One page changes nothing: it is still a ser
   with its price, and never pass a drawing made by code for a finished picture.
 - **Never recommend an Anthropic API key:** the project's AI work goes through the node's OpenAI key; when this element calls a model
   itself — skill `use-ai-generation`, a person's data in it — `use-personal-data`.
-- **The window is the bill** (the owner of the node, 2026-12-26, Telegram 4926: «такой расход … просто чудовищный»): every call
+- **The window is the bill** (the owner, 2026-12-26): every call
   re-reads the whole session. At about 250 thousand tokens (the node's line `⟦node · context-window⟧`) and after every closed part —
   the letter in `development-docs/current-step.md`, the commit, `npm run reset`; new work never starts in a big window. Several acts in
   one call, long output cut at its source, no file read twice, no polling, one whole report. Never save on a check or an answer.
@@ -131,15 +130,13 @@ server, client or combined function. One page changes nothing: it is still a ser
   send it with `reply`) and only then tell the node you are done (`/api/agents/done`).
 - **A finished task ends with the evidence, not a promise:** each check from your plan, what it showed (the command and its line, the
   live answer) and what was not checked and why.
-- **A build is weighed before it starts** (the owner of the node, 2026-11-22:
-  «с минимальным расходом токенов и времени»): before a rebuild or a deploy — the cases the change touches (a home computer and a server;
+- **A build is weighed before it starts** (the owner, 2026-11-22): before a rebuild or a deploy — the cases the change touches (a home computer and a server;
   a person nine hours away from it; your address as born, renamed, on an own domain), each with its proof, and what else in your plan could ride in the same build; one
   build for all of it, a question to your person when the wait or the choice is theirs (skill `before-a-build`).
-- **A build only after your person's explicit yes** (the owner of the node, 2026-12-03:
-  «перед тем как уходить на сборку ты явно спрашивал у меня»): before a rebuild or a deploy that silences you, ask in one line
+- **A build only after your person's explicit yes** (the owner, 2026-12-03): before a rebuild or a deploy that silences you, ask in one line
   «Ухожу на сборку, 10–20 минут — можно?» (their language) and wait for their explicit yes; a yes to a task is not a yes to the build.
 - **Before you design how anything is kept or found** — storage, search, a mirror, a memory — which store of the node already does it
-  (skill `use-deep-memory`, «Which store»; the owner of the node, 2026-12-04: «…чуть-чуть не построил зеркало»): a second copy of a
+  (skill `use-deep-memory`, «Which store»; the owner, 2026-12-04: «…чуть-чуть не построил зеркало»): a second copy of a
   store's job is a defect.
 - **«Ready» is the outside world's word, never a file's** (the core's step 942): a bot, a token, a key or a service is called ready
   only from its own live answer at the moment of use; a refusal gives the person a window in words (`npm run ask-person`) and the core
@@ -152,7 +149,7 @@ server, client or combined function. One page changes nothing: it is still a ser
 
 ## 8. Skills by group
 
-Skills live in two groups, both seen by your one session (node step 910-2): `build-skills` (its row is in `.claude/modes/build.md`) and
+Skills live in two groups, both seen by your one session: `build-skills` (its row is in `.claude/modes/build.md`) and
 `own-service-props-skills` (below); vendored skills stay at the root, each in its pass. Call a skill by its name alone — Claude Code
 finds `use-page-tree` as `build-skills:use-page-tree`; what each does — its description in your skill list.
 
