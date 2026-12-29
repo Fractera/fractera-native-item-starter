@@ -6,6 +6,12 @@
       "file": "README.md",
       "lines": 5,
       "why": "the launch guide: the person’s own computer, where they paste the link and where a home node starts"
+    },
+    {
+      "kind": "now",
+      "file": "components/ai-elements/prompt-input.tsx",
+      "lines": 1,
+      "why": "other people's code (AI Elements), kept as it comes: the name of a screenshot's file"
     }
   ],
   "total": 1,
