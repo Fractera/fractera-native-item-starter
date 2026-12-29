@@ -7,7 +7,7 @@ description: >
   `lib/cron/`.
 ---
 
-<!-- PROOF · NOT PROVEN · written 2026-10-12, the alarm and `node-notice` in node step 636; the text of a native element's own clock — core step 999-3, 2026-12-22 -->
+<!-- PROOF · NOT PROVEN · written 2026-10-12, the alarm and `node-notice` in node step 636; the text of a native element's own clock — core step 999-3, 2026-12-22; whose hour it is — core step 1036-8, lived through with the server and the person in two places, 2026-12-29 -->
 
 # Your clock
 
@@ -45,8 +45,22 @@ The calendar page in the core is «Cron events» (data, storage, vectors and gra
 | `lib/cron/` | yes | the clock (once a minute) and the event handlers | only the build process |
 
 The server reads `data/cron.json` and the switch every minute — a change is live within a minute. While `automation.cron` is `false`
-nothing runs, whatever the entries say. Times are the **local time of the computer**. While the computer is off or the element is
-stopped, a run is skipped and **not made up later** (the calendar shows «skipped»).
+nothing runs, whatever the entries say. Times stand on **the person's clock**, wherever the node's machine is (section «Whose hour it
+is»). While the computer is off or the element is stopped, a run is skipped and **not made up later** (the calendar shows «skipped»).
+
+## Whose hour it is
+
+The node's machine may stand nine hours away from the person. The node gives you their clock: the architect's, until the person of your
+own bot has another. An entry keeps the hour as it was SAID and its zone (`tz`), and the moment is counted from both:
+- a dated hour («tomorrow at 14:00») rings at that hour of the place where it was said, wherever they are by then;
+- «in two hours» is the moment itself — `--in 2h`, never an hour you worked out;
+- what repeats («every night at 03:00») goes by the clock they live by today;
+- an hour of a place goes by the clock of that place — `--of "Лондон" --tz Europe/London`;
+- an entry of before, with no `tz`, stays by the hour of the machine that wrote it.
+
+`list` stands on their clock of today and names in brackets the hour that was said by another one. **«nobody has told this element whose
+clock it is»** — the hour is refused: ask which city they live in and name its zone, `--tz Asia/Vladivostok`; never put the machine's
+hour in its place. A job of the machine itself at its own quiet hour takes the machine's zone by its name.
 
 ## An entry
 
@@ -65,6 +79,7 @@ an entry «missed» before it existed). The entry it writes:
   "time": "03:00",
   "repeat": "daily",
   "start": "2026-10-13",
+  "tz": "Asia/Vladivostok",
   "enabled": true
 }
 ```
@@ -114,4 +129,4 @@ only through you.
 
 ## Proof of a run
 
-`data/cron-runs.jsonl` — one line per run: `slot` (`YYYY-MM-DDTHH:MM`, local), `at`, `schedule`, `event`, `ok`, `detail`.
+`data/cron-runs.jsonl` — one line per run: `slot` (`YYYY-MM-DDTHH:MM`, by the clock you go by), `at`, `schedule`, `event`, `ok`, `detail`.

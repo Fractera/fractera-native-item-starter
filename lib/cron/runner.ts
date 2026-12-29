@@ -5,12 +5,13 @@ import { sendToOwner } from "./telegram"
 import { wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
+import { setClock } from "../clock.mjs"
 
 // ИСПОЛНИТЕЛЬ РАСПИСАНИЯ ЭЛЕМЕНТА (шаг 465; у нативного элемента — шаг 636: часы у каждого нативного элемента, слово владельца узла
 // 2026-11-03 «Да, оба»; у четырёх элементов памяти они с шага 558 — часы резервного копирования). Владелец 2026-10-12 подтвердил: «сервер элемента РАЗ В МИНУТУ сверяется с часами и
 // запускает событие, чьё время пришло … Новых процессов не будет … Если компьютер выключен, запуск пропускается и потом не
 // выполняется». 🔒 Это единственный таймер элемента, и служит он только CRON.json: без повторов при ошибке, без опроса чужого.
-// Журнал — `data/cron-runs.jsonl` папки элемента (строка на запуск, `slot` = «YYYY-MM-DDTHH:MM» по местным часам); календарь
+// Журнал — `data/cron-runs.jsonl` папки элемента (строка на запуск, `slot` = «YYYY-MM-DDTHH:MM» по часам, которыми живёт элемент); календарь
 // ядра читает его, чтобы показать «выполнено / ошибка / пропущено».
 // Расписание человека — `data/cron.json` (вне git, рабочий процесс); каталог событий — `OWN-SERVICE-PROPS/CRON.json` (git). 465-4:
 // встроенное событие `telegram-message` шлёт текст `message` самой записи — новое напоминание не требует кода и сборки.
@@ -76,6 +77,7 @@ async function checkMinute(minute: Date) {
     lastOn = on
   }
   if (!on) return
+  setClock() // a clock told or changed while the server runs is heard by the next minute
   const plan = readPlan()
   if (!plan) return
   const ran = ranSlots()

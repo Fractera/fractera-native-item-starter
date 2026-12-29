@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { zoneHere, zoneNow } from "../clock.mjs"
+import moment from "./moment.cjs"
 
-// РАСПИСАНИЕ ЭЛЕМЕНТА — ЧТЕНИЕ И «ПОРА ЛИ» (шаг 465). Правило «бывает ли в этот день» то же, что у календаря ядра
-// (cron-calendar.client.tsx). Времена — местные часы компьютера узла.
+// РАСПИСАНИЕ ЭЛЕМЕНТА — ЧТЕНИЕ И «ПОРА ЛИ» (шаг 465). Час стоит в записи со своим поясом (`tz`, 1036-8), и когда она звонит, считает одно правило
+// на весь узел (`moment.cjs`) — то же, по которому этот календарь читает ядро.
 //
 // 🔒 465-4 (владелец 2026-10-12: «автоматизация рабочего процесса не должна приводить к сборке проекта … Только строительный
 // процесс должен приводить к сборке»). Два файла разной природы:
@@ -19,6 +21,8 @@ export type CronEvent = { id: string; name: string; description: string }
 export type CronSchedule = {
   id: string; event: string; name?: string; message?: string; saidAt?: string
   time: string; repeat: CronRepeat; start: string; until?: string; enabled: boolean
+  /** 1036-8 (`moment.cjs`): the zone the hour was said in; `at` — the moment itself, when it was said as a distance; `of` — the place whose clock it goes by. */
+  tz?: string; at?: string; of?: string
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 
@@ -45,7 +49,7 @@ const readJson = (file: string): Record<string, unknown> | null => {
 /**
  * Нет расписания человека — создать его один раз из `seed` (первый старт элемента = «регистрация»). Зовётся при старте сервера.
  * 465-5 (владелец 2026-10-12: «Новому пользователю … одной автоматической задачей через 24 часа после регистрации»): запись засева
- * с `afterHours` становится разовой на «сейчас + N часов» — дата и время считаются здесь, по местным часам компьютера.
+ * с `afterHours` становится разовой на «сейчас + N часов» — это сам момент (1036-8): часов на стене для него знать не нужно.
  */
 export function seedSchedule(now = new Date()): boolean {
   if (existsSync(scheduleFile())) return false
@@ -54,8 +58,8 @@ export function seedSchedule(now = new Date()): boolean {
   if (!seed) return false
   const schedules = (seed.schedules ?? []).map(({ afterHours, ...s }) => {
     if (typeof afterHours !== "number") return s
-    const at = new Date(now.getTime() + afterHours * 3_600_000)
-    return { ...s, repeat: "once", start: ymd(at), time: hm(at) }
+    const at = now.getTime() + afterHours * 3_600_000, tz = zoneNow()
+    return { ...s, repeat: "once", at: new Date(at).toISOString(), ...moment.wallAt(at, tz), tz }
   })
   mkdirSync(join(elementDir(), "data"), { recursive: true })
   writeFileSync(scheduleFile(), JSON.stringify({ repeatsPaused: seed.repeatsPaused === true, schedules }, null, 2) + "\n")
@@ -76,27 +80,12 @@ const pad = (n: number) => String(n).padStart(2, "0")
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 export const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 
-export function occursOn(s: CronSchedule, day: Date): boolean {
-  const key = ymd(day)
-  if (key < s.start || (s.until && key > s.until)) return false
-  const [y, m, d] = s.start.split("-").map(Number)
-  const start = new Date(y, m - 1, d)
-  const dow = day.getDay()
-  switch (s.repeat) {
-    case "once": return key === s.start
-    case "daily": return true
-    case "weekdays": return dow >= 1 && dow <= 5
-    case "weekly": return dow === start.getDay()
-    case "monthly": return day.getDate() === start.getDate()
-    case "yearly": return day.getDate() === start.getDate() && day.getMonth() === start.getMonth()
-  }
-}
-
 /** Выключено ли: своё `enabled:false` или «все повторяющиеся выключены» (разовые всё равно срабатывают). */
 export const isOff = (plan: CronPlan, s: CronSchedule) => !s.enabled || (plan.repeatsPaused && s.repeat !== "once")
 
-/** Расписания, которым пора в эту минуту. */
+/** Расписания, которым пора в эту минуту. An hour rings by the zone it was said in; what repeats — by the clock of the person once they have told it, until then by the zone it was made in; an hour with no zone beside it was
+ *  written by the node's machine and stays by it. */
 export function dueAt(plan: CronPlan, minute: Date): CronSchedule[] {
-  const t = hm(minute)
-  return plan.schedules.filter((s) => s.time === t && !isOff(plan, s) && occursOn(s, minute))
+  const { tz, from } = zoneHere(), clock = { zone: from === "person" ? tz : null, bare: process.env.TZ_GIVEN || tz }
+  return plan.schedules.filter((s) => !isOff(plan, s) && moment.dueNow(moment.pin(s, clock), minute, tz))
 }

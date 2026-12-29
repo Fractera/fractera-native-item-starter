@@ -11,6 +11,8 @@ import { elementId } from "./wake"
 // 636-10 (владелец 2026-11-03: «каждый элемент имеет право способен жить своей собственной жизнью вставить свои собственные задания
 // отправлять уведомления через своего Telegram бота если существует если не существует то через тебя. И да если существует очевидно
 // придёт два уведомления одновременно? Пусть будет пока так»): у элемента со своим ботом те же слова уходят и в его бот.
+// 🔒 One message in each of the two chats (core steps 989-9, 1036-8): the core says the words in this element's own chat too and counts those copies (`own`). None were counted — an older core, a bot it did not reach — and
+// this element says them there itself. ✗ Before, both did: the stand heard every reminder of a native element with a bot twice.
 
 export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
   const text = wordsOf(s)
@@ -21,20 +23,22 @@ export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; de
   if (!me) return { ok: false, detail: "this element has no id (OWN-SERVICE-PROPS.json → id)" }
   if (!core) return { ok: false, detail: "the core's address is unknown (NODE_DOMAIN_FILE → logs/runtime.json)" }
   if (!key) return { ok: false, detail: "no node key (SETTINGS_SECRET)" }
-  // Свой бот — свой канал (закон «Only agents talk to agents» его не запрещает); нет бота — `sendToOwner` молча отвечает «не подключён».
-  // ⏰ — тот же знак, что в главном чате: напоминание по расписанию, без модели; сообщение не удаляется (шаг узла 639).
-  const own = await sendToOwner(`⏰ ${text}`).catch(() => ({ ok: false, detail: "own bot failed" }))
-  const ownWord = own.ok ? " · own bot too" : ""
+  let main = { ok: false, own: 0, detail: "" }
   try {
     const r = await fetch(`${core}/api/node/notice`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-node-key": key },
-      body: JSON.stringify({ from: me, kind: "reminder", text }),
+      body: JSON.stringify({ from: me, kind: "reminder", text, ownBot: false, own: {} }),
       signal: AbortSignal.timeout(20_000),
     })
-    const b = (await r.json().catch(() => ({}))) as { ok?: boolean; detail?: string; reason?: string }
-    return b.ok ? { ok: true, detail: `main chat: ${b.detail ?? "sent"}${ownWord}` } : { ok: own.ok, detail: `the core answered ${r.status}: ${b.reason ?? b.detail ?? "no reason"}${ownWord}` }
+    const b = (await r.json().catch(() => ({}))) as { ok?: boolean; detail?: string; reason?: string; own?: unknown }
+    main = { ok: b.ok === true, own: Number(b.own) || 0, detail: b.ok ? `main chat: ${b.detail ?? "sent"}` : `the core answered ${r.status}: ${b.reason ?? b.detail ?? "no reason"}` }
   } catch (e) {
-    return { ok: own.ok, detail: `the core did not answer: ${(e as Error).message}${ownWord}` }
+    main.detail = `the core did not answer: ${(e as Error).message}`
   }
+  if (main.own > 0) return { ok: true, detail: main.detail }
+  // Свой бот — свой канал (закон «Only agents talk to agents» его не запрещает); нет бота — `sendToOwner` молча отвечает «не подключён».
+  // ⏰ — тот же знак, что в главном чате: напоминание по расписанию, без модели; сообщение не удаляется (шаг узла 639).
+  const own = await sendToOwner(`⏰ ${text}`).catch(() => ({ ok: false, detail: "own bot failed" }))
+  return { ok: main.ok || own.ok, detail: `${main.detail}${own.ok ? " · own bot too" : ""}` }
 }
