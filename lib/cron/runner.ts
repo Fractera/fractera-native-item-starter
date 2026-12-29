@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readPlan, seedSchedule, ymd, type CronSchedule } from "./due"
+import { AGENT_TASK, NODE_NOTICE, TELEGRAM_MESSAGE, dueAt, elementDir, hm, readPlan, seedSchedule, ymd, type CronSchedule, wordsOf } from "./due"
 import { sendToOwner } from "./telegram"
 import { wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
@@ -24,8 +24,8 @@ import { ownSiteUrl } from "../own-site"
 type Result = { ok: boolean; detail?: string }
 const EVENTS: Record<string, (s: CronSchedule) => Promise<Result>> = {
   // `{address}` в тексте — главный адрес элемента (465-5: «…от вашего календаря расположенного в проекте бла-бла-бла»).
-  [TELEGRAM_MESSAGE]: async (s) => (s.message?.trim()
-    ? sendToOwner(s.message.trim().replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
+  [TELEGRAM_MESSAGE]: async (s) => (wordsOf(s)
+    ? sendToOwner(wordsOf(s).replaceAll("{address}", ownSiteUrl() ?? `http://localhost:${process.env.PORT ?? ""}`))
     : { ok: false, detail: "no message text" }),
   [AGENT_TASK]: wakeOwnAgent,
   [NODE_NOTICE]: noticeMainChat,

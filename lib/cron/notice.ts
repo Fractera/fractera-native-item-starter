@@ -1,5 +1,5 @@
 import { coreUrl } from "../a2a/log"
-import { type CronSchedule } from "./due"
+import { type CronSchedule, wordsOf } from "./due"
 import { sendToOwner } from "./telegram"
 import { elementId } from "./wake"
 
@@ -13,7 +13,7 @@ import { elementId } from "./wake"
 // придёт два уведомления одновременно? Пусть будет пока так»): у элемента со своим ботом те же слова уходят и в его бот.
 
 export async function noticeMainChat(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
-  const text = s.message?.trim()
+  const text = wordsOf(s)
   if (!text) return { ok: false, detail: "no message text" }
   const me = elementId()
   const core = coreUrl()

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { coreUrl } from "../a2a/log"
 import { ownId } from "../own-id"
-import { elementDir, type CronSchedule } from "./due"
+import { elementDir, type CronSchedule, wordsOf } from "./due"
 
 // БУДИЛЬНИК: ЧАСЫ БУДЯТ СВОЕГО АГЕНТА (шаг узла 636). Владелец узла 2026-11-03: «Нашей архитектуре никто не может взаимодействовать
 // с какими-либо агентами кроме самих агентов … Если тебе что-то нужно сделать внутри элемента то это взаимодействие где это что-то
@@ -26,14 +26,14 @@ export function alarmText(s: CronSchedule): string {
   const word = "Working process:"
   const said = s.saidAt ? `, set ${s.saidAt}` : ""
   return `${word} Your alarm fired — the calendar entry «${s.name ?? s.id}» (id ${s.id}${said}; ${s.start} ${s.time}, repeat ${s.repeat}). ` +
-    `Its words: «${(s.message ?? "").trim()}». Do what the entry asks. Words for the person go to the core's main agent: ` +
+    `Its words: «${wordsOf(s)}». Do what the entry asks. Words for the person go to the core's main agent: ` +
     `npm run tell-core -- --alarm "<the words>" (skill schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks). ` +
     "Nothing else: no plan, no build. Then finish as usual."
 }
 
 /** Разбудить своего агента. Ответ — для журнала запусков (`data/cron-runs.jsonl`): календарь ядра покажет его. */
 export async function wakeOwnAgent(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
-  if (!s.message?.trim()) return { ok: false, detail: "no message text" }
+  if (!wordsOf(s)) return { ok: false, detail: "no message text" }
   const me = elementId()
   const core = coreUrl()
   const key = process.env.SETTINGS_SECRET?.trim()
