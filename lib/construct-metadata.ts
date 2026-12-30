@@ -1,170 +1,58 @@
-import type { Metadata } from "next";
-import type { AppConfig, ContentType } from "@/config/app-config.defaults";
-import { iconUrl, resolveBrandName, twitterHandle } from "@/config/app-config.defaults";
-import { getAppConfig, configValueForLang } from "@/config/app-config";
-import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons";
+import type { Metadata } from "next"
+import { englishValue, getAppConfig } from "@/config/app-config"
+import type { AppConfig } from "@/config/app-config.defaults"
+import { iconUrl, resolveBrandName, twitterHandle } from "@/config/app-config.defaults"
+import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
 
-// Build a Next Metadata object from the live site config (Admin -> Site Settings).
-// Ported from the 22slots construct-metadata, trimmed to the Shell's single-language reality
-// (no per-locale alternates) and to config-as-runtime-file (not NEXT_PUBLIC env).
+// THE HEAD OF A PAGE, one form for all of them. The project's settings give the brand, the icons and the marks of the search consoles, the
+// page gives its title, its description and its address.
+type PageHead = { title?: string; description?: string; pathname?: string; image?: string | null; noIndex?: boolean }
 
-const MAX_DESCRIPTION_LENGTH = 160;
+const DESCRIPTION = 160
+const short = (text: string) => (text.length <= DESCRIPTION ? text : `${text.slice(0, DESCRIPTION - 3)}...`)
 
-type ConstructArgs = {
-  title?: string;
-  description?: string;
-  image?: string | null;
-  pathname?: string;
-  noIndex?: boolean;
-  noFollow?: boolean;
-  /**
-   * Язык страницы. Пять значений меты (имя, описание, шаблон заголовка, ключевые
-   * слова, имя сайта) читаются на этом языке; без него страница `/es` объявляла
-   * бы себя англоязычной. Не передан — берётся язык конфига.
-   */
-  lang?: string;
-};
-
-function normalizePath(p?: string): string {
-  if (!p) return "/";
-  let s = String(p).trim();
-  if (!s.startsWith("/")) s = `/${s}`;
-  while (s.includes("//")) s = s.replace("//", "/");
-  return s;
+function icons(cfg: AppConfig): NonNullable<Metadata["icons"]> {
+  const set = cfg.iconSet
+    ? [iconUrl(cfg, "favicon_ico"), iconUrl(cfg, "favicon_32"), iconUrl(cfg, "icon_192"), iconUrl(cfg, "icon_512"), iconUrl(cfg, "apple_touch_icon")]
+    : usesLogoIcons(cfg)
+      ? ["/favicon.ico", logoIconUrl(32), logoIconUrl(192), logoIconUrl(512), logoIconUrl(180)]
+      : [cfg.icons.faviconAny, cfg.icons.icon32, cfg.icons.icon192, cfg.icons.icon512, cfg.icons.appleTouch]
+  const [any, small, middle, large, apple] = set
+  const icon = (url: string | null | undefined, sizes: string, rel = "icon", type = "image/png") => (url ? [{ url, rel, sizes, type }] : [])
+  return [
+    ...icon(any, "any", "icon", "image/x-icon"), ...icon(small, "32x32"), ...icon(middle, "192x192"), ...icon(large, "512x512"),
+    ...icon(apple, "180x180", "apple-touch-icon"),
+  ] as NonNullable<Metadata["icons"]>
 }
 
-function truncate(desc: string, max = MAX_DESCRIPTION_LENGTH): string {
-  return desc.length <= max ? desc : desc.substring(0, max - 3) + "...";
-}
-
-// Favicon/apple-touch icons: a generated set wins; otherwise the individual icon URLs.
-function buildIcons(cfg: AppConfig): NonNullable<Metadata["icons"]> {
-  const out: { url: string; rel?: string; sizes?: string; type?: string }[] = [];
-  const push = (url: string | null | undefined, rel: string, sizes?: string, type?: string) => {
-    if (url) out.push({ url, rel, sizes, type });
-  };
-  if (cfg.iconSet) {
-    push(iconUrl(cfg, "favicon_ico"), "icon", "any", "image/x-icon");
-    push(iconUrl(cfg, "favicon_32"), "icon", "32x32", "image/png");
-    push(iconUrl(cfg, "icon_192"), "icon", "192x192", "image/png");
-    push(iconUrl(cfg, "icon_512"), "icon", "512x512", "image/png");
-    push(iconUrl(cfg, "apple_touch_icon"), "apple-touch-icon", "180x180", "image/png");
-  } else if (usesLogoIcons(cfg)) {
-    // The element's own logo (node step 413): every size is cut from it by the door; `/favicon.ico` follows it too.
-    push("/favicon.ico", "icon", "any");
-    push(logoIconUrl(32), "icon", "32x32", "image/png");
-    push(logoIconUrl(48), "icon", "48x48", "image/png");
-    push(logoIconUrl(192), "icon", "192x192", "image/png");
-    push(logoIconUrl(512), "icon", "512x512", "image/png");
-    push(logoIconUrl(180), "apple-touch-icon", "180x180", "image/png");
-  } else {
-    push(cfg.icons.faviconAny, "icon", "any", "image/x-icon");
-    push(cfg.icons.icon32, "icon", "32x32", "image/png");
-    push(cfg.icons.icon48, "icon", "48x48", "image/png");
-    push(cfg.icons.icon192, "icon", "192x192", "image/png");
-    push(cfg.icons.icon512, "icon", "512x512", "image/png");
-    push(cfg.icons.appleTouch, "apple-touch-icon", "180x180", "image/png");
+export function constructMetadata(head: PageHead = {}): Metadata {
+  const cfg = getAppConfig()
+  const name = englishValue("name") || resolveBrandName(cfg) || "Fractera"
+  const title = head.title ?? name
+  const description = short(head.description ?? englishValue("description") ?? "")
+  const image = head.image === undefined ? cfg.images.ogImage : head.image
+  // Without a permanent address nothing is given to a search engine: a temporary one dies within hours and takes the place of the real one.
+  const permanent = Boolean(cfg.url)
+  const index = permanent && !head.noIndex && cfg.seo.robotsIndex && cfg.seo.indexing === "allow"
+  const canonical = permanent && head.pathname ? new URL(head.pathname, cfg.url).toString() : undefined
+  const verification = {
+    ...(cfg.seo.googleVerification ? { google: cfg.seo.googleVerification } : {}),
+    ...(cfg.seo.yandexVerification ? { yandex: cfg.seo.yandexVerification } : {}),
   }
-  return out as NonNullable<Metadata["icons"]>;
-}
-
-function resolveOgType(cfg: AppConfig): "website" | "article" {
-  const t = cfg.og.type as ContentType;
-  return t === "article" || t === "blog" ? "article" : "website";
-}
-
-export function constructMetadata(args: ConstructArgs = {}): Metadata {
-  const cfg = getAppConfig();
-
-  // Пять языковых значений (шаг 501). `configValueForLang` отдаёт перевод, а если
-  // его нет — основное значение, поэтому одноязычный сайт ведёт себя ровно как
-  // прежде, а многоязычный перестаёт отдавать английскую мету на испанской
-  // странице.
-  const lang = args.lang ?? cfg.lang;
-  const nameForLang = configValueForLang("name", lang) || resolveBrandName(cfg) || "Your Company App";
-  const descForLang = configValueForLang("description", lang) || cfg.description;
-  const templateForLang = configValueForLang("seo.titleTemplate", lang) || cfg.seo.titleTemplate;
-  const keywordsForLang = configValueForLang("seo.keywords", lang) || cfg.seo.keywords;
-  const siteNameForLang = configValueForLang("og.siteName", lang) || nameForLang;
-
-  const {
-    title = nameForLang,
-    description = descForLang,
-    image = cfg.images.ogImage,
-    pathname,
-    noIndex = false,
-    noFollow = false,
-  } = args;
-
-  // Адрес сайта может быть ещё не известен (свежее развёртывание, настройки не
-  // сохраняли). Тогда канонического адреса НЕТ — и это правильный ответ:
-  // страница без canonical считается собственной копией, страница с чужим
-  // canonical отдаёт себя чужому домену.
-  //
-  // 🔒 БЕЗ `pathname` КАНОНИЧЕСКОГО АДРЕСА НЕТ ВООБЩЕ (шаг 503). Раньше здесь
-  // стояло значение по умолчанию «/», и это молча ломало всё дерево: макет
-  // `[lang]/layout.tsx` зовёт сборщик без пути, а метаданные в Next НАСЛЕДУЮТСЯ —
-  // значит любая страница, забывшая объявить свои альтернативы, получала
-  // канонический адрес КОРНЯ САЙТА и объявляла себя его копией. Ошибочный
-  // канонический адрес хуже отсутствующего: отсутствие поисковик трактует как
-  // «страница сама себе оригинал», а чужой адрес — как просьбу её не индексировать.
-  const base = cfg.seo.canonicalBase || cfg.url;
-  const canonical = base && pathname ? new URL(normalizePath(pathname), base).toString() : undefined;
-  const desc = truncate(description);
-  // 🔒 НЕТ ПОСТОЯННОГО АДРЕСА — НЕТ ИНДЕКСАЦИИ (256-4). То же правило, что в
-  // `app/robots.ts`, и стоять оно обязано в ОБОИХ местах: `robots.txt` не пускает
-  // робота на адрес, мета-тег останавливает того, кто пришёл по ссылке, минуя
-  // файл. Одного слоя мало ровно так же, как одного слоя мало у авторизации.
-  //
-  // ✗ Измерено до правки: на туннеле каждая страница отдавала `index, follow`.
-  const hasPermanentAddress = Boolean(cfg.url);
-  const index = hasPermanentAddress && !noIndex && cfg.seo.robotsIndex && cfg.seo.indexing === "allow";
-  const follow = hasPermanentAddress && !noFollow && cfg.seo.robotsFollow;
-
-  const verification: Record<string, string> = {};
-  if (cfg.seo.googleVerification) verification.google = cfg.seo.googleVerification;
-  if (cfg.seo.yandexVerification) verification.yandex = cfg.seo.yandexVerification;
-
   return {
-    title: { default: title, template: templateForLang || `%s | ${nameForLang}` },
-    description: desc,
-    ...(cfg.url ? { metadataBase: new URL(cfg.url) } : {}),
-    applicationName: cfg.short_name,
-    creator: cfg.short_name,
-    publisher: cfg.short_name,
-    ...(keywordsForLang ? { keywords: keywordsForLang } : {}),
+    ...(permanent ? { metadataBase: new URL(cfg.url) } : {}),
+    title: { default: title, template: `%s | ${name}` },
+    description,
+    applicationName: name,
     authors: [{ name: cfg.author.name, url: cfg.author.url }],
     ...(canonical ? { alternates: { canonical } } : {}),
-    manifest: cfg.manifest,
-    icons: buildIcons(cfg),
+    icons: icons(cfg),
     openGraph: {
-      type: resolveOgType(cfg),
-      title,
-      description: desc,
-      url: canonical,
-      siteName: siteNameForLang,
-      // Локаль OG — язык СТРАНИЦЫ, а не один язык на весь сайт.
-      locale: cfg.og.locale ?? lang,
-      ...(image
-        ? { images: [{ url: image, width: cfg.og.imageWidth, height: cfg.og.imageHeight, alt: desc }] }
-        : {}),
+      type: "website", title, description, url: canonical, siteName: englishValue("og.siteName") || name, locale: "en",
+      ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: title }] } : {}),
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: desc,
-      ...(image ? { images: [image] } : {}),
-      // Псевдоним берётся ОДНИМ резолвером (шаг 523): исторический ключ, а если он
-      // пуст — запись конструктора, ведущая в X. Прямое чтение `seo.social.twitter`
-      // теряло автора у всех, кто завёл X новым списком.
-      creator: twitterHandle(cfg.seo),
-      site: twitterHandle(cfg.seo),
-    },
-    robots: {
-      index,
-      follow,
-      googleBot: { index, follow, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 },
-    },
-    ...(Object.keys(verification).length > 0 ? { verification } : {}),
-  };
+    twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}), site: twitterHandle(cfg.seo), creator: twitterHandle(cfg.seo) },
+    robots: { index, follow: permanent && cfg.seo.robotsFollow, googleBot: { index, "max-snippet": -1, "max-image-preview": "large" } },
+    ...(Object.keys(verification).length ? { verification } : {}),
+  }
 }

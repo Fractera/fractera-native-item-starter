@@ -36,6 +36,5 @@ export async function POST(req: NextRequest) {
   }
   // Весь сайт: "/" — корень и файлы корня (manifest, robots, sitemap, llms.txt); "/[lang]" — все страницы на языках.
   revalidatePath("/", "layout");
-  revalidatePath("/[lang]", "layout");
-  return withSiblingCors(req, NextResponse.json({ ok: true, revalidated: ["/", "/[lang]"], ts: Date.now() }));
+  return withSiblingCors(req, NextResponse.json({ ok: true, revalidated: ["/"], ts: Date.now() }));
 }

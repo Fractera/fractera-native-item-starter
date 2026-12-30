@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 
 // ГРАНИЦА УЗЛА ДЛЯ A2A (шаг узла 406). Видимость элемента — расширение визитки `visibility`: `network` — его визитку и конечную
 // точку видят снаружи; `node` — только соседи по узлу. Элемент с видимостью `node` на запрос, пришедший через туннель

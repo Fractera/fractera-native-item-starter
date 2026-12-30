@@ -27,9 +27,6 @@ export async function POST(req: NextRequest) {
 
   // Перерисовка — по любому сигналу с ключом (как у служб, 308): собранные страницы могли быть построены по другим файлам.
   revalidatePath("/", "layout")
-  revalidatePath("/[lang]", "layout")
-  revalidatePath("/api/shell/[lang]", "page")
-  revalidatePath("/api/menu/[lang]", "page")
   console.log(`[settings] сигнал: настройки ${settings.ok ? (settings.changed ? `новая копия ${settings.version}` : "актуальны") : "недоступны"} — страницы перерисованы`)
   return NextResponse.json({ ok: settings.ok, settings })
 }

@@ -2,7 +2,7 @@ import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import { renderSnippet } from './render.mjs'
-import { elementRoot } from '@/lib/page-tree'
+import { elementRoot } from "@/lib/element-root"
 
 // СНИППЕТ СТРАНИЦЫ — АДРЕС РЯДОМ СО СТРАНИЦЕЙ (шаг узла 458-3). Выбор владельца 2026-10-12: «Картинка рядом со страницей» —
 // сниппет рисуется при ПЕРВОМ запросе (заход человека или робота соцсети), хранится в кэше как статический ответ и

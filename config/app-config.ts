@@ -137,39 +137,13 @@ export function getConfigPath(): string {
 // языка не зависит (логотип, цвета, координаты, идентификаторы), и перевод им не
 // нужен.
 
-type I18nMap = Record<string, Record<string, string>>;
+type Cells = Record<string, Record<string, string>>;
 
-function atPath(obj: unknown, path: string): unknown {
-  return path.split(".").reduce<unknown>(
-    (acc, key) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[key] : undefined),
-    obj,
-  );
-}
-
-/**
- * Значение настройки для языка: перевод, иначе основное значение.
- * Правило то же, что у панели: нет перевода — берётся основной язык, а не пустота.
- */
-export function configValueForLang(path: string, lang: string): string {
-  const cfg = getAppConfig() as AppConfig & { i18n?: I18nMap };
-  const translated = cfg.i18n?.[path]?.[lang];
-  if (typeof translated === "string" && translated.trim() !== "") return translated;
-  const base = atPath(cfg, path);
+/** A text of the project's settings in English. The settings may be written in another language: then their English cell is taken. */
+export function englishValue(path: string): string {
+  const cfg = getAppConfig() as AppConfig & { i18n?: Cells };
+  const cell = cfg.i18n?.[path]?.en;
+  if (typeof cell === "string" && cell.trim()) return cell;
+  const base = path.split(".").reduce<unknown>((at, key) => (at && typeof at === "object" ? (at as Record<string, unknown>)[key] : undefined), cfg);
   return typeof base === "string" ? base : "";
-}
-
-/**
- * Готовые заголовок и описание для языка — то, что нужно каждой `generateMetadata`.
- * Собрано одной функцией, чтобы четыре места не расходились в правилах подстановки.
- */
-export function metaForLang(lang: string): { title: string; description: string; siteName: string } {
-  const cfg = getAppConfig();
-  const name = configValueForLang("name", lang) || cfg.short_name || "";
-  const description = configValueForLang("description", lang);
-  const siteName = configValueForLang("og.siteName", lang) || name;
-  const template = configValueForLang("seo.titleTemplate", lang);
-  // Шаблон заголовка применяется, только если в нём есть место для названия:
-  // шаблон без подстановки молча стёр бы имя приложения.
-  const title = template.includes("%s") ? template.replace("%s", name) : name;
-  return { title, description, siteName };
 }

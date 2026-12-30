@@ -1,7 +1,6 @@
 // @api report liveness and which build of this application answers
 import { NextRequest, NextResponse } from "next/server";
 
-import { SUPPORTED_LANGUAGES } from "@/config/translations/translations.config";
 
 // `ok`/`ts` говорят, что процесс жив СЕЙЧАС. Остальные поля говорят, КАКАЯ
 // сборка отвечает и кто именно, — без них живой ответ не отличить от ответа
@@ -53,7 +52,7 @@ export async function GET(req: NextRequest) {
     port: Number(process.env.PORT) || null,
     pid: process.pid,
     mode: process.env.NODE_ENV === "production" ? "production" : "dev",
-    langs: SUPPORTED_LANGUAGES,
+    langs: ["en"],
 
   });
 }

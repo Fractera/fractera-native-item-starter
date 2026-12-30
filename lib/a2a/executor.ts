@@ -11,7 +11,7 @@ import { getTask, saveTask, type Json, type Message, type Task } from "@/lib/a2a
 import { coreUrl } from "@/lib/a2a/log"
 import { ownId } from "@/lib/own-id"
 import { checkOutboundData, loadPolicy, logGuard } from "@/lib/a2a/guard.mjs"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 
 // THE ELEMENT'S A2A WORK BEHIND THE OFFICIAL SDK (step 418-1). The SDK (`@a2a-js/sdk`, A2A v1.0.0) owns the protocol: JSON-RPC,
 // methods, task ids (UUID — owner 2026-10-06: «Сервер на SDK, номера UUID»), states, errors. This executor owns only the work:

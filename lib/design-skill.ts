@@ -1,7 +1,7 @@
 import "server-only"
 import { readFileSync } from "fs"
 import { join } from "path"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 
 // НАВЫК ДИЗАЙНА ЭЛЕМЕНТА (шаг 333-3/333-4): поле `designSkill` паспорта `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json` — имя навыка или ""
 // (владелец 2026-10-07: поле живёт в паспорте всегда; перенос 417 в NODE-CONTRACT.json отменён). Читается сервером из папки

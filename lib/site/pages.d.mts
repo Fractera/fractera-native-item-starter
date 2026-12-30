@@ -1,0 +1,33 @@
+export type SitePage = {
+  path: string
+  /** Where the page lies in the element's folder. */
+  file: string
+  /** true — this element's own page (`own/guide/`), false — a page that comes with every native element (`guide/`). */
+  own: boolean
+  name: string
+  title: string
+  heading: string
+  answer: string
+  order: number
+  changed: string | null
+  picture: { file: string; alt: string } | null
+  next: string[]
+  body: string
+}
+export type SiteHeading = { level: number; text: string; id: string }
+export type SiteQuestion = { question: string; answer: string }
+
+export const FOLDERS: { dir: string; own: boolean }[]
+export const PICTURES: string
+export function siteRoot(): string
+export function plain(text: string): string
+export function anchor(text: string): string
+export function parsePage(text: string): { head: Record<string, string>; body: string }
+export function readPages(root?: string): SitePage[]
+export function pageAt(path: string, pages?: SitePage[]): SitePage | null
+export function chapters(pages?: SitePage[]): { page: SitePage; pages: SitePage[] }[]
+export function crumbs(page: SitePage, pages?: SitePage[]): SitePage[]
+export function headingsOf(body: string): SiteHeading[]
+export function questionsOf(body: string): SiteQuestion[]
+export function pageAsText(page: SitePage, site: string, pages?: SitePage[]): string
+export function pictures(root?: string): Map<string, string>

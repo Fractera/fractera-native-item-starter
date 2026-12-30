@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { NextRequest, NextResponse } from "next/server"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 import { hiddenFrom } from "@/lib/a2a/boundary"
 import { cardJson } from "@/lib/a2a/card"
 

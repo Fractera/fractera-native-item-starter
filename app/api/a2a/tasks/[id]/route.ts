@@ -6,7 +6,7 @@ import { hiddenFrom } from "@/lib/a2a/boundary"
 import { getTask, saveTask, type Part } from "@/lib/a2a/tasks"
 import { logCall } from "@/lib/a2a/log"
 import { blockedReason, checkOutbound, checkOutboundData, loadPolicy, logGuard } from "@/lib/a2a/guard.mjs"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 
 // ОТВЕТ АГЕНТА В ЗАДАЧУ A2A (шаг узла 409-2). Агент этого элемента, разбуженный задачей «только текст», кладёт сюда ответ:
 // POST `{ text, data?, failed? }` с ключом узла → задача `TASK_STATE_COMPLETED` (или `FAILED`), вызывающий забирает её

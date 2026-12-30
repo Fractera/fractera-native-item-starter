@@ -1,7 +1,7 @@
 import "server-only"
 import { readFileSync, renameSync, writeFileSync } from "fs"
 import { join } from "path"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 
 // БРИФ ДИЗАЙНА ЭЛЕМЕНТА (шаг 706-4). Владелец 2026-11-09: «На вкладке дизайн создать Бриф где пользователь выбирает один из навыков
 // дизайна и загружают референсы»; «имеет смысл новых дизайна добавить к own-service-props.json ну возможно ещё и ссылку на референс».
