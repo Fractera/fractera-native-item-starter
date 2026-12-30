@@ -2,20 +2,25 @@
 //   the head    name, title (60 letters at most), heading, answer (160 at most), order, the day in «changed»
 //   the text    no mark is left unfilled, every drawing can be drawn, «In short» and three to five questions on every page but the legal ones
 //   the links   an address of the site is a living page, a picture is there and is described in words
+//   the tree    every file of the element is in it and nothing else, every number has its line under the frame, every area has its words
 //   the code    a file, a command, a door or a refusal named on a page exists in this element
 //   the words   English alone, nothing is promised for later, no dash instead of a sentence; the element is «a starter», never «a template»
 // A page of the guide is documentation: when the code moves on, this check says which page has fallen behind.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DOOR } from '../lib/requests/events.mjs'
 import { REFUSALS } from '../lib/requests/refusals.mjs'
-import { exchangeOf, fanOf, roadOf } from '../lib/site/drawings.mjs'
+import { exchangeOf, fanOf, filesOf as rowsOf, roadOf } from '../lib/site/drawings.mjs'
 import { factsOf, methodsOf } from '../lib/site/facts.mjs'
+import { areasOf, filesOn } from '../lib/site/files.mjs'
 import { anchor, headingsOf, isLegal, pageAt, partsOf, pictures, questionsOf, readPages } from '../lib/site/pages.mjs'
+import { filesOf } from './check-tree.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FOLDER = /^(?:own|lib|app|scripts|guide|components|config|public|styles|\.claude|OWN-SERVICE-PROPS|APP-CONFIG|DESIGN-CONFIG)\/[^\s<…*]*$/
+/** Not in the tree: the keeper of an empty folder and the plans of a person. */
+const PLAN = /(^|\/)\.gitkeep$|^own\/development\/[^/]+\/(?!README\.md$)/
 const LATER = /coming soon|not (?:built|working|ready|available) yet|work in progress|under construction|lorem ipsum/i
 
 /** The door of an address: a folder in square brackets takes any word. @param {string} root @param {string} address @returns {string | null} */
@@ -38,6 +43,11 @@ export function siteWrong(root) {
   const pages = readPages(root, words), shots = pictures(root), out = []
   const commands = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
   const titles = new Map()
+  // the tree
+  for (const a of areasOf(root)) if (!a.words) out.push(`the folder ${a.at} has no words for the tree of files: the title of its README.md is “# name: what it is for”`)
+  const git = filesOf(root).files?.filter((f) => lstatSync(join(root, f), { throwIfNoEntry: false })?.isFile() && !PLAN.test(f)), here = git ? filesOn(root).filter((f) => !f.endsWith('/')) : []
+  for (const f of git ?? []) if (!here.includes(f)) out.push(`the tree of files has lost ${f}: lib/site/files.mjs reads .gitignore otherwise than git`)
+  for (const f of here) if (!git?.includes(f)) out.push(`the tree of files shows ${f}, and git ignores it`)
   for (const p of pages) {
     const say = (ok, what) => { if (!ok) out.push(`${p.file}: ${what}`) }
     const legal = isLegal(p), prose = withoutDrawings(p.body)
@@ -62,6 +72,11 @@ export function siteWrong(root) {
     for (const h of headingsOf(p.body)) { say(!seen.has(h.id), `two headings have one address: #${h.id}`); seen.add(h.id) }
     for (const d of drawings(p.body)) {
       if (d.kind === 'road') for (const s of roadOf(d.text)) say(s.title && s.words, `a step of a road without words: ${s.title}`)
+      if (d.kind === 'files') {
+        const numbers = (rows) => rows.flatMap((r) => [...(r.number ? [Number(r.number)] : []), ...numbers(r.inside)])
+        const listed = (/^\d+\. .+(?:\n\d+\. .+)*/m.exec(p.body.slice(p.body.indexOf(d.text) + d.text.length))?.[0] ?? '').split('\n').map((l) => parseInt(l, 10))
+        say(String(numbers(rowsOf(d.text)).sort((a, b) => a - b)) === String(listed), 'the numbers of a tree and the numbered list under it are not the same')
+      }
       if (d.kind === 'fan') say(fanOf(d.text).columns.length >= 2, 'a fan has two or three columns: a, b -> hub -> x, y')
       if (d.kind === 'exchange') for (const x of exchangeOf(d.text)) {
         say(x.title && x.line, `an exchange without a title or a line: ${x.title || x.line}`)

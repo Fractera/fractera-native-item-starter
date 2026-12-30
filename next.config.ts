@@ -1,5 +1,6 @@
 import path from "node:path"
 import type { NextConfig } from "next"
+import { filesOn } from "./lib/site/files.mjs"
 
 // The root is this folder, named explicitly: inside a node Next sees the lockfile of the node above and would compile the node instead.
 const root = path.resolve(__dirname)
@@ -13,7 +14,7 @@ const nextConfig: NextConfig = {
   // The pages of the site and the letters of the link pictures are read from the disk: the built server carries its own copy, so a page
   // redrawn while the next version is being built takes the words of ITS version.
   outputFileTracingIncludes: {
-    "/**": ["./guide/**", "./own/guide/**", "./own/prototypes/**", "./config/design/*.css", "./DESIGN-CONFIG/*.json", "./node_modules/@fontsource/source-serif-4/files/*-normal.woff", "./public/icons/icon-192.png"],
+    "/**": ["./guide/**", "./.claude/skills/**", "./own/guide/**", "./own/prototypes/**", "./config/design/*.css", "./DESIGN-CONFIG/*.json", "./node_modules/@fontsource/source-serif-4/files/*-normal.woff", "./public/icons/icon-192.png"],
   },
   turbopack: { root },
 
@@ -32,7 +33,8 @@ const nextConfig: NextConfig = {
   },
 
   // `/api/health` says when the element was BUILT, not when its process started.
-  env: { NEXT_PUBLIC_BUILT_AT: new Date().toISOString() },
+  // `SITE_FILES` is the tree of the page Architecture: the built server has not all of these folders around it.
+  env: { NEXT_PUBLIC_BUILT_AT: new Date().toISOString(), SITE_FILES: JSON.stringify(filesOn(root)) },
 }
 
 export default nextConfig

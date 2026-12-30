@@ -3,6 +3,7 @@ import { Children, type ReactElement, type ReactNode } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { ExchangeDrawing, FanDrawing, RoadDrawing } from "@/components/site/drawings"
+import { FilesDrawing } from "@/components/site/files"
 import { Picture } from "@/components/site/picture"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { H2, H3, H4, P } from "@/components/ui/typography"
@@ -15,7 +16,7 @@ const wordsOf = (node: ReactNode): string =>
 /** A name of a tree is code when it can be typed: a folder, a road, a command. Several plain words are a phrase and are read as a phrase. */
 const isPhrase = (name: string) => /\s/.test(name) && !/[/=<>{}[\]]|^npm /.test(name)
 
-/** A tree of folders or of roads: a line is `name | what it is`, two spaces are one level. On a phone the words go under the name. */
+/** Names with words beside them: a line is `name | what it is`, two spaces are one level. On a phone the words go under the name. */
 function Tree({ text }: { text: string }) {
   return (
     <ul data-block={`tree${blockOf(text)}`} className="my-6 rounded-xl border bg-card px-4 py-3 sm:px-5">
@@ -39,10 +40,10 @@ const breaks = (name: ReactNode) => typeof name !== "string" ? name : name.split
 function Block({ children }: { children?: ReactNode }) {
   const code = Children.toArray(children)[0] as ReactElement<{ className?: string; children?: ReactNode }> | undefined
   const text = wordsOf(code?.props.children).replace(/\n$/, "")
-  const Drawn = { "language-tree": Tree, "language-road": RoadDrawing, "language-exchange": ExchangeDrawing, "language-fan": FanDrawing }[code?.props.className ?? ""]
+  const Drawn = { "language-tree": Tree, "language-road": RoadDrawing, "language-exchange": ExchangeDrawing, "language-fan": FanDrawing, "language-files": FilesDrawing }[code?.props.className ?? ""]
   if (Drawn) return <Drawn text={text} />
   // A long line goes on under itself: on a phone nothing says that a box can be moved sideways.
-  return <pre data-block={`code${blockOf(text)}`} className="my-6 rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap text-sidebar-foreground [overflow-wrap:anywhere] sm:px-5">{breaks(text)}</pre>
+  return <pre data-block={`code${blockOf(text)}`} translate="no" className="my-6 rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap text-sidebar-foreground [overflow-wrap:anywhere] sm:px-5">{breaks(text)}</pre>
 }
 
 // `data-block` is made of the first words of a block: the core names it when the architect points at it, and an agent finds it in the file by them.
@@ -62,7 +63,7 @@ const parts: Components = {
   blockquote: ({ children }) => (
     <blockquote data-block={`said${blockOf(wordsOf(children))}`} className="my-6 flex flex-col items-start gap-2.5 [&>p]:mt-0 [&>p]:rounded-[1.1rem_1.1rem_1.1rem_0.3rem] [&>p]:bg-accent [&>p]:px-4 [&>p]:py-2 [&>p]:leading-snug [&>p]:text-accent-foreground">{children}</blockquote>
   ),
-  code: ({ children }) => <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.84em] [overflow-wrap:anywhere]">{breaks(children)}</code>,
+  code: ({ children }) => <code translate="no" className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.84em] [overflow-wrap:anywhere]">{breaks(children)}</code>,
   pre: Block,
   hr: () => <hr className="my-10" />,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,

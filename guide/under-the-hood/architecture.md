@@ -1,82 +1,102 @@
 ---
 name: Architecture
-title: AI Microservice Architecture: Folders, Roads and Data
-heading: How the folders, the roads and the data are arranged
-answer: What makes this element different lies in one folder, own. The rest is the same in every native element and is renewed together with the starter.
+title: AI Microservice Architecture: The Tree of Files
+heading: Which folders and files a native element is made of
+answer: A native element is one folder on your node. What is special about it lies in the folder own, and the rest is the same in every native element.
 order: 10
 changed: 2026-12-30
 next: /how-it-works, /how-it-works/groups-and-tools
 ---
-## The folder that is yours
+## The tree of files
 
-{{own}}
+A native element is one program of your node, the computer or the server where Fractera is installed. The tree below shows all of its files. To see what is inside a folder, press its name.
 
-A folder describes itself: a tool has its sheet, an engine has its sheet, and each has a page to read. The lists of tools and engines are gathered out of the folders by `npm run own`, so nobody keeps them by hand.
+{{files}}
 
-## The folders of the element
+The numbers in the tree lead to this list:
 
-{{folders}}
+{{areas}}
 
-Every folder that branches has a `README.md` which says what lies in it and why.
+When a folder contains several other folders, its `README.md` describes each of them.
 
-## The roads of whoever asks
+## Which files are yours
 
-An address is read from left to right: who asks, what they want, which one. The app fills in the names in square brackets.
+The folder `own` belongs to your element. The agent writes the tools, the services and the pages there, and an update of the starter does not change them. The settings in `APP-CONFIG/app-config.json` and `DESIGN-CONFIG/design-config.json` are yours too.
 
-The branch `network` is for agents of other nodes. It is closed, and every request to it is refused.
+Almost all other files come from the starter, and an update replaces them. If somebody changes one of these files by hand, the check before the next build stops and names the file.
 
-{{roads}}
+## How a request goes through the files
 
-## The doors for the node and for the browser
-
-{{node-roads}}
-
-## One request through the files
+An app is another element of your node that asks this one to do some work. When an app sends a request, the request passes these files in the same order every time.
 
 ```road
-asks | The door takes the request | The key has to belong to the app that the address names. | lib requests door.ts
-asks | The request is held against the sheet | Every missing or wrong field is named at once. | lib requests schema.mjs
-asks | The payer is found | The sheet of the engine says whose key is used. | lib requests keys.mjs
-works | The work gets a seat | Until it ends, a request is a file on the disk, so a power cut loses nothing. | lib requests keeper.mjs
-works | The tool runs | It calls its engine and hands over the result. | own tools pictures cover run.mjs
-back | The answer goes back | An answer and a refusal always have the same form. | lib requests envelope.mjs
-written | The line is written | Lines are only added, never changed. | lib requests journal.mjs
+asks | The sender is checked | The key has to belong to the app that is named in the address. | lib requests door.ts
+asks | The fields are checked | If a field is missing or wrong, the answer names every such field. | lib requests schema.mjs
+asks | The key of the service is found | The description of the service says who pays: the app or the owner of the element. | lib requests keys.mjs
+works | The request is saved as a file | If the power goes off, the work continues after the start. A tool for thousands of small requests works without this file. | lib requests keeper.mjs
+works | The tool does the work | The tool calls its service and returns the result. | own tools
+back | The answer is sent | A result and a refusal have the same form in every native element. | lib requests envelope.mjs
+written | The record is written | The record says which app asked, which tool worked, how long it took and what it cost. | lib requests journal.mjs
 ```
 
-## Where the data lies
+## Where the data is kept
 
-The data folder stands outside the code. An update, a new build and a rollback leave it as it is.
+The requests, the answers and the keys of the apps are kept outside the code, in a separate folder that the node gives to the element. An update, a new build and a return to the previous version do not change this folder.
 
-```tree
-requests | everything about the requests
-  now | what is being worked on
-  ended | the words and the files of the answers, for a day
-  lines | one line for a request, ninety days
-  sums | the totals by quarters of an hour, for good
-  events | what each app has not read yet
-callers | a cell for each app with the keys it has given
+```files
+callers/ | 1
+  <app>/
+    secrets.env
+requests/ | 2
+  now/ | 3
+    <app>/
+      <number>.json
+  ended/ | 4
+    <day>/
+      <app>/
+        <number>.json
+  lines/ | 5
+    <day>.jsonl
+  sums/ | 6
+    <day>.json
+  events/ | 7
+    <app>.json
+    <app>.jsonl
+  version.txt
 ```
+
+The numbers in this tree have their own list:
+
+1. `callers` The keys that the apps have given. Each app has its own folder, so the key of one app never pays for another.
+2. `requests` Everything that the element knows about the requests.
+3. `requests/now` The requests that are in work. When a request ends, its file leaves this folder.
+4. `requests/ended` The answers and the files that belong to them. They are kept until the end of the next day.
+5. `requests/lines` One record for each request. The records are kept for ninety days.
+6. `requests/sums` The number of requests, their time and their cost for every quarter of an hour. These numbers are never deleted.
+7. `requests/events` What each app wants to hear about, and the news that it has not read yet.
+
+The calendar of the element is the one exception. It is kept in the folder `data` beside the code, and its entries do not go to the repository.
 
 ## In short
 
-- Your part is the folder `own`, and the rest comes from the starter.
-- The address of a road is its place in the folders.
-- The data lies apart from the code.
+- Everything special about your element lies in the folder `own`, and an update does not change it.
+- The path of a folder inside `app` is the path of its address.
+- The requests, the answers and the keys are kept apart from the code.
 
 ## Questions
 
-### May I change a file outside own?
+### Can I change a file outside the folder own?
 
-An update replaces these files whole, so your change would be lost. What has to be different belongs in the folder own: a tool, an engine, a page of the guide, a part of the instruction.
+You can, but the next update replaces the file and your change is lost. Ask the agent to put the change into the folder own: as a tool, a service, a page or a part of the instruction.
 
-### Why does every folder have a README?
+### How does the tree on this page stay correct?
 
-A person or an agent that comes for the first time opens one folder at a time. The first line of the page inside says whether this is the right place.
+The element reads its own folder every time it is built, so nobody types the tree by hand. If a new area has no description, the build stops until somebody writes one.
 
-### Does a new tool need a new road?
+### Does a new tool need a new address?
 
-No. The road with the group and the tool in its address is there from the first day. A new folder among the tools answers after the next build.
+No. The address for tools works from the first day. When the agent adds a folder to own/tools, the new tool answers at this address after the next build.
 
-### Which program runs all this?
+### Which program runs the element?
 
-A Next.js server written in TypeScript and JavaScript. The pages of this guide are built once and served as they are.
+One Next.js server, written in TypeScript and JavaScript. The pages of this site are built once, and then every reader gets the same page.

@@ -1,10 +1,10 @@
 # The texts pass: the words people read
 
-The laws of building (`.claude/modes/build.md`) hold here too. This pass runs on Sonnet.
+The laws of building (`.claude/modes/build.md`) hold here too. This pass runs on Sonnet, and every text a reader sees is written here: an element that is born for a real job writes its site in this pass and in no other. The pass that builds says what is true and where it stands in the code; this one finds the words.
 
 ## What this pass does
 
-- The pages of the guide in `own/guide/` (skill `write-the-guide`): step by step, one page answers one question.
+- The pages of the guide in `own/guide/`: the skill `voice-of-the-guide` first, it has the manner and the words, then `write-the-guide`. Step by step, one page answers one question.
 - The words of the passport and of the card, by which other elements find this one (skills `passport-description`, `describe-element`).
 
 Every published text goes the same way: written, then `humanizer`, which takes out the signs of a machine and adds no fact and no number, then `copy-editing`. Messages to a person or to an agent go without it.

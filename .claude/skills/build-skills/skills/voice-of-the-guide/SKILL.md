@@ -7,7 +7,7 @@ description: >
 
 # The voice of the guide
 
-**Process: build**
+**Process: build**, in the texts pass alone. It runs on Sonnet. In another pass: `npm run pass -- texts "<which pages, and the facts for them>"`.
 
 A page is written in one of two manners. Decide which one before the first sentence. One page may hold both: it explains first, the reference stands under its own heading.
 

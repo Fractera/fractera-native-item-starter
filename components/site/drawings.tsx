@@ -17,7 +17,7 @@ function Address({ parts }: { parts: string[] }) {
     return "bg-muted text-muted-foreground"
   }
   return (
-    <span className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[0.8125rem] leading-6 font-semibold">
+    <span translate="no" className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[0.8125rem] leading-6 font-semibold">
       {parts.map((p, i) => <span key={i} className={cn("rounded-md px-2", look(i))}>{p}</span>)}
     </span>
   )
@@ -49,8 +49,8 @@ export function ExchangeDrawing({ text }: { text: string }) {
           <figcaption data-block="osnjf" className="flex items-center gap-2.5 border-b px-4 py-2.5 font-sans text-[0.9375rem] leading-snug font-semibold sm:px-5">
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", FILL[p.tone])} />{p.title}
           </figcaption>
-          {p.line && <p data-block="amdoq" className={cn("px-4 pt-3 font-mono text-[0.84375rem] leading-relaxed font-semibold [overflow-wrap:anywhere] sm:px-5", !p.body && "pb-3", INK[p.tone])}>{p.line}</p>}
-          {p.body && <pre data-block="eyfbi" tabIndex={0} className="overflow-x-auto px-4 pt-1.5 pb-3.5 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:px-5">{p.body}</pre>}
+          {p.line && <p data-block="amdoq" translate="no" className={cn("px-4 pt-3 font-mono text-[0.84375rem] leading-relaxed font-semibold [overflow-wrap:anywhere] sm:px-5", !p.body && "pb-3", INK[p.tone])}>{p.line}</p>}
+          {p.body && <pre data-block="eyfbi" translate="no" tabIndex={0} className="overflow-x-auto px-4 pt-1.5 pb-3.5 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:px-5">{p.body}</pre>}
         </figure>
       ))}
     </div>
