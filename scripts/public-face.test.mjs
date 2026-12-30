@@ -10,7 +10,7 @@ const MARK = /<a href="https:\/\/github\.com\/Fractera\/web4-node-starter-kit"[^
 function screens(dir, out = {}) {
   for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
     if (e.isDirectory()) screens(`${dir}/${e.name}`, out)
-    else if (e.name.endsWith('.tsx')) out[`${dir}/${e.name}`] = readFileSync(join(ROOT, dir, e.name), 'utf8')
+    else if (e.name.endsWith('.tsx')) out[`${dir}/${e.name}`] = readFileSync(join(ROOT, dir, e.name), 'utf8').replace(/\r\n/g, '\n')
   }
   return out
 }

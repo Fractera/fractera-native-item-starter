@@ -1,3 +1,5 @@
+# Every text has LF on every system: the pages, the lists and the seal are read line by line, and a checkout on Windows must be the same bytes.
+* text=auto eol=lf
 # The scripts run on Ubuntu: line endings are LF only, or bash fails on CR.
 *.sh text eol=lf
 # Claude Code does not parse a SKILL.md frontmatter with CRLF (measured 2026-10-19): skills keep LF on every system.

@@ -14,7 +14,7 @@ import { REFUSALS } from '../lib/requests/refusals.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const EXT = 'https://fractera.ai/a2a/ext/node/v1'
-const read = (f) => { try { return readFileSync(join(ROOT, f), 'utf8') } catch { return '' } }
+const read = (f) => { try { return readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n') } catch { return '' } }
 const put = (f, text) => { if (read(f).replace(/\r\n/g, '\n') !== text) writeFileSync(join(ROOT, f), text) }
 const pretty = (v) => `${JSON.stringify(v, null, 2)}\n`
 const FROZEN = 'own/versions/registry.json'

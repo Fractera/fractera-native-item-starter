@@ -130,7 +130,7 @@ export function siteWrong(root) {
       else if (/^[a-z]+(?:_[a-z]+)+$/.test(code)) say(REFUSALS[code], `there is no refusal ${code}`)
     }
     // the words
-    if (p.file.startsWith('guide/')) for (const w of oldWords(readFileSync(join(root, p.file), 'utf8'))) say(false, `${w} (skill voice-of-the-guide)`)
+    if (p.file.startsWith('guide/')) for (const w of oldWords(readFileSync(join(root, p.file), 'utf8').replace(/\r\n/g, '\n'))) say(false, `${w} (skill voice-of-the-guide)`)
     say(!/[\u0400-\u04FF]/.test(p.body + p.title + p.answer + p.heading), 'the guide speaks English alone')
     say(!/[—–]/.test(p.body + p.title + p.answer + p.heading), 'a dash stands where a full stop, a comma or a colon belongs')
     const later = LATER.exec(p.body)?.[0] ?? /\bTODO\b/.exec(p.body)?.[0]
