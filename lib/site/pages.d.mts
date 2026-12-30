@@ -11,6 +11,7 @@ export type SitePage = {
   order: number
   changed: string | null
   picture: { file: string; alt: string } | null
+  cover: { file: string; alt: string } | null
   next: string[]
   road: number[]
   body: string

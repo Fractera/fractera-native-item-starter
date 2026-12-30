@@ -14,7 +14,7 @@ const pages = [HOME, CHAPTER, INNER, LAW], a = (href) => `<a class="x" href="${h
 const DRAWN = {
   menu: () => `<header data-part="menu"><button data-slot="navigation-menu-trigger">Page /work<svg></svg></button><div>${a('/')}${a('/work')}${a('/work/keys')}</div></header>`,
   crumbs: () => a('/'), road: () => '<ol><li>1</li><li>2</li></ol>', heading: (p) => `<h1>${p.heading}</h1>`, kind: () => '<p>Guide</p>', answer: (p) => `<p>${p.answer}</p>`,
-  changed: (p) => `<time dateTime="${p.changed}">30 December</time>`, buttons: () => a('https://a.b') + a('https://c.d'), starter: () => `<h2>This is a starter</h2><p>${LONG}</p>`,
+  changed: (p) => `<time dateTime="${p.changed}">30 December</time>`, buttons: () => a('https://a.b') + a('https://c.d'), cover: () => `<figure><img src="/a.webp" alt="${LONG}"></figure>`, starter: () => `<h2>This is a starter</h2><p>${LONG}</p>`,
   illustration: () => `<figure><div>a b x</div><figcaption>${LONG}</figcaption></figure>`, contents: () => a('#one-step') + a('#another-step') + a('#one') + a('#two'),
   body: () => `<div><h2 id="one-step">One step</h2><h2 id="another-step">Another step</h2><h2 id="one">One</h2><h2 id="two">Two</h2><p>${LONG}</p></div>`,
   short: () => `<h2>In short</h2><p>${LONG}</p>`, action: () => `<h2>Try it</h2>${a('https://a.b')}${a('https://c.d')}`, questions: () => '<h2>Questions</h2><h3>Who?</h3><h3>When?</h3><h3>Why?</h3>',
@@ -30,7 +30,7 @@ test('a whole page of every kind is green', () => { for (const p of pages) asser
 test('every part on the list has its drawing in this test', () => assert.deepEqual(PARTS.map((p) => p.id).filter((id) => !DRAWN[id]), []))
 test('what the owner named is owed by the home whatever its text says', () => {
   const bare = partsOn({ ...HOME, body: '', answer: '' }).map((p) => p.id)
-  for (const id of ['menu', 'heading', 'answer', 'changed', 'buttons', 'starter', 'illustration', 'body', 'short', 'action', 'questions', 'ask', 'next', 'foot', 'corner']) assert.ok(bare.includes(id), id)
+  for (const id of ['menu', 'heading', 'answer', 'changed', 'buttons', 'cover', 'starter', 'illustration', 'body', 'short', 'action', 'questions', 'ask', 'next', 'foot', 'corner']) assert.ok(bare.includes(id), id)
 })
 for (const p of pages) for (const { id } of partsOn(p)) test(`${p.path} without «${id}» is red`, () => {
   assert.match(lacks(built(p).replace(piece(p, id), ''), p).join('\n'), new RegExp(`^${id} is missing`, 'm'))

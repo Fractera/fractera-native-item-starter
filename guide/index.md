@@ -4,6 +4,7 @@ title: One AI Tool Server for All Your Apps | Step-by-Step Guide
 heading: One AI tool server for all your apps
 answer: A native element is a program on your node that does one kind of work for all your apps, so you connect each service only once.
 order: 0
+cover: switchboard.webp | Pencil sketch of a small wooden switchboard: three cords end in one orange plug, as all your apps reach their services through one AI tool server
 changed: 2026-12-30
 next: /how-it-works, /build, /stay-in-control
 ---

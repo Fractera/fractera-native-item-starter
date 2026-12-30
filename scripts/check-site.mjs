@@ -71,6 +71,8 @@ export function siteWrong(root) {
     // the text
     for (const m of p.body.matchAll(/\{\{[^}]*\}\}|%[A-Z]+%/g)) say(false, `nothing stands behind the mark ${m[0]}: lib/site/facts.mjs knows them all`)
     const asked = questionsOf(p.body)
+    if (p.path === '/') say(p.cover, '«cover» is missing in the head: file | what is seen on it. The home carries the cover of the site')
+    if (p.cover) { say(shots.has(p.cover.file), `the picture ${p.cover.file} is not there`); say(p.cover.alt.length >= 40 && p.cover.alt.length <= 160, `the words of the cover have ${p.cover.alt.length} letters: 40 to 160`) }
     if (p.path === '/') say(p.picture || partsOf(p.body).lead, 'the home begins with a drawing or a picture that explains the subject, before its first heading')
     if (!legal) {
       say(partsOf(p.body).short, 'the part «## In short» is missing')

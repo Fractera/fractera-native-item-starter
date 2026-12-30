@@ -102,9 +102,10 @@ export function GuidePage({ page, prototype }: { page: SitePage; prototype?: str
     answer: <Lead data-block="w5uy9" className="mt-5">{page.answer}</Lead>,
     changed: page.changed && <Small data-block="q4qd5" className="mt-4 font-sans">Updated <time dateTime={page.changed}>{day(page.changed)}</time></Small>,
     buttons: <Buttons frame={frame} />,
+    cover: page.cover && <figure data-block="cv7r2" className="mt-9"><Picture name={page.cover.file} alt={page.cover.alt} first /></figure>,
     starter: <Night id="starter" title={frame.starter.title} text={frame.starter.text} />,
     illustration: page.picture
-      ? <figure data-block="l6bey" className="mt-9"><Picture name={page.picture.file} alt={page.picture.alt} first /></figure>
+      ? <figure data-block="l6bey" className="mt-9"><Picture name={page.picture.file} alt={page.picture.alt} first={!page.cover} /></figure>
       : lead && <div data-block="ld7q1" className="mt-9"><Markdown text={lead} /></div>,
     contents: <Contents main={main} />,
     body: <div data-block="mp5r0" className="mt-10"><Markdown text={main} /></div>,

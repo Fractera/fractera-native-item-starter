@@ -48,6 +48,7 @@ const MEASURE = {
   answer: ({ html, page }) => (page.answer && said(html) === page.answer.replace(/\s+/g, ' ') ? null : 'no answer'),
   changed: ({ html, page }) => (page.changed && html.includes(`="${page.changed}"`) ? null : 'no day'),
   buttons: ({ html, repository }) => (links(html).length >= (repository ? 2 : 1) ? null : 'a button is missing'),
+  cover: ({ html }) => ((/<img[^>]*\salt="([^"]*)"/.exec(html)?.[1] ?? '').length >= 40 ? null : 'no picture with its words'),
   starter: ({ html }) => (count(html, /<h2\b/g) === 1 && said(html).length > 120 ? null : 'no words about the starter'),
   illustration: ({ html }) => {
     if (!/<figure\b/.test(html)) return 'no drawing and no picture'
