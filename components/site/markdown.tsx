@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Children, type ReactElement, type ReactNode } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { ExchangeDrawing, FanDrawing, RoadDrawing } from "@/components/site/drawings"
 import { Picture } from "@/components/site/picture"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { H2, H3, H4, P } from "@/components/ui/typography"
@@ -31,7 +32,8 @@ function Tree({ text }: { text: string }) {
 function Block({ children }: { children?: ReactNode }) {
   const code = Children.toArray(children)[0] as ReactElement<{ className?: string; children?: ReactNode }> | undefined
   const text = wordsOf(code?.props.children).replace(/\n$/, "")
-  if (code?.props.className?.includes("language-tree")) return <Tree text={text} />
+  const Drawn = { "language-tree": Tree, "language-road": RoadDrawing, "language-exchange": ExchangeDrawing, "language-fan": FanDrawing }[code?.props.className ?? ""]
+  if (Drawn) return <Drawn text={text} />
   return <pre tabIndex={0} className="my-6 overflow-x-auto rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed text-sidebar-foreground sm:px-5">{text}</pre>
 }
 

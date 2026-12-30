@@ -1,0 +1,6 @@
+export type Tone = "asks" | "works" | "back" | "written" | "refused"
+export const TONES: Tone[]
+export function roadOf(text: string): { tone: Tone; title: string; words: string; address: string[] }[]
+export function exchangeOf(text: string): { tone: Tone; title: string; line: string; body: string }[]
+export function fanOf(text: string): { columns: string[][]; note: string }
+export function drawingsInWords(body: string): string

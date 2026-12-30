@@ -13,10 +13,9 @@ const nextConfig: NextConfig = {
   // The pages of the site and the letters of the link pictures are read from the disk: the built server carries its own copy, so a page
   // redrawn while the next version is being built takes the words of ITS version.
   outputFileTracingIncludes: {
-    "/**": ["./guide/**", "./own/guide/**", "./own/prototypes/**", "./node_modules/@fontsource/inter/files/inter-*-normal.woff"],
+    "/**": ["./guide/**", "./own/guide/**", "./own/prototypes/**", "./config/design/*.css", "./DESIGN-CONFIG/*.json", "./node_modules/@fontsource/source-serif-4/files/*-normal.woff"],
   },
   turbopack: { root },
-  serverExternalPackages: ["better-sqlite3"],
 
   // This element speaks English alone. An address with a language in front, typed by hand or opened by the core, leads to the page itself.
   async redirects() {

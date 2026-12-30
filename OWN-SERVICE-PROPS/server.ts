@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { timingSafeEqual } from "node:crypto"
 import { join } from "node:path"
 import { NextRequest, NextResponse } from "next/server"
-import { elementRoot } from "@/lib/page-tree"
+import { elementRoot } from "@/lib/element-root"
 import { hiddenFrom } from "@/lib/a2a/boundary"
 import { coreUrl } from "@/lib/a2a/log"
 import { getAppConfig } from "@/config/app-config"
@@ -81,11 +81,11 @@ function skills(root: string): string[] {
 }
 
 /**
- * The element's tools — names only (owner 2026-10-07: an agent choosing which of several elements to connect can prefer the one
- * with the richer set of tools). Read from the generated map `_tools/TOOLS.json`, the one list of the folder — never a second copy.
+ * The element's tools, names only (`<group>/<tool>`): an agent that chooses between several elements may prefer the richer set.
+ * Read from the registry the build writes out of the folders, `own/tools/registry.json`: never a second list.
  */
 function tools(root: string): string[] {
-  const map = readJson<{ tools?: { id?: string }[] }>(join(root, "_tools", "TOOLS.json"))
+  const map = readJson<{ tools?: { id?: string }[] }>(join(root, "own", "tools", "registry.json"))
   return (map?.tools ?? []).map((t) => t.id ?? "").filter(Boolean).sort()
 }
 
@@ -137,14 +137,14 @@ async function project(core: string | null, zone: string): Promise<Record<string
         url: x.link ?? "",
         status: x.status,
       }))
-    } catch { /* ядро не ответило — состава нет, а не «пусто» */ }
+    } catch { /* the core did not answer: the composition is unknown, which is not «empty» */ }
   }
   return {
     domain: zone,
     core: core ?? "",
     nodeType,
     elements,
-    // Владелец 2026-10-06: как работать с соседом, паспорт не объясняет — сосед находится в реестре ядра, а об API договариваются по i2i.
+    // How to work with a neighbour is not the passport's to explain: it is found in the core's registry, and the API is agreed by i2i.
     cooperation: "i2i: the connectors with the core, auth, data, config and design are built — use them in code; for a new need find the element in the core's registry, agree an API with its agent (npm run a2a), then call that API with no model.",
     a2aRegistry: core ? `${core}/api/node/a2a` : "",
   }

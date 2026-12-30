@@ -5,7 +5,6 @@ heading: One AI tool server for all your apps
 answer: A native element is one service for all the apps of your node: it takes a request, checks the key, does the work, answers and writes down what it cost.
 order: 0
 changed: 2026-12-30
-picture: road.png | The six steps of a request to a native element of a Fractera node: an app asks for a cover, the key is checked, the tool is found, the engine draws, the picture goes back, one line is written in the journal
 next: /how-it-works, /stay-in-control, /build
 ---
 ## What it does for you
@@ -14,12 +13,30 @@ A node has many apps: your personal headquarters, a studio site, a blog. Sooner 
 
 A native element does this work once, for all of them.
 
+```fan
+Personal headquarters, Studio site, Blog -> Native element -> Image model, Text model, Voice model
+Many apps ask in one way. Only the element knows which model stands behind it.
+```
+
 | What you have | What the native element gives |
 |---|---|
 | An app that needs a picture | One address to ask, and one answer: the picture, or a refusal with its reason |
 | Apps with keys of their own | Each app pays with its own key and sees its own requests alone |
 | A model that is replaced every few months | One sheet to change; the apps go on asking in the same way |
 | A bill you cannot read | Who asked, what for, how it ended and what it cost |
+
+## The road of one request
+
+Every request goes the same six steps, whatever was asked and whoever asked it.
+
+```road
+asks | An app asks for a cover | The address says who asks, which group of tools and which tool. | callers blog tools pictures cover
+asks | The key is checked | With its key the app goes on. Without it the answer is a refusal and its reason.
+asks | The tool is found | One folder with a script and a sheet that describes it.
+works | The engine draws | The service, its model, its price and whose key pays stand on the engine's sheet, never in the address.
+back | The app gets its picture | No other app sees it.
+written | One line is written down | Who asked, for what, how it ended, the seconds and the money. Your own screen is made of these lines.
+```
 
 ## How you change it
 

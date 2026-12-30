@@ -30,7 +30,7 @@ export function constructMetadata(head: PageHead = {}): Metadata {
   const name = englishValue("name") || resolveBrandName(cfg) || "Fractera"
   const title = head.title ?? name
   const description = short(head.description ?? englishValue("description") ?? "")
-  const image = head.image === undefined ? cfg.images.ogImage : head.image
+  const image = head.image === undefined ? "/snippet.png" : head.image
   // Without a permanent address nothing is given to a search engine: a temporary one dies within hours and takes the place of the real one.
   const permanent = Boolean(cfg.url)
   const index = permanent && !head.noIndex && cfg.seo.robotsIndex && cfg.seo.indexing === "allow"
