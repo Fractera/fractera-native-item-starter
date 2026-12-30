@@ -2,7 +2,9 @@
 // WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/ (core step 1038). Run by the prebuild and by hand after any change of a tool, an engine or a version:
 //   npm run own                                 own/index.mjs (the static map of the server), the two registries, the tools and the keys in the element's card
 //   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md with today's versions of the tools: what, why, the proof, the way back are written by you
+//                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
 // 🔒 A changed tool keeps no old version: its folder is held against the last page of versions, where its number was frozen.
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,7 +26,7 @@ export function versionsWrong(own, held = frozen()) {
   for (const g of own.groups) for (const t of g.tools) {
     const full = `${g.name}/${t.name}`, had = was[full]
     if (!had) out.push(`own/tools/${full}: the askers were not told about it: npm run own:version -- <the next number> "<title>"`)
-    else if (had.version === t.sheet.version && had.hash !== t.hash) out.push(`own/tools/${full} has changed and is still ${had.version}: raise “version” in its tool.json`)
+    else if (had.version === t.sheet.version && had.hash !== t.hash) out.push(`own/tools/${full} has changed and is still ${had.version}: raise “version” in its tool.json, or freeze a version that nobody has got yet once more: npm run own:version -- ${last} "<title>"`)
     else if (had.version !== t.sheet.version) out.push(`own/tools/${full} is ${t.sheet.version} and the askers know ${had.version}: npm run own:version -- <the next number> "<title>"`)
   }
   for (const full of Object.keys(was)) if (!own.groups.some((g) => g.tools.some((t) => `${g.name}/${t.name}` === full))) out.push(`own/tools/${full} is gone and the askers were not told: npm run own:version -- <the next number> "<title>"`)
@@ -68,17 +70,22 @@ const registryOf = (own) => ({
   engines: own.engines.map(({ name, sheet: s }) => ({ engine: name, service: s.service, model: s.model ?? null, payer: s.payer, env: s.env ?? null, price: s.price ?? null, changed: s.changed })),
 })
 
+/** A version is told to the askers when its page is committed; until then it is a draft. */
+const told = (number) => { try { execFileSync('git', ['cat-file', '-e', `HEAD:./own/versions/${number}.md`], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); return true } catch { return false } }
+
 function version(number, title) {
-  const own = readOwn(ROOT), last = own.versions[0]?.version
+  const own = readOwn(ROOT), last = own.versions[0]?.version, draft = last === number && !told(number)
   if (!/^\d+\.\d+\.\d+$/.test(number ?? '') || !title) throw new Error('npm run own:version -- <1.1.0> "<what is new, in a few words>"')
-  if (last && newer(number, last) <= 0) throw new Error(`the last version is ${last}: the next one is larger`)
-  const tools = own.groups.flatMap((g) => g.tools.map((t) => [`${g.name}/${t.name}`, { version: t.sheet.version, hash: t.hash }])), before = frozen()[last] ?? {}
+  if (last && !draft && newer(number, last) <= 0) throw new Error(`the last version is ${last}: the next one is larger`)
+  const tools = own.groups.flatMap((g) => g.tools.map((t) => [`${g.name}/${t.name}`, { version: t.sheet.version, hash: t.hash }])), before = frozen()[(draft ? own.versions[1] : own.versions[0])?.version] ?? {}
   const fresh = tools.filter(([full, t]) => before[full]?.version !== t.version).map(([full, t]) => `${full} ${t.version}`)
   // @node — the day a version was written, no person's hour
   const page = `---\nversion: ${number}\ndate: ${new Date().toISOString().slice(0, 10)}\ntitle: ${title}\ntools: ${fresh.join(', ')}\n---\n\n## What\n\n\n## Why\n\n\n## Proof\n\n\n## The way back\n\n`
-  if (!existsSync(join(ROOT, `own/versions/${number}.md`))) writeFileSync(join(ROOT, `own/versions/${number}.md`), page)
+  const file = `own/versions/${number}.md`
+  if (existsSync(join(ROOT, file))) put(file, read(file).replace(/\r\n/g, '\n').replace(/^title: .*$/m, `title: ${title}`).replace(/^tools: .*$/m, `tools: ${fresh.join(', ')}`))
+  else writeFileSync(join(ROOT, file), page)
   put(FROZEN, pretty({ ...frozen(), [number]: Object.fromEntries(tools) }))
-  console.log(`own/versions/${number}.md: write what, why, the proof and the way back, then npm run own`)
+  console.log(`${file}: write what, why, the proof and the way back, then npm run own`)
 }
 
 function index() {

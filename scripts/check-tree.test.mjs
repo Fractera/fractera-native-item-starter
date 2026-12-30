@@ -1,0 +1,72 @@
+// The guard of the common part: a clean element is green, and every forbidden thing, put in one by one, is red.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { sealOf, treeWrong } from './check-tree.mjs'
+
+const CLOSED = '// @api keep an order\nimport { refuse } from "@/lib/requests/door"\n\n// laid and closed\nexport const dynamic = "force-dynamic"\nexport function GET() { return refuse("closed") }\nexport function POST() { return refuse("closed") }\n'
+const STARTER = {
+  'README.md': '# starter\n', 'package.json': JSON.stringify({ scripts: { build: 'next build' }, dependencies: { next: '16.2.0' } }), 'tsconfig.json': JSON.stringify({ compilerOptions: { strict: true }, include: ['a'] }),
+  'proxy.ts': 'export const gate = 1\n', 'app/README.md': '# app\n', 'app/layout.tsx': 'export default 1\n', 'app/api/network/[agent]/deal/route.ts': CLOSED,
+  'components/ui/button.tsx': 'export const Button = 1\n', 'guide/index.md': '# Guide\n', '.claude/skills/README.md': '# skills\n', '.claude/skills/shadcn/SKILL.md': 'a skill\n', '.claude/skills/shadcn/rules/a.md': 'a\n', '.claude/skills/shadcn/assets/b.md': 'b\n',
+  'own/README.md': '# own\n', 'own/engines/writer/engine.json': '{ "model": "gpt-5.5" }\n', 'own/tools/texts/post/run.mjs': 'export const run = 1\n', 'own/development/current-step.md': 'Слова человека\n',
+  'OWN-SERVICE-PROPS/A2A-CARD.json': '{}', 'public/icons/a.png': 'x', 'scripts/tree.seal.json': '{}',
+}
+const world = (/** @type {Record<string, string | null>} */ change = {}) => {
+  const all = { ...STARTER, ...change }, read = (f) => (all[f] === undefined || all[f] === null ? null : Buffer.from(all[f]))
+  return { files: Object.keys(all), read }
+}
+const seal = sealOf(world())
+const judge = (change, more = {}) => treeWrong({ ...world(change), seal, ...more })
+
+test('an element that only filled own/ and its settings is green', () => {
+  assert.deepEqual(judge({}), [])
+  assert.deepEqual(judge({
+    'own/tools/texts/letter/run.mjs': 'export const run = 2\n', 'own/tools/texts/README.md': '# texts\n', 'own/engines/writer/engine.json': '{ "model": "claude-opus-5-6" }', 'own/INSTRUCTION.md': 'Напиши письмо\n', 'README.md': '# mail\n',
+    'package.json': JSON.stringify({ scripts: { build: 'next build', mine: 'node own/x.mjs' }, dependencies: { next: '16.2.0', imapflow: '1.0.0' } }), 'OWN-SERVICE-PROPS/A2A-CARD.json': '{"name":"Mail"}',
+    'tsconfig.json': JSON.stringify({ compilerOptions: { strict: true }, include: ['a', 'b'] }), 'components/ui/table.tsx': 'export const Table = 1\n', '.claude/skills/my-look/SKILL.md': 'a look\n', 'public/icons/a.png': 'y',
+  }), [])
+})
+
+test('a file is the same on Windows', () => assert.deepEqual(judge({ 'proxy.ts': 'export const gate = 1\r\n' }), []))
+
+const RED = /** @type {[string, Record<string, string | null>, RegExp][]} */ ([
+  ['a changed file of the common part', { 'proxy.ts': 'export const gate = 0\n' }, /^proxy\.ts is changed/],
+  ['a file of the common part that is gone', { 'app/layout.tsx': null }, /^app\/layout\.tsx is gone/],
+  ['a file nobody knows', { 'lib/mail.ts': 'export {}\n' }, /^lib\/mail\.ts is a file nobody knows/],
+  ['a route of its own', { 'app/letters/page.tsx': 'export default 1\n' }, /^app\/letters\/page\.tsx is a file nobody knows/],
+  ['a changed primitive', { 'components/ui/button.tsx': 'export const Button = 2\n' }, /^components\/ui\/button\.tsx is changed/],
+  ['a changed skill of the starter', { '.claude/skills/shadcn/SKILL.md': 'mine\n' }, /^\.claude\/skills\/shadcn\/SKILL\.md is changed/],
+  ['a command of the starter rewritten', { 'package.json': JSON.stringify({ scripts: { build: 'echo' }, dependencies: { next: '16.2.0' } }) }, /the command “build”/],
+  ['a package of the starter of another version', { 'package.json': JSON.stringify({ scripts: { build: 'next build' }, dependencies: { next: '15.0.0' } }) }, /the package “next”/],
+  ['softer types', { 'tsconfig.json': JSON.stringify({ compilerOptions: { strict: false } }) }, /^tsconfig\.json/],
+  ['a model in the code of a tool', { 'own/tools/texts/post/run.mjs': "const model = 'gpt-5.5-mini'\n" }, /^own\/tools\/texts\/post\/run\.mjs:1 names the model gpt-5\.5-mini/],
+  ['a model on a page', { 'own/guide/index.md': '# Mail\nIt asks claude-opus-5-6.\n' }, /^own\/guide\/index\.md:2 names the model/],
+  ['a page in another language', { 'own/guide/index.md': '# Почта\n' }, /^own\/guide\/index\.md:1 is not in English/],
+  ['a dictionary', { 'own/words/ru.json': '{}' }, /^own\/words\/ru\.json looks like a dictionary/],
+  ['a folder for languages', { 'own/guide/[lang]/index.md': '# a\n' }, /looks like a dictionary/],
+  ['an open branch for other nodes', { 'app/api/network/[agent]/deal/route.ts': CLOSED.replace('{ return refuse("closed") }', '{ return Response.json({ ok: true }) }') }, /the branch for agents of other nodes is closed/],
+  ['a fork without a README', { 'own/notes/a/x.md': 'x\n', 'own/notes/b/x.md': 'x\n' }, /^own\/notes forks into 2 folders/],
+  ['an exception without the words of the owner', { 'own/tree-exceptions.json': '[{ "file": "proxy.ts", "why": "so" }]' }, /^own\/tree-exceptions\.json a line wants/],
+])
+for (const [name, change, says] of RED) test(`red: ${name}`, () => {
+  const said = judge(change)
+  assert.ok(said.some((w) => says.test(w)), `nothing said ${says}: ${JSON.stringify(said)}`)
+})
+
+test('an exception with the words of the owner is lawful, for its file alone', () => {
+  const exception = { 'own/tree-exceptions.json': JSON.stringify([{ file: 'proxy.ts', why: 'the letters come by a gate of their own', words: 'пусть почта держит свой порт', day: '2026-12-30' }]) }
+  assert.deepEqual(judge({ ...exception, 'proxy.ts': 'export const gate = 0\n' }), [])
+  assert.equal(judge({ ...exception, 'proxy.ts': 'export const gate = 0\n', 'app/layout.tsx': 'x' }).length, 1)
+})
+
+test('the starter writes the seal, so its own change is not red; what no native may have is red there too', () => {
+  assert.deepEqual(judge({ 'proxy.ts': 'export const gate = 0\n', 'lib/new.ts': 'export {}\n' }, { starter: true }), [])
+  assert.equal(judge({ 'app/api/network/[agent]/deal/route.ts': 'export function GET() { return Response.json({}) }\n' }, { starter: true }).length, 1)
+  assert.equal(judge({ 'guide/index.md': '# Привет\n' }, { starter: true }).length, 1)
+})
+
+test('without git the seal alone is held; without the seal nothing is green', () => {
+  assert.deepEqual(judge({ 'lib/unknown.ts': 'x' }, { whole: false }), [])
+  assert.equal(judge({ 'proxy.ts': 'x' }, { whole: false }).length, 1)
+  assert.match(judge({}, { seal: null })[0], /tree\.seal\.json is missing/)
+})

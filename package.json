@@ -28,6 +28,8 @@
     "check:live-env": "node scripts/check-live-env.mjs",
     "check:passport": "node scripts/check-passport.mjs",
     "check:prototypes": "node scripts/check-prototypes.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "check:tree": "node scripts/check-tree.mjs",
     "check:two-places": "node scripts/check-two-places.mjs",
     "check:types": "tsc --noEmit --incremental false",
     "check:widget-ids": "node scripts/stamp-widget-ids.mjs",
@@ -37,7 +39,7 @@
     "design:pin": "node scripts/prototype.mjs pin",
     "design:take": "node scripts/design-take.mjs",
     "development": "node scripts/development.mjs",
-    "door:add": "node scripts/door-add.mjs",
+    "engine:add": "node scripts/own-add.mjs engine",
     "evolution": "node scripts/evolution.mjs",
     "eyes": "node scripts/eyes.mjs",
     "github:self": "node scripts/github-self.mjs",
@@ -61,6 +63,9 @@
     "test:node-key": "node lib/node-key.test.mjs",
     "test:public-face": "node scripts/public-face.test.mjs",
     "test:requests": "node --test lib/requests/",
+    "tool:add": "node scripts/own-add.mjs tool",
+    "tool:try": "node scripts/tool-try.mjs",
+    "tree:seal": "node scripts/check-tree.mjs --seal",
     "widgets:ids": "node scripts/stamp-widget-ids.mjs --fix"
   },
   "dependencies": {
