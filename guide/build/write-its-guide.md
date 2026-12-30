@@ -1,67 +1,79 @@
 ---
 name: Write its guide
 title: How to Write a Guide That People and AI Agents Can Follow
-heading: How to write the guide of your element
-answer: A page is one text file in the folder own/guide, and its address is its place. The menu, the drawings and the copies for agents are made from it.
+heading: How to write a page about your element
+answer: Write one text file in the folder own/guide that answers one question, or ask the agent of your element to write it.
 order: 30
 changed: 2026-12-30
 next: /under-the-hood/architecture, /how-it-works
 ---
 ## One page answers one question
 
-The guide you are reading stands inside the element. The pages about requests, keys and refusals come with the starter. The pages of your own say what your element does and how a person uses it, step by step.
+A guide page is a text file that answers one question about your element. An element is one program on your node with its own folder, site and agent. The node is the computer or the server where Fractera is installed.
 
-> “Write a page: how to turn a photo into a drawing.”
+The pages about requests, keys and refusals come with the starter. Your pages say what your element does and how a person uses it, step by step.
+
+The agent is Claude Code that lives in the element. To get a new page, you can say to it:
+
+> “Write a page: how to count the words of a text.”
+
+The agent writes the page by the skill `voice-of-the-guide`, which holds the rules of the language and the list of words.
 
 ## A page is one file
 
+The place of a file in the folder `own/guide` gives the page its address:
+
 ```tree
 own/guide
-  photo-to-drawing.md | answers at /photo-to-drawing
+  count-words.md | answers at /count-words
   prices.md | answers at /prices
   pictures | the pictures of these pages
 ```
 
-A page begins with a head:
+A page begins with a head, as in this example for a tool that counts the words of a text:
 
 ```
 ---
-name: Photo to drawing
-title: How to Turn a Photo Into a Pencil Drawing
-heading: How to turn a photo into a pencil drawing
-answer: Send a photo to the chat and say “make it a drawing”.
+name: Count words
+title: How to Count the Words of a Text
+heading: How to count the words of a text
+answer: Send a text, and the element returns the number of its words.
 order: 10
 changed: 2026-12-30
 ---
 ```
+
+The table shows where a reader sees each field of the head:
 
 | In the head | Where it is seen |
 |---|---|
 | `name` | In the menu |
 | `title` and `answer` | In a search result |
 | `heading` | On top of the page |
-| `order` | Its place among the other pages |
-| `changed` | The date under the heading |
+| `order` | In the place of the page among other pages |
+| `changed` | In the date under the heading |
 
-Under the head comes plain text with headings, lists and tables.
+Under the head you write plain text with headings, lists and tables.
 
 ## A drawing is a few lines of text
 
-These lines stand in the file of a page:
+To add a drawing, you write a few lines like these in the file of the page:
 
     ```road
-    asks | You send a photo | To the chat of your headquarters.
-    works | The element draws | The service is named on the sheet of its engine.
-    back | The drawing comes back | To the same chat.
+    asks | You send a text | The text goes to the element.
+    works | The element counts the words | The tool does this work.
+    back | The number comes back | You get the result of the count.
     ```
 
-And this is what a reader sees:
+A reader of the page sees these lines as a drawing:
 
 ```road
-asks | You send a photo | To the chat of your headquarters.
-works | The element draws | The service is named on the sheet of its engine.
-back | The drawing comes back | To the same chat.
+asks | You send a text | The text goes to the element.
+works | The element counts the words | The tool does this work.
+back | The number comes back | You get the result of the count.
 ```
+
+The word after the three marks chooses the kind of drawing:
 
 | The word after the three marks | What is drawn |
 |---|---|
@@ -71,47 +83,53 @@ back | The drawing comes back | To the same chat.
 | `fan` | Many on one side, one in the middle, many on the other |
 | `tree` | Folders, or a list with explanations |
 
-An agent that reads the page gets the same steps in words.
+An agent that reads the page gets the same content in words.
 
 ## Lists come from the code
 
-The lists of tools, engines, refusals and versions in this guide were not typed by anybody. A page says where a list belongs, and the list is made of the folders when the element is built. So a page cannot fall behind the code. The file `lib/site/facts.mjs` names every list there is.
+Nobody types the lists of tools, services, refusals and versions in this guide by hand. A page says where a list belongs, and the build of the element makes the list from the folders.
+
+For this reason, such a list stays the same as the code. The file `lib/site/facts.mjs` names every list that a page can show.
 
 ## What is checked
 
+The check looks for these problems in every page:
+
 ```tree
-A link, a picture, a file or a command that is not there | the page has fallen behind
-A page without a summary, or with fewer than three questions | it is not finished
-A title longer than 60 letters | a search would cut it
-A promise for later | a page tells what works now
+A link, a picture, a file or a command that is not there | the page is older than the code
+A page without a summary, or with fewer than three questions | the page is not finished
+A title longer than 60 letters | a search would cut the title
+A promise for later | a page tells only what works now
 ```
 
-`npm run check:site` names the page and what is wrong with it.
+The command `npm run check:site` names the page and says what is wrong with it.
 
 ## Copies for agents
 
-Every page is also a plain text: add `index.md` to its address. The whole guide is one text at `/llms-full.txt`, and the answers to all questions stand at `/answers.md`. So a person can tell any agent: “Read the guide of this element and help me.”
+Every page also has a copy in plain text, and you get it if you add `index.md` to its address. The whole guide is one text at `/llms-full.txt`, and the answers to all questions are at `/answers.md`.
+
+For example, you can tell any agent: “Read the guide of this element and help me.”
 
 ## In short
 
-- A page is one text file, and its place is its address.
+- A page is one text file, and the place of the file gives its address.
 - Drawings are lines of text, and lists come from the code.
-- A page that has fallen behind stops the build.
+- A page that is older than the code stops the build.
 
 ## Questions
 
-### Which language is the guide written in?
+### Which language is the guide of a native element written in?
 
-English. Your own agent retells any page in your language when you ask.
+The guide is written in English. Your own agent retells any page in your language when you ask.
 
-### Can my page replace one that came with the starter?
+### Can my page replace a page that came with the starter?
 
-Yes. When two pages have the same address, yours is shown.
+Yes, it can. If your page and a page of the starter have the same address, the element shows your page.
 
-### How does a picture get onto a page?
+### How does a picture get onto a guide page?
 
-The agent puts the file into the folder of pictures and says in words what is seen on it. A picture without words does not pass the check.
+The agent of the element puts the file into the folder `pictures` beside your pages and describes in words what the picture shows. A picture without this description does not pass the check.
 
-### Will a search find the same pages in many elements?
+### Can a search find the same guide pages in many elements?
 
-No. The pages that come with the starter are open to search on the site of the starter alone. The pages of your own are always open.
+The pages that come with the starter are open to search only on the site of the starter. The pages that you write for your element are always open to search.

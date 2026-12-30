@@ -1,56 +1,62 @@
 ---
 name: Skills
 title: AI Agent Skills: What a Native Element Does by a Phrase
-heading: What the agent can do, skill by skill
-answer: A skill is one page the agent reads when its moment comes. By the skills of this element you ask its tools in the chat, in your own words.
+heading: What the agent does when you ask it in the chat
+answer: The agent asks the tools of this element when you write in your own words, and each skill tells the agent how to do one piece of work.
 order: 30
 changed: 2026-12-30
 next: /under-the-hood/scripts, /build/add-a-tool
 ---
 ## Ask this element in the chat
 
+A skill is one page that the agent reads when you ask for the work it describes. The agent is Claude Code that lives in the element, which is one program with its own folder, site and agent.
+
+The list below has one skill for every tool of this element, and it is empty until the first tool:
+
 {{own-skills}}
 
-You say what you want in your own words and in your own language:
+You ask in your own words and in your own language. For a tool that counts words, you can write:
 
-> “Draw me a cover for the post about fishing at dawn.”
+> “How many words are in this text?”
 
-The agent opens the skill and asks the tool by the same door an app uses. So the answer, the price and the line in the journal are the same, whoever asked.
+The agent opens the skill and sends a request to the same address as an app, which is an element that uses this one. So the answer, the cost and the record of the request are the same for you and for an app.
 
 ## The five parts of a skill
 
-Whoever has read one of these skills has read them all:
+The tree shows the five parts that every skill of a tool has:
 
 ```tree
-When | the phrases it is meant for
-What can be done | what the tool really does today
-What cannot be done yet | what the agent says no to before the work, not after it
-The command | the one line that asks the tool
-What to say | how the answer or the refusal reaches you
+When | the phrases that the skill is meant for
+What can be done | the work that the tool really does today
+What cannot be done yet | the requests that the agent refuses before the work
+The command | the one command that asks the tool
+What to say | the way the result or the refusal reaches you
 ```
 
-A tool without a skill stops the build: the chat could not ask it.
+A tool without a skill stops the build, because you could not ask for that tool in the chat.
 
 ## What the agent of every native element can do
+
+The list shows the skills that come with the starter of every native element:
 
 {{skills}}
 
 ## In short
 
-- Every tool can be asked by an app and by a phrase in the chat.
-- A skill is read only when it is needed, so the agent stays quick and cheap.
-- The common skills come with the starter and are renewed with it.
+- An app can ask every tool, and you can ask it by a phrase in the chat.
+- The agent reads a skill only when the work needs it.
+- The common skills come with the starter, and an update of the starter renews them.
 
 ## Questions
 
-### Do I have to know the names of the skills?
+### Do I have to know the names of the skills of a native element?
 
-No. Say what you want. The agent finds the skill by what it is for.
+No, you do not have to know them. You say what you want in your own words, and the agent finds the skill by its purpose.
 
-### Can I add a skill of my own?
+### Can I add a skill of my own to a native element?
 
-Yes. One is written together with every new tool. A skill made by other people comes through the main agent of the node, which reads it before it is let in.
+Yes, you can, and a skill is also written together with every new tool. A skill made by other people comes through the main agent of your Fractera installation, which reads the skill before letting it in.
 
-### Why is all this not one long text?
+### Why are the instructions for the agent split into separate skills?
 
-Everything the agent holds in mind is read again with every answer, and that is paid for. A page that is opened for one work costs only that work.
+The agent reads everything it holds in mind again with every answer, and you pay for that reading. A skill is opened only for its own work, so its text adds cost only during that work.

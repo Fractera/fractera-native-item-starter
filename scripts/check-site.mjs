@@ -35,6 +35,16 @@ export function doorOf(root, address) {
   return existsSync(join(dir, 'route.ts')) ? join(dir, 'route.ts') : null
 }
 
+/** The words a reader never meets on the common pages, and what stands instead: the list of the skill `voice-of-the-guide`. The pages of `own/guide` are not judged: a search engine or a door may be their subject. */
+const OLD_WORDS = [
+  [/\b(?:callers?|askers?)\b/i, 'app'], [/\bsheets?\b/i, 'description'], [/\b(?:(?<!search )engines?|providers?)\b/i, 'service'], [/\b(?:roads?|doors?|endpoints?)\b/i, 'address'],
+  [/\bjournals?\b/i, 'records'], [/\barchitects?\b/i, 'you, the owner of the node'], [/\b(?:bills?|spend)\b/i, 'cost'],
+]
+/** What is left of a page for its reader: no code, no address, no mark, no line of the head that is not shown. @param {string} text */
+const readWords = (text) => text.replace(/^(?:next|road|title|cover): .*$/gm, '').replace(/^( *)```(?!road|tree|compare|fan)\w*\n[\s\S]*?^\1```$/gm, '').replace(/^ *```.*$/gm, '').replace(/^((?:[^|\n]*\|){3})[^|\n]*$/gm, '$1').replace(/`[^`\n]*`/g, '').replace(/\bown\/[\w/.-]+|\b[\w-]+\.(?:json|mjs|ts|md)\b/g, '').replace(/\]\([^)]*\)/g, ']').replace(/\{\{[^}]*\}\}/g, '')
+/** @param {string} text the file of a page @returns {string[]} */
+export const oldWords = (text) => { const t = readWords(text); return OLD_WORDS.flatMap(([word, instead]) => { const m = word.exec(t); return m ? [`the word “${m[0]}” is not for a reader: ${instead}`] : [] }) }
+
 const withoutDrawings = (text) => text.replace(/^```[\s\S]*?^```$/gm, '')
 const drawings = (text) => [...text.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].map((m) => ({ kind: m[1], text: m[2] }))
 
@@ -120,6 +130,7 @@ export function siteWrong(root) {
       else if (/^[a-z]+(?:_[a-z]+)+$/.test(code)) say(REFUSALS[code], `there is no refusal ${code}`)
     }
     // the words
+    if (p.file.startsWith('guide/')) for (const w of oldWords(readFileSync(join(root, p.file), 'utf8'))) say(false, `${w} (skill voice-of-the-guide)`)
     say(!/[\u0400-\u04FF]/.test(p.body + p.title + p.answer + p.heading), 'the guide speaks English alone')
     say(!/[—–]/.test(p.body + p.title + p.answer + p.heading), 'a dash stands where a full stop, a comma or a colon belongs')
     const later = LATER.exec(p.body)?.[0] ?? /\bTODO\b/.exec(p.body)?.[0]

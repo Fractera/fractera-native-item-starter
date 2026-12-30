@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const FILL = { reach: "bg-tone-reach", access: "bg-tone-access", data: "bg-tone-data", code: "bg-tone-code" }
 
 function said(steps: number[]): string {
-  if (steps.length === ROAD.length) return "The whole road of a request, six steps"
+  if (steps.length === ROAD.length) return "All six steps of a request"
   if (steps.length === 1) return `Step ${steps[0]} of ${ROAD.length}: ${ROAD[steps[0] - 1].name}`
   return `Steps ${steps.slice(0, -1).join(", ")} and ${steps.at(-1)} of ${ROAD.length}`
 }
@@ -20,7 +20,7 @@ const pageOf = (step: number, pages: SitePage[]) =>
 export function Road({ page, pages }: { page: SitePage; pages: SitePage[] }) {
   if (!page.road.length) return null
   return (
-    <nav data-block="jdnfx" aria-label="The road of one request" className="mt-6 mb-7">
+    <nav data-block="jdnfx" aria-label="The six steps of a request" className="mt-6 mb-7">
       <ol data-block="oxk4z" className="flex max-w-sm items-center">
         {ROAD.map((step, i) => {
           const here = page.road.includes(i + 1), to = pageOf(i + 1, pages)

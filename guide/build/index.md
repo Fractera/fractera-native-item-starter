@@ -1,89 +1,102 @@
 ---
 name: Build your own
 title: How to Build an AI Tool Server of Your Own, Step by Step
-heading: How to build a tool server of your own
-answer: Take the starter and tell its agent which work it should do. The agent adds the tools, and the addresses, keys and records are ready.
+heading: How the starter becomes your own element
+answer: Name the job to the agent of your node. It creates a new element from the starter, then you add tools one at a time and accept the result.
 order: 520
 changed: 2026-12-30
-next: /build/add-a-tool, /build/add-an-engine, /build/write-its-guide
+next: /build/add-a-tool, /build/connect-a-service, /build/write-its-guide
 ---
 ## From the starter to your own element
 
+An element is one program of your node with its own folder, site and agent. The node is the computer or the server where Fractera is installed, and the agent is Claude Code that lives in the element.
+
+The starter has no tools, so it becomes your own element in these steps:
+
 ```road
-asks | You name the job | One sentence to the agent of your node: “I need one place that makes the pictures for all my apps.”
-works | A new element is born | It is a copy of the starter with an address and an agent of its own. The sample tools answer at once.
-works | The first tool is added | A folder with a script and a sheet. It is tried in a moment, before anything is built.
-works | The service behind it is named | Its model, its price and whose key pays stand on one sheet.
-written | The guide gets its pages | What the element does, step by step, for people and for agents.
-back | You look and accept | The new version stands beside the working one until you say yes.
+asks | You name the job | You tell the agent of your node which work the new element should do for your apps.
+works | A new element is created | It is a copy of the starter with its own address and its own agent, and with no tools.
+works | The first tool is added | The agent of the new element creates it and tries it before anything is built.
+works | The service is connected | If the tool needs a service, its description names the price and who pays.
+written | The page is written | It says what the element does, for people and for agents.
+back | You look and accept | The new version stands beside the working one until you agree.
 ```
 
 ## What to say
 
-> “Create a service that makes the pictures for all my apps.”
+You can use your own words, for example these:
 
-> “Add a tool that turns a photo into a pencil drawing.”
+> “Create an element that finds pages on the web for all my apps.”
 
-> “A drawing should cost no more than three cents.”
+> “Add a tool that finds pages on the web.”
 
-The first phrase goes to the agent of the node, the others to the agent of the new element. Both understand a voice message.
+> “One search should cost no more than one cent.”
 
-## A new tool, a new engine or a new element
+Say the first phrase to the agent of your node, and the others to the agent of the new element. If you want another kind of work, for example to keep files for all apps, name that work in the first phrase.
+
+Both agents also understand a voice message.
+
+## Do you need a field, a tool, a service or a new element?
+
+If your element already finds pages on the web, the table shows what each new wish adds:
 
 | You want | What is added |
 |---|---|
-| The same cover in another size | A field on the sheet of the tool |
-| A pencil drawing from a photo | A tool in the group of pictures |
-| A service that draws better or costs less | An engine. The tools stay as they are |
-| A store for the files of all apps | Another native element, since it is another job |
+| To choose the language of a search | A field in the same tool |
+| To read the text of a found page | Another tool for the same kind of work |
+| A better or cheaper search | A service, while the tools stay as they are |
+| To keep files for all apps | Another native element, because the work is different |
+
+A native element is an element that does one kind of work for all your apps.
 
 ## What is ready and what is yours
+
+The table separates what comes with the starter from what you build:
 
 | Ready in every native element | Yours, in the folder `own` |
 |---|---|
 | The address of a request and the check of its key | The groups and the tools |
 | The form of answers and refusals | The services, their models and prices |
-| Long works that survive a power cut | The pages about your element |
-| The journal and the totals | The instruction and the skills of your agent |
+| Long work that continues after a power cut | The pages about your element |
+| The records and the totals | The instruction and the skills of your agent |
 
-The left column is the same everywhere, file by file, and an update renews it whole. The right column is touched by nobody but your agent.
+The left column is the same in every native element, and an update renews it. An update never changes the folder `own`, where your agent builds what is yours.
 
 ## What stops a build
 
+Checks run before a build, and each of these problems stops it:
+
 ```tree
-A tool without a sheet, an example or a page | no app could ask for it
-A changed tool with its old number | the apps would not learn about the change
-The name of a model outside the sheet of an engine | another model would mean another code
-A change in the common part | the next update would wipe it out
-A page that names a file or a command which is gone | the guide would lead people astray
+A tool without a description, an example or a README | no app could ask for it
+A changed tool with its old version number | the apps would not learn about the change
+A model named outside the description of a service | another model would require other code
+A change in the common part | the next update would remove it
+A page that names a missing file or command | the guide would mislead its readers
 ```
 
-`npm run prebuild` runs every check in about ten seconds. A red one says in words what to do.
-
-## The samples
-
-The cover, the post and the voice-over are there to be looked at and thrown away. When your first tool works, the agent deletes their folders and writes down a new version.
+The command `npm run prebuild` runs every check in about fifteen seconds. If a check fails, it says in words what to do.
 
 ## In short
 
-- A new element is a copy of the starter with an agent of its own.
-- Everything you build lies in one folder, `own`.
-- A tool, an engine and a page are added one at a time, each by a step of its own.
+- A new element is a copy of the starter with its own address and agent.
+- The new element has no tools until you ask for the first one.
+- Everything you build is in one folder, `own`.
+- A new version replaces the working one only after you agree.
 
 ## Questions
 
 ### Do I need a programmer?
 
-No. You say what the element should do, and its agent writes the code, tries it and shows you the result.
+No. You say what your element should do, and its agent writes the code, tries it and shows you the result.
 
-### What does it cost to build?
+### What does it cost to build an element?
 
 The agent works on your own Claude subscription. The services that your tools call are paid with the keys you choose, and a tool made of code costs nothing.
 
-### What if I need something the common part does not have?
+### What if I need something that the common part of a native element does not have?
 
-Say it to the agent. An exception is written down with its reason and with your own words, and the check lets that one file pass.
+Tell the agent of your element what you need. The agent writes down the exception with its reason and your own words, and the check then allows that one changed file.
 
 ### Can I have several native elements?
 
-Yes. Each does one job for all your apps, and an app that knows how to ask one of them knows how to ask the next.
+Yes. Each native element does one kind of work for all your apps, and your apps send requests to all of them in the same way.

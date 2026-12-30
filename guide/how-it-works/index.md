@@ -1,113 +1,107 @@
 ---
 name: How it works
 title: How an AI Tool Server Handles a Request, in Six Steps
-heading: How an AI tool server handles a request
-answer: An app sends a request to one address. The element checks the key, finds the tool, does the work and sends back the result or the reason why not.
+heading: What happens between a request and its answer
+answer: An app sends a request to one address, and the element checks the key, finds the tool and does the work. The app gets a result or a refusal.
 order: 500
 changed: 2026-12-30
 road: 1, 2, 3, 4, 5, 6
-next: /how-it-works/groups-and-tools, /how-it-works/engines-and-keys, /how-it-works/refusals, /how-it-works/long-work
+next: /how-it-works/groups-and-tools, /how-it-works/services-and-keys, /how-it-works/refusals, /how-it-works/long-work
 ---
-## Follow one cover from the question to the answer
+## Follow one request from the app to the answer
 
-A person writes to their personal headquarters: “Make a cover for the post about fishing.” The headquarters does not draw. It asks the native element that does.
+A request is a message in which an app asks a tool of your element to do some work. The element is a program on your node, which is the computer or the server where Fractera is installed.
+
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`.
 
 ```road
-asks | The headquarters sends a request | The address says who asks, which group and which tool. What to draw stands inside the request. | callers hq tools pictures cover
-asks | The key is checked | The node gives every app a key of its own for this element, and it has to be the key of the app named in the address.
-asks | The tool is found | Its sheet says what it needs. A request without a title goes back before any work begins.
-works | The engine draws | The tool calls its engine. Only the engine knows which service does the work and what it costs.
-back | The headquarters gets the picture | The answer names the file, and no other app can open it.
-written | One line is written down | Who asked, which tool, how it ended, how long it took and what it cost. The title of the post is not in that line.
+asks | The app sends a request | The address names the app, the group and the tool, and the request carries what the tool needs. | callers my-app tools texts count-words
+asks | The element checks the key | The node gives every app its own key for this element, and the key must belong to the app in the address.
+asks | The element finds the tool | The description of the tool says what it needs, so an incomplete request gets a refusal before any work begins.
+works | The tool does the work | If the tool uses a service, such as a model or a paid API, the element knows which one it is.
+back | The app gets the answer | The answer holds the result or says why there is none, and no other app can read it.
+written | The element writes a record | The record says which app asked, which tool worked, how it ended, how long it took and what it cost.
 ```
 
 ## What is sent and what comes back
 
+The sample shows the request that `my-app` sends to `count-words` and the answer of the element:
+
 ```exchange
-The headquarters asks for a cover
-POST /api/callers/hq/tools/pictures/cover
+The app sends a text
+POST /api/callers/my-app/tools/texts/count-words
 {
-  "number": "post-31-cover",
-  "order": "214",
-  "input": {
-    "title": "Fishing at dawn",
-    "line": "What the bay gave us in December"
-  }
+  "number": "letter-7",
+  "order": "letters",
+  "input": { "text": "A native element does one kind of work for all your apps." }
 }
 ---
-The element answers
+The element returns the number of words
 200
 {
   "ok": true,
-  "number": "post-31-cover",
+  "number": "letter-7",
   "state": "done",
-  "answer": { "file": "cover.svg", "width": 1200, "height": 630 },
-  "files": [{
-    "name": "cover.svg",
-    "type": "image/svg+xml",
-    "bytes": 793,
-    "url": "/api/callers/hq/jobs/post-31-cover/cover.svg"
-  }],
-  "engine": "painter",
-  "model": null,
+  "answer": { "words": 12 },
   "cost": { "micros": 0, "payer": "nobody" },
-  "ms": 7,
+  "ms": 9,
   "version": "1.0.0"
 }
 ```
 
-The sample tool of the starter drew this cover by code, without a model, in seven thousandths of a second:
+## What an app can put into a request
 
-![A cover: a red sun over grey hills, the title “Fishing at dawn” and under it “What the bay gave us in December”](/pictures/cover.png)
+The table lists the fields of a request, and only `input` is always needed.
 
-## What an app puts into a request
-
-Only `input` is always needed. The rest is there when an app has a use for it.
-
-| Field | What it is for |
+| Field | What it holds |
 |---|---|
-| `input` | What the tool needs: here the title and the line under it |
-| `number` | The app's own number of the request. A repeat under the same number is neither done nor paid again |
-| `order` | The project or the task the request belongs to. The app sees later what the whole task has cost |
-| `at`, `tz` | The moment and the time zone of the person. A tool that counts days refuses to guess them |
-| `wait` | How many seconds the app is ready to stay at the door |
+| `input` | The data that the tool needs for its work |
+| `number` | The app's own number of this request |
+| `order` | Any word by which the app groups requests, for counting their cost |
+| `at` | The date and time by the clock of the person who uses the app |
+| `tz` | The time zone of that person |
+| `wait` | The number of seconds that the app waits for the answer |
+
+If several requests have the same `order`, the element later shows the cost of them together.
 
 ## Why a request has a number
 
-The connection drops, and the headquarters never hears the answer. It sends the same request once more under the same number. The element knows this number already and gives the answer it has: the cover was drawn once and paid once.
+If the connection breaks, `my-app` does not receive the answer and does not know whether the work is done. It can then send the same request again with the same number.
 
-An app that sends no number gets one from the element, and its repeat is then a new request.
+The element returns the first answer, so it does not do the work or pay for it a second time. If a request has no number, the element gives it one, and a repeat counts as a new request.
 
 ## What else the answer says
 
+Besides the result, the answer tells you how the work was done.
+
 | Field | What it says |
 |---|---|
-| `engine`, `model` | Which service did the work and with which model |
-| `cost` | The price in millionths of a dollar and whose key paid it |
-| `ms` | How long the work took, in thousandths of a second |
-| `version` | Which version of the tool has answered |
+| `engine` | The service that did the work, only when a service worked |
+| `model` | The model of that service, only when a service worked |
+| `cost` | The price in `micros`, millionths of a dollar, and the `payer` |
+| `ms` | The duration of the work in thousandths of a second |
+| `version` | The version of the tool that answered |
 
 ## In short
 
-- An app asks at one address and fills in the same form, whatever the tool is.
-- The key says who asks. What a request tells about itself is not believed.
-- Every request ends with an answer or with a refusal, and either of them leaves one line in the journal.
-- A number protects from paying twice.
+- An app sends a request to an address that names the app, the group and the tool.
+- Every request ends with a result or with a refusal, and the element writes a record of it.
+- If an app repeats a request with the same number, the element does not pay for it again.
 
 ## Questions
 
-### Does the app have to know which model draws the picture?
+### Does an app have to know which model does the work?
 
-No. The app names the tool. The model stands on the sheet of the engine, and the answer says which one has worked.
+No, the app only names the tool it needs. The service behind the tool is set up in the element, and the answer says which model worked if there was one.
 
-### What happens when several apps ask at once?
+### What happens when several apps ask one tool at once?
 
-Each tool says how many requests it works on at the same time, and the others wait for their turn. When too many wait already, the app is told after how many seconds to come again.
+Each tool of a native element says how many requests it works on at the same time, and the other requests wait for their turn. If too many requests already wait, the element tells the app after how many seconds to send the request again.
 
-### Who can read what an app has asked for?
+### Who can read what an app has asked a native element for?
 
-That app alone. The words of a request and the files of its answer are kept for a day after the end and then erased. The journal has none of them.
+Only the app that sent the request can read it and its answer. The element keeps the words of both until the end of the next day and then erases them, and its records never contain these words.
 
-### What if the power goes off in the middle of the work?
+### What if the power goes off while a native element works on a request?
 
-The element takes the unfinished request up again when it starts. A part that was finished and written down is not made a second time.
+When the element starts again, it continues the unfinished request. A part of the work that was finished and saved is not done a second time.

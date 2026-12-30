@@ -1,159 +1,178 @@
 ---
 name: Add a tool
 title: How to Add a Tool to an AI Tool Server, Step by Step
-heading: How to add a tool
-answer: One command writes a folder with a tool that already works. Then the agent says on its sheet what it takes, writes the work and tries it.
+heading: How do you add your first tool?
+answer: To add a tool, you tell the agent what it should do. One command makes its folder, and then the agent describes the tool, writes the work and tries it.
 order: 10
 changed: 2026-12-30
-next: /build/add-an-engine, /how-it-works/groups-and-tools, /stay-in-control/versions
+next: /build/connect-a-service, /how-it-works/groups-and-tools, /stay-in-control/versions
 ---
-## Say what it should do
+A tool is what an app can ask your element to do, and an app is the element that sends the request. An element is one program on your node, with its own folder, site and agent, and the node is the computer or the server where Fractera is installed.
 
-> “Add a tool that writes a short letter from a few facts.”
+Add a tool when your apps need a new kind of work. The steps below build `count-words`, which counts the words of a text by code alone, so it needs no service and costs nothing.
 
-Two things decide the rest: what an app sends and what it wants back. If you did not say them, the agent asks.
+## Tell the agent what the tool should do
 
-## One command writes the folder
+The agent is Claude Code that lives in the element. You can tell it in your own words:
+
+> “Add a tool that counts the words of a text.”
+
+The agent needs to know what an app sends and what it gets back. Here the app sends a text and gets back the number of its words.
+
+## Make the folder of the tool
+
+One command makes the folder, where `texts` is the group and `count-words` is the name of the tool:
 
 ```
-npm run tool:add -- texts letter "Writes a short letter from a few facts"
+npm run tool:add -- texts count-words "Counts the words of a text" --group "Work with texts"
 ```
+
+The tree shows the files that belong to the new tool:
 
 ```tree
-own/tools/texts/letter
-  tool.json | the sheet: what the tool takes and what it gives
-  run.mjs | the work
-  examples.json | a request that works, with its answer
+own/tools/texts/count-words
+  tool.json | the description of the tool
+  run.mjs | the work of the tool
+  examples.json | a request and its answer
   README.md | when to use the tool
-own/skills/letter
-  SKILL.md | how to ask for it in the chat
+own/skills/count-words
+  SKILL.md | how to ask for the tool in the chat
 ```
 
-From this minute the tool works: it gives back the text it was sent. Its address is made of its folders, so there is nothing else to connect.
+Right after the command, the tool already answers, but it only returns the text that was sent. The next two steps give it a description and real work.
 
-## The sheet says what the tool takes
+## Describe what the tool takes
 
-```
-"input": {
-  "type": "object",
-  "required": ["to", "facts"],
-  "properties": {
-    "to": {
-      "type": "string",
-      "maxLength": 80,
-      "description": "whom the letter is for"
-    },
-    "facts": {
-      "type": "array",
-      "maxItems": 10,
-      "description": "what the letter must say, a line each"
+The file `tool.json` is the description of the tool, and it says which fields an app sends and receives:
+
+```json
+{
+  "input": {
+    "type": "object",
+    "required": ["text"],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000,
+        "description": "the text to count"
+      }
     }
-  }
+  },
+  "answer": "The number of words."
 }
 ```
 
-Every request is held against the sheet before the work begins, so the script never meets a field it does not know. A wrong request is refused in the words of the sheet:
+The element checks every request against this description, so a wrong request does not reach the program. The app gets a refusal that says why, as this sample shows:
 
 ```exchange
-An app forgot the facts
-POST /api/callers/hq/tools/texts/letter
-{ "input": { "to": "Vera" } }
+The text is missing, and one field is unknown
+POST /api/callers/my-app/tools/texts/count-words
+{
+  "input": { "language": "en" }
+}
 ---
-refused | Nothing was begun and nothing was paid
+refused | The refusal names both mistakes
 422
 {
   "ok": false,
+  "number": null,
   "refusal": {
     "code": "bad_request",
     "whose": "asker",
-    "why": "input.facts is missing: what the letter must say, a line each",
+    "why": "input.text is missing: the text to count; input.language is not known here: there are text",
     "todo": "Fix what “why” names and send it again."
   }
 }
 ```
 
-## The script does the work
+## Write the work
 
-```
-export async function run({ input: { to, facts } }) {
-  const said = facts.map((f) => `${f}.`).join(' ')
-  return { text: `Dear ${to},\n\n${said}\n\nYours` }
+The file `run.mjs` is the program of the tool, and here it counts the words:
+
+```js
+export async function run({ input }) {
+  return { words: input.text.trim().split(/\s+/).length }
 }
 ```
 
-This tool is made of code alone. A script gets more than the input when it needs it:
+If another tool needs more than the fields of the request, its program can use these names:
 
-| In the script | What it is for |
+| In the program | What it does |
 |---|---|
-| `engine(ask)` | Calls the service named on the sheet |
-| `at`, `tz` | The moment and the time zone of the person the work is for |
+| `engine(ask)` | Calls the service named in the description |
+| `at`, `tz` | Give the moment and time zone of the person |
 | `file(name, bytes, type)` | Adds a file to the answer |
-| `keep(done)` | Writes down what a power cut must not lose |
-| `event(name, note)` | Tells the app about a step of a long work |
+| `keep(done)` | Saves what a power cut must not lose |
+| `event(name, note)` | Tells the app about a step of long work |
 
-[Long work](/how-it-works/long-work) shows the last two in action. A script never learns who asks, so it treats every app alike.
+The program does not know which app asks, so it treats all apps alike. [Long work](/how-it-works/long-work) explains what the app gets while long work is going on.
 
-## Try it before anything is built
+## Try the tool before a build
 
-```
-npm run tool:try -- texts/letter --write
-```
-
-The command leads the first example along the whole road of a request: the sheet, the key, the engine, the answer.
+To try the tool without a build, send its first example with this command:
 
 ```
+npm run tool:try -- texts/count-words --write
+```
+
+The request passes the same checks and work as a request from an app, and the result looks like this:
+
+```json
 {
   "ok": true,
-  "number": "letter-1",
+  "number": "count-words-1",
   "state": "done",
-  "answer": {
-    "text": "Dear Vera,\n\nThe ice held. Three smelts and a frozen thermos.\n\nYours"
-  },
+  "answer": { "words": 2 },
   "cost": { "micros": 0, "payer": "nobody" },
-  "ms": 10,
+  "ms": 4,
   "version": "1.0.0"
 }
 ```
 
-With `--write` the answer is put into the examples. So an example is always something that has really happened.
+The option `--write` saves the answer as the example. So the example shows an answer that the tool has really given.
 
-## Ask for it in the chat
+## Ask for the tool in the chat
 
-The first command wrote a skill too, so the agent already knows the tool:
+The first command also made a skill, so you can ask the agent in the chat:
 
-> “Write a letter to Vera: the ice held.”
+> “How many words are in this text?”
 
-The agent asks by the same door an app uses. The answer, the price and the line in the journal are the same. It fills in two parts of the skill, what can be done and what cannot be done yet. [Skills](/under-the-hood/skills) shows the rest.
+The agent uses the same address as an app, so the request is checked and recorded in the same way. [Skills](/under-the-hood/skills) explains what the agent reads in a skill.
 
-## Tell the apps
+## Tell the apps about the tool
+
+To tell the apps what is new, make a new version of your element with this command:
 
 ```
-npm run own:version -- 1.1.0 "A letter from a few facts"
+npm run own:version -- 1.1.0 "A tool that counts words"
 ```
 
-The agent fills in the page of the version: what is new, why, how it was proven and how to go back. Without this page the element is not built. [Versions](/stay-in-control/versions) shows what the apps read.
+The agent fills in the page of the version: what is new, why, how it was tested and how to go back. The element is not built without this page, and after the next build the tool answers the apps.
+
+[Versions](/stay-in-control/versions) shows what the apps can read about each change.
 
 ## In short
 
-- One command adds a tool, and it works at once.
-- The sheet checks every request before the script sees it.
-- A tool is tried along the whole road without a build.
-- The apps learn about it from the page of a version.
+- One command makes the folder of a tool, and the tool answers at once.
+- The element checks every request before the program receives it.
+- You can try a tool before a build.
+- The apps learn about a new tool from the page of a version.
 
 ## Questions
 
-### What if the work takes minutes?
+### What if the work of a tool takes minutes?
 
-The app gets a number at once and comes back for the answer, or it is told when the work ends. The script writes down every finished part, so after a power cut it goes on from the next one.
+The app gets a number at once and then asks for the answer later, or the element tells it when the work ends. The program of the tool can save every finished part, so after a power cut the work continues from the next part.
 
 ### Does a new tool need a new address?
 
-No. The address is made of the group and the tool, so it is there as soon as the folder is.
+You do not have to set up an address by hand. The address is made from the group and the name of the tool, so it exists as soon as the folder does.
 
-### Who pays for a try?
+### Who pays when you try a tool?
 
-The owner of the element. A try is written down among the paid calls of the node like any other call.
+You pay, because you own the element. A try of `count-words` costs nothing, because the tool uses no service.
 
-### How do I remove a tool?
+### How do you remove a tool?
 
-Tell the agent. It deletes the folder and writes a version about it. An app that still asks for the tool hears that there is no such tool and what there is instead.
+Tell the agent to remove it, and the agent deletes the folder and writes a new version about the change. An app that still asks for the tool gets a refusal that says which tools there are instead.

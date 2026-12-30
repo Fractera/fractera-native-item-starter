@@ -1,56 +1,81 @@
 ---
 name: The instruction
 title: AI Agent Instructions: What a Native Element's Agent Is Told
-heading: What the agent of a native element is told
-answer: The agent reads two texts at the start of every session. One is the same in every native element. The other says who this element is and what only it does.
+heading: What is the agent told, and how do you change it?
+answer: At the start of every session the agent reads two texts, one common and one about this element. To change the second, tell the agent in its chat.
 order: 20
 changed: 2026-12-30
 next: /under-the-hood/skills, /stay-in-control
 ---
-## Two texts, and laws for building
+## The two texts
+
+The instruction is what the agent reads about its work: a common part and a part about this element. The agent is Claude Code that lives in the element, one program with its own folder on your node. The node is the computer or the server where Fractera is installed.
+
+The tree shows where each text is kept and where the laws of building are:
 
 ```tree
-CLAUDE.md | The common part. An update of the starter replaces it whole.
-own/INSTRUCTION.md | The part of this element alone. No update touches it.
-.claude/modes | The laws of building. Only a session that changes the element reads them.
+CLAUDE.md | The common part, which an update of the starter replaces whole
+own/INSTRUCTION.md | The part of this element alone, which no update touches
+.claude/modes | The laws of building, read only by a session that changes the element
 ```
 
-The two texts are short on purpose, for the agent reads them again with every answer. A detail waits in a [skill](/under-the-hood/skills) or on a page of this guide until it is needed.
+To change what the agent is told, tell it in its chat what should be different. The agent writes the change into `own/INSTRUCTION.md` and works by it from the next session on.
 
-The node adds three things of its own to every session: the character its agents share, the memory of earlier talks and the commands you can give in the chat.
+The two texts are short on purpose, because the agent reads them again with every answer. A detail stays in a [skill](/under-the-hood/skills) or on a page of this guide until the agent needs it.
+
+The node adds three things to every session: the character of its agents, the memory of earlier conversations and the commands of the chat.
+
+## The words of the instruction
+
+The instruction is written for the agent and uses short words of its own, so the table gives their meaning:
+
+| Word in the instruction | What it means in this guide |
+|---|---|
+| `sheet` | the description of a tool or a service |
+| `engine` | a service behind a tool |
+| `road` | the address or the steps of a request |
+| `line of the journal` | the record of a request |
+| `architect` | you, the owner of the node |
 
 ## The common part, word for word
+
+The text below is the same in every native element:
 
 {{instruction}}
 
 ## The part of this element, word for word
 
+The text below says who this element is and what only this element does:
+
 {{own-instruction}}
 
-## How the two texts are kept true
+## How the texts stay true
 
-An instruction that names a command which is gone sends the agent down a dead road. So before every build one check reads both texts, the laws of building and every skill. Each command, file and skill they name has to exist, or nothing is built.
+A check before every build reads both texts, the laws of building and every skill. Each command, file and skill that they name has to exist, otherwise nothing is built.
 
-```
+You can also run the check yourself with this command:
+
+```sh
 npm run check:instruction
 ```
 
 ## In short
 
 - The common part says how every native element works.
-- The own part says what comes in, what goes out and in which order.
-- What the agent is told is shown here whole, straight from its files.
+- The part of this element says what comes in, what goes out and in which order.
+- To change the part of this element, tell the agent in its chat.
+- A check before every build finds a command, file or skill that is missing.
 
 ## Questions
 
-### Can I change what the agent is told?
+### Can I change what the agent of a native element is told?
 
-Yes. Tell it in its chat what should be different. It writes the change into its own part, and from the next session on it works by it.
+Yes, you can tell the agent in its chat what should be different. The agent writes the change into the part of its own element, and from the next session on it works by it.
 
-### What if my wish is against the common part?
+### What if my wish is against the common part of the instruction?
 
-The common part wins. The agent says so and offers a way that fits.
+The agent follows the common part, because it is the same in every native element. The agent tells you about the conflict and offers a way that fits.
 
-### Why does the own part name no roads and no files?
+### Why does the part about one element name no addresses and no files?
 
-They change more often than the meaning. The roads stand in this guide and what a tool takes stands on its sheet, both written out of the code itself. The instruction says what the element does and why.
+Addresses and files change more often than the meaning of the element's work. The instruction therefore says what the element does and why. The addresses are in the guide of the element, and the fields of a tool are in its description.

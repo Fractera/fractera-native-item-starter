@@ -1,119 +1,149 @@
 ---
 name: Stay in control
 title: AI Usage and Cost Tracking for Every App You Run
-heading: Which app asked for what and what it cost
-answer: Each request leaves one record: the app, the tool, the result, the time and the cost. The totals for any period come from these records.
+heading: Who used your element and what it cost
+answer: Each request leaves one record with the app, the tool, the result and the cost, so you can see who used the element and what it cost.
 order: 510
 changed: 2026-12-30
 road: 6
-next: /stay-in-control/versions, /how-it-works/engines-and-keys
+next: /stay-in-control/versions, /how-it-works/services-and-keys
 ---
-## A day of three apps
+## What does one record say?
 
-Here is one day of a node where three apps ask the same element. Together they sent 1,392 requests and paid $3.40.
+A record is what the element writes down about one request, whether the request was answered or refused. The element is one program of your node with its own folder, site and agent, and the node is the computer or the server where Fractera is installed.
 
-```tree
-Personal headquarters | 1,284 requests, 9 of them refused, $3.10
-  pictures | 912 requests, $2.61
-  texts | 331 requests, $0.34
-  sound | 41 requests, 9 of them refused, $0.15
-Studio site | 96 requests, all for covers, $0.28
-Blog | 12 requests, all for voice-overs, $0.02
-```
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. Two apps send requests to it, `my-app` and `second-app`.
 
-All nine refusals have one reason, and the totals name it: the account from which the headquarters pays for voice-overs is empty.
-
-## What one line holds
+The sample shows when a request came, which tool it used, how it ended, how long it took, what it cost and who paid:
 
 ```json
 {
-  "at": "2026-12-30T03:38:54.907Z",
-  "number": "film-7-voice",
-  "order": "209",
-  "group": "sound",
-  "tool": "voice-over",
+  "at": "2026-12-30T12:06:35.681Z",
+  "number": "letter-8",
+  "group": "texts",
+  "tool": "count-words",
   "v": "1.0.0",
-  "engine": "speaker",
   "end": "ok",
-  "ms": 961,
+  "ms": 45,
   "micros": 0,
-  "payer": "asker"
+  "payer": "nobody"
 }
 ```
 
-The line says when, which tool, how it ended, how long it took, what it cost and who paid. What was asked and what was answered is not in it.
+The record does not contain what was asked or what was answered. So you can follow the cost of your apps without reading their words.
 
-## Ask for the numbers
+## Ask your agent
 
-The node asks for the totals of everybody. The period is two moments, from and to.
+If you want to know who used the element, ask its agent in the chat. The agent is Claude Code that lives in the element, and you can write to it, for example:
+
+> “Who used you yesterday, and what did it cost?”
+
+If you prefer a command, run `npm run callers` in the folder of the element.
+
+## Read the totals from a program
+
+If a program needs the numbers, it asks the element for the totals of all apps. The sample shows such an answer, where the sign … marks what was left out:
 
 ```exchange
-The node asks about 29 December by the clock of Madrid
-GET /api/callers?from=2026-12-29T00:00:00+01:00&to=2026-12-30T00:00:00+01:00
+The node asks for the totals of two days
+GET /api/callers?from=2026-12-29T00:00:00+01:00&to=2026-12-31T00:00:00+01:00
 ---
-The element answers with the total, app by app
+The element answers with the total and with each app
 200
 {
   "ok": true,
-  "total": { "requests": 1392, "answered": 1383, "refused": 9, "micros": 3400000 },
+  "total": {
+    "requests": 5,
+    "answered": 3,
+    "refused": 2,
+    "micros": 0
+  },
   "callers": [
-    { "who": "hq", "requests": 1284, "refused": 9, "micros": 3100000, "groups": [ … ] },
-    { "who": "studio", "requests": 96, "refused": 0, "micros": 280000, "groups": [ … ] },
-    { "who": "blog", "requests": 12, "refused": 0, "micros": 20000, "groups": [ … ] }
+    {
+      "who": "my-app",
+      "requests": 4,
+      "answered": 2,
+      "refused": 2,
+      "micros": 0,
+      "groups": […]
+    },
+    {
+      "who": "second-app",
+      "requests": 1,
+      "answered": 1,
+      "refused": 0,
+      "micros": 0,
+      "groups": […]
+    }
   ],
-  "hands": [{
-    "code": "no_money", "who": "hq", "group": "sound", "count": 9,
-    "since": "2026-12-29T19:00:00.000Z"
-  }]
+  "hands": [
+    {
+      "code": "no_key",
+      "who": "my-app",
+      "group": "web",
+      "engine": "web-search",
+      "count": 1,
+      "since": "2026-12-30T12:06:35.586Z"
+    }
+  ]
 }
 ```
 
-Under `hands` stand the troubles that only a person can put right, such as a missing key or an empty account.
+The field `micros` counts the cost in millionths of a dollar. The list `hands` holds the problems that only a person can solve, such as a missing key or an empty account.
 
-## Whose day it is
+## Choose whose day you count
 
-A day begins in Vladivostok nine hours earlier than in Madrid. The element keeps moments and leaves the word “today” to the one who asks: the screen counts the two moments by your clock, wherever the computer of the node stands.
+A day begins at a different moment in each place. In winter, for example, Vladivostok is nine hours ahead of Madrid, so “today” does not mean the same hours there.
+
+For this reason the element keeps the moment of each request. The one who asks for totals sends two moments, `from` and `to`, by the clock of their own place.
 
 ## Who sees what
 
+The table shows what each side can see:
+
 | Who looks | What they see |
 |---|---|
-| An app | Its own requests one by one, its own total, the cost of each of its tasks |
-| The architect of the node | The totals of everybody: how many requests, how they ended, what they cost |
-| Another app | Nothing |
+| The app that sent the requests | Its own requests one by one, its total and the cost of each order |
+| You | The totals of all apps: the number of requests, their results and cost |
+| Another app, such as `second-app` | Nothing about the requests of `my-app` |
 
-## What a whole task has cost
+## What has a whole order cost?
 
-An app marks its requests with the task they belong to. In its own total the marks are added up: the task 214 took 114 pictures and 32 cents.
+If several requests belong to one piece of work, the app marks each of them with the same `order`. In its own total the app then sees what the whole order has cost.
 
-## How long it is kept
+## How long is it kept?
 
-```tree
-The words and the files | One day after the end of the request.
-The lines | Ninety days.
-The totals | For good, by quarters of an hour, so that a day of any time zone can be counted out of them.
-```
+The element keeps each kind of data for a different time:
+
+| What is kept | How long |
+|---|---|
+| The words and files of a request | Until the end of the next day |
+| The records | Ninety days |
+| The totals, by quarters of an hour | Without a time limit |
+
+Because the totals are counted by quarters of an hour, the element can add up a day in any time zone.
 
 ## In short
 
-- One request is one line, whether it was answered or refused.
-- The totals show who asked, for what and how much it cost, for any period.
-- The words of a request are seen by the app that sent it and by nobody else.
+- Each request leaves one record, whether it was answered or refused.
+- You see the totals of all apps, and each app sees only its own requests.
+- The record does not contain the question or the answer.
+- Records are kept for ninety days, and totals are kept without a time limit.
 
 ## Questions
 
-### Can I read what my apps ask for?
+### Can I read what my apps ask a native element for?
 
-In the totals you see the tool, the outcome and the cost. The words belong to the app, and you read them there.
+The totals of a native element show you the requests, their results and their cost, but not their words. The words belong to the app that sent them, so you read them in that app.
 
-### Why does a request show no cost?
+### Why does a request to a native element show no cost?
 
-Some services do not say what a call has cost. The totals count such requests apart, so that the sum does not look smaller than it is.
+Some services do not say what a call has cost. The totals count such requests separately, so that the sum does not look smaller than it is.
 
-### Does an app see how much it spends here?
+### Does an app see how much it spends in a native element?
 
-Yes, at its own address, with its own key. It sees the total, the groups and each of its tasks.
+Yes, the app reads this at its own address with its own key. It sees its total, the groups of tools it used and the cost of each of its orders.
 
-### What about tools with thousands of small calls?
+### What happens with tools that receive thousands of small requests?
 
-The sheet of such a tool says that it is called often. It leaves one sum for every minute it has worked, so the journal stays small.
+The description of such a tool says that it is called often. The tool then leaves one sum for every minute it has worked, so the number of records stays small.

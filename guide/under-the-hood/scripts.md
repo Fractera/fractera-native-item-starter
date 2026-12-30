@@ -1,40 +1,49 @@
 ---
 name: Commands
 title: npm Commands of an AI Microservice, One by One
-heading: Every command of a native element
-answer: Whatever the agent does to this element is a command with a name. The list says what each one takes and gives, and you can run them yourself.
+heading: Which commands a native element has
+answer: Each command of a native element does one thing, and its last line tells you how the command ended.
 order: 40
 changed: 2026-12-30
 next: /under-the-hood/architecture, /build
 ---
-## How a command is run
+## How to run a command
 
-A command is run in the folder of the element. The words after the two dashes go to the command:
+The commands of a native element are named actions that you run in the folder of the element. A native element is one program on your node, which is the computer or server where Fractera is installed.
+
+The words after the two dashes go to the command, as in this example with a tool named `count-words`:
 
 ```
-npm run tool:try -- pictures/cover
+npm run tool:try -- texts/count-words
 ```
 
-The last line begins with a word in capitals between equals signs, for example `===TOOL_ANSWERED===`. A person reads what follows it, and a program reads the word.
+A new element has no tools, so this example works after you add the tool `count-words`. The last line of the answer begins with a word in capitals between equals signs, for example `===TOOL_ANSWERED===`.
+
+You read the text after the word, and a program reads the word itself.
+
+## Find a command
+
+The list shows what each command of the element takes and what it gives:
 
 {{commands}}
 
 ## In short
 
-- A command does one thing and says how it ended.
-- A check is a command too: it names the file and says what to do.
+- You run a command in the folder of the element.
+- The words after the two dashes go to the command.
+- The last line says how the command ended.
 - A build runs all the checks first.
 
 ## Questions
 
-### Do I have to run any of them?
+### Do I have to run the commands of a native element myself?
 
-No. The agent runs them when you ask for something in its chat. The list is for the day when you want to know what it has run, or to do it by hand.
+No, the agent, which is Claude Code in the element, runs them when you ask for something in its chat. You can also run any command by hand in the folder of the element.
 
-### What happens when a check is red?
+### What happens when a check fails before a build?
 
-Nothing is built, and the site stays as it was. The check says which file is wrong and what would put it right.
+The element is not built, and its site stays as it was. The check says which file is wrong and how to correct it.
 
-### Can a command be missing from this list?
+### Can a command of a native element be missing from the list of commands?
 
-No. The list is kept in `scripts/registry.json`, and a command that is not in it stops the build.
+No, the list of commands is kept in the file `scripts/registry.json` of the element. If a command is not in this file, the build stops.

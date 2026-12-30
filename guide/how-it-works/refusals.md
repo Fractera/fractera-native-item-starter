@@ -1,8 +1,8 @@
 ---
 name: Refusals
 title: AI Service Error Codes: What Each Refusal Means
-heading: Why a request was refused and what to do
-answer: A refusal says what happened, who has to act and what to do next. The words are the same in every native element, so an app learns them once.
+heading: What a refused request means and what to do
+answer: A refusal says why there is no result, who has to act and what to do next. Read who has to act first, then follow the next step.
 order: 30
 changed: 2026-12-30
 road: 2
@@ -10,81 +10,90 @@ next: /how-it-works/long-work, /stay-in-control
 ---
 ## How to read a refusal
 
+The refusal is an answer to a request that says why there is no result. It comes from a native element, a program on your node that has its own folder and does work for your apps. The node is the computer or the server where Fractera is installed.
+
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`. The tool `find-pages` uses a paid service, so it needs a key.
+
+The sample below shows the refusal of a request to `find-pages` when the key is missing:
+
 ```exchange
-The headquarters asks for a voice-over and has given no key for it
-POST /api/callers/hq/tools/sound/voice-over
+The app sends a request and has no key for the service
+POST /api/callers/my-app/tools/web/find-pages
 {
-  "number": "film-7-voice",
-  "input": { "text": "The bay is quiet. The ice sings under the boots. Nobody is in a hurry." }
+  "number": "search-1",
+  "input": { "text": "native element" }
 }
 ---
-refused | The element says what is missing
+refused | The refusal says what is missing
 412
 {
   "ok": false,
-  "number": "film-7-voice",
+  "number": "search-1",
   "refusal": {
     "code": "no_key",
     "whose": "asker",
-    "why": "“hq” pays for Sample speaker with its own key and has not given one yet",
+    "why": "“my-app” pays for Example Search with its own key and has not given one yet",
     "todo": "Whoever pays types the key once, in the window that “window” names. Then send the same request again.",
-    "window": "npm run ask-person -- \"<why, in your person's language>\" --secret SAMPLE_SPEAKER_KEY --for starter --where https://fractera.ai"
+    "window": "npm run ask-person -- \"<why, in your person's language>\" --secret WEB_SEARCH_API_KEY --for my-tools --where https://example.com/keys"
   }
 }
 ```
 
-| Part | What it answers |
+If you meet this refusal, whoever pays for the service types the key once, in the window that `window` names. Then the app sends the same request again.
+
+The table says what each part of a refusal tells you:
+
+| Part | What it does |
 |---|---|
-| `code` | What happened, in a word that a program can act on |
-| `whose` | Who has to act: the app, the architect, the outside service or the element |
-| `why` | The exact reason of this very case |
-| `todo` | The next act |
-| `retryAfter` | In how many seconds to come again. It stands only where waiting helps |
-| `window` | The window in which a person types a key. It stands only where a key is missing or was not accepted |
+| `code` | Names what happened in a word a program can read |
+| `whose` | Names who has to act |
+| `why` | Explains the exact reason in this case |
+| `todo` | Tells the next step to take |
+| `retryAfter` | Gives the seconds to wait, only where waiting helps |
+| `window` | Gives the command that opens a window for a missing or rejected key |
+
+The part `whose` has one of these values:
+
+| Value | Who has to act |
+|---|---|
+| `asker` | The app that sent the request |
+| `architect` | You, the owner of the node |
+| `service` | The service that works behind the tool |
+| `native` | The native element itself |
 
 ## Was anything paid?
 
-A refusal before the work costs nothing and leaves the number free. Correct the request and send it under the same number.
+Each request carries a `number`. A refusal before the work begins costs nothing and leaves the number free, so you can correct the request and send it with the same number.
 
-Once the work has begun, the number is spent. A new attempt takes a new number, so that a program which repeats by mistake does not pay for the same thing again and again.
+Once the work has begun, the number is used. A new attempt needs a new number, so a program that repeats a request by mistake does not pay for it again.
 
 ## Every refusal, by who has to act
 
+The list below groups the refusals by who has to act, and the number after each name is the HTTP status:
+
 {{refusals}}
-
-## Try the refusals for free
-
-The sample voice-over plays a paid service. The key you type for it decides what happens, so an app can be tried on every bad day before a real service stands behind the tool.
-
-| Type this key | The answer |
-|---|---|
-| `wrong` | `key_refused` |
-| `empty` | `no_money` |
-| `silent` | `service_silent`, after five seconds |
-| `refuses` | `service_refused` |
-| `breaks` | `broken` |
-| any other word | The voice-over |
 
 ## In short
 
-- Read `whose` first: it says who has to act.
-- `todo` names the next act, and `retryAfter` the time to wait.
-- A refusal before the work is free, and the same number can be used again.
+- Read `whose` first, because it says who has to act.
+- Follow `todo`, and wait as long as `retryAfter` says if it is there.
+- A refusal before the work begins is free, and the number stays free.
+- After the work has begun, a new attempt needs a new number.
 
 ## Questions
 
 ### Does a refused request cost money?
 
-Before the work has begun, never. After that the outside service may have taken its price, and the journal shows what it reported.
+A request that is refused before the work begins costs nothing. After the work has begun, the service may have taken its price, and the record of the request shows the cost that the service reported.
 
 ### Who sees the refusals of my app?
 
-The app itself, one by one. The architect of the node sees how many there were, which ones and for whom, without the words of the requests.
+The app sees each of its own refusals. You, as the owner of the node, see how many there were, which ones and for which app, without the words of the requests.
 
 ### Can a tool have refusals of its own?
 
-A tool chooses a word from this dictionary and explains its own case in a sentence. The dictionary is shared by all native elements, so an app never meets a word it does not know.
+A tool chooses a code from the shared list and explains its own case in a sentence. All native elements use the same list, so an app never meets a code that is new to it.
 
 ### What does the element do when it is overloaded?
 
-It says that it is busy and in how many seconds to come again. The request was not taken, so it can be sent once more under the same number.
+The element answers that it is busy and says in how many seconds to send the request again. It did not take the request, so the app can send it once more with the same number.

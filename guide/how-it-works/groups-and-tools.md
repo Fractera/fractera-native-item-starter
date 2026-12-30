@@ -1,84 +1,106 @@
 ---
 name: Groups and tools
 title: How to Describe AI Tools So That Every App Can Use Them
-heading: How AI tools are arranged and described
-answer: A tool is a folder with a script and a sheet. The sheet says what the tool needs and what it gives back, so an app can ask without reading any code.
+heading: How tools are arranged and how an app learns what to send
+answer: Each tool is a folder with a program and a description. An app asks the element for all descriptions and learns which fields to send.
 order: 10
 changed: 2026-12-30
 road: 3
-next: /how-it-works/engines-and-keys, /how-it-works/refusals
+next: /how-it-works/services-and-keys, /how-it-works/refusals
 ---
 ## The tools of this element
 
+A tool is what an app can ask for from a native element. The element is one program of your node, the computer or server where Fractera is installed.
+
+The element reads this list from the folder `own/tools` at every build, and the list says so when there is no tool yet:
+
 {{tools}}
 
-## One folder for one tool
+## The folder of one tool
+
+The tree shows where a tool is kept and why you would open each file:
 
 ```tree
-own/tools | every tool of the element
-  <group> | the tools an app would look for together
-    group.json | one sentence about the group
-    <tool> | one tool
-      tool.json | the sheet
-      run.mjs | the script that does the work
-      examples.json | requests with their answers, for whoever asks for the first time
-      README.md | what a person or an agent reads before changing the tool
+own/tools | open it to see all the tools of your element
+  <group> | tools that an app would look for together
+    group.json | one sentence that says what the group is for
+    <tool> | everything that belongs to one tool
+      tool.json | read it to learn what the tool accepts and returns
+      run.mjs | the program that does the work
+      examples.json | sample requests with their answers, for a first try
+      README.md | read it before you change the tool
 ```
 
-The address of a tool repeats its place. The folder `own/tools/<group>/<tool>` answers at `/api/callers/<app>/tools/<group>/<tool>`. The address keeps this length with one group and with ten, and a new tool needs no new road.
+The address of a tool repeats its place, so the folder `own/tools/<group>/<tool>` answers at `/api/callers/<app>/tools/<group>/<tool>`. A new tool therefore gets its address from its folder.
 
-## How an app finds the right tool
+## How an app reads the list
 
-It asks once what the element can do. One answer lists the groups, the tools with their sheets, the engines, the events and every refusal.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`.
+
+An app is another element of your node that sends requests. The sample shows how an app gets the groups and tool descriptions in one answer, where the sign … marks what was left out:
 
 ```exchange
 An app asks what the element can do
 GET /api/contract
 ---
-The element shows every tool with its sheet
+The element lists its groups and tools
 200
 {
   "ok": true,
-  "element": "starter",
-  "version": "1.0.0",
-  "groups": [{
-    "group": "pictures",
-    "what": "Pictures for a post, a page or a letter.",
-    "tools": [{
-      "name": "cover",
-      "what": "Draws a cover with a title and a line under it.",
-      "version": "1.0.0",
-      "engines": ["painter"],
-      "input": { … },
-      "wait": 20,
-      "seats": 2,
-      "ask": "POST /api/callers/<you>/tools/pictures/cover"
-    }]
-  }, … ]
+  "element": "my-tools",
+  "version": "1.1.0",
+  "groups": [
+    {
+      "group": "texts",
+      "what": "Work with texts.",
+      "tools": [
+        {
+          "name": "count-words",
+          "what": "Counts the words of a text.",
+          "version": "1.0.0",
+          "changed": "2026-12-30",
+          "engines": [],
+          "input": { … },
+          "answer": "The number of words.",
+          "wait": 20,
+          "seats": 4,
+          "ask": "POST /api/callers/<you>/tools/texts/count-words"
+        }
+      ]
+    },
+    …
+  ]
 }
 ```
 
-## What stands on the sheet
+## `tool.json`
 
-| On the sheet | What an app learns |
+The file `tool.json` is the description of a tool, and its fields tell an app how to use the tool:
+
+| Field | What it does |
 |---|---|
-| `what` | What the tool does, in one sentence |
-| `input` | Every field: whether it is required, how long it may be, which values it takes, what is used when it is left out |
-| `answer` | What comes back |
-| `version`, `changed` | The number of this form of the tool and the day it last changed |
-| `engines` | Which services do the work |
-| `wait`, `seats` | How many seconds an app stays at the door unless it says otherwise, and how many requests are worked on at once |
+| `what` | Says in one sentence what the tool does |
+| `input` | Lists each field, its limits, allowed values and default |
+| `answer` | Describes what the app gets back |
+| `version`, `changed` | Give the number of this form and its last change date |
+| `engines` | Names the services that the tool uses |
+| `wait` | Sets how many seconds an app waits by default |
+| `seats` | Sets how many requests are worked on at once |
 
 ## A request is checked before the work
 
-The element holds the request against the sheet and names every mistake at once. Until the request fits, no engine is called and nothing is paid.
+The element compares every request with the description of the tool. If the request does not fit, no service is called and you pay nothing.
+
+The sample shows a request that does not fit, and the refusal that says what to fix:
 
 ```exchange
-A cover without a title, in a shape nobody knows
-POST /api/callers/hq/tools/pictures/cover
-{ "input": { "shape": "round" } }
+The text is missing, and one field is unknown
+POST /api/callers/my-app/tools/texts/count-words
+{
+  "input": { "language": "en" }
+}
 ---
-refused | Both mistakes are named
+refused | The refusal names both mistakes
 422
 {
   "ok": false,
@@ -86,7 +108,7 @@ refused | Both mistakes are named
   "refusal": {
     "code": "bad_request",
     "whose": "asker",
-    "why": "input.title is missing: the words on the cover; input.shape: one of wide, square, tall",
+    "why": "input.text is missing: the text to count; input.language is not known here: there are text",
     "todo": "Fix what “why” names and send it again."
   }
 }
@@ -94,28 +116,31 @@ refused | Both mistakes are named
 
 ## When to open a new group
 
-Put a tool where an app would look for it: a cover and a background are both pictures. When a tool makes another kind of thing, give it a group of its own. A group is one more folder with one sentence about it.
+Put a tool into the group where an app would look for it. If a tool does another kind of work, open a new group for it.
+
+A group is a folder inside `own/tools`, and its file `group.json` says in one sentence what the group is for.
 
 ## In short
 
-- A tool is a folder, and its address is its place.
-- The sheet tells an app all it needs to ask.
-- A request that does not fit the sheet is refused before the work, and the refusal costs nothing.
+- A tool is a folder, and its address repeats the place of the folder.
+- The description of a tool tells an app which fields to send.
+- A request that does not fit the description is refused before the work.
+- A tool of another kind of work belongs in a new group.
 
 ## Questions
 
 ### How do I add a tool?
 
-Tell the agent of the element what the tool should do. It makes the folder, the sheet, the script and the examples. A tool that lacks one of them does not pass the check, and the element is not built with it.
+Tell the agent, which is Claude Code that lives in your element, what the tool should do. The agent makes the folder, the description, the program and the examples. If a tool lacks one of them, it does not pass the check, and the element is not built with it.
 
-### Does a tool know which app asks?
+### Does a tool know which app sends the request?
 
-No. It gets the request and an engine, without the name of the app, so it works for everybody in the same way.
+No, a tool gets the fields of the request, without the name of the app. The tool therefore works in the same way for every app.
 
 ### What happens to the apps when a tool changes?
 
-The tool gets a new number, and the apps that asked to be told hear about it. They read what is new before they ask in the new way.
+The tool gets a new version number, and the apps that asked to be told receive the news. They read what changed before they send requests in the new way.
 
-### Can an AI agent read a sheet?
+### Can an AI agent read the description of a tool?
 
-Yes. The input is described in JSON Schema, the form in which most agents get their tools, and the contract hands over all the sheets in one answer.
+Yes, the fields that a tool accepts are described in JSON Schema, the form in which most AI agents get their tools. The element returns the descriptions of all its tools in one answer.
