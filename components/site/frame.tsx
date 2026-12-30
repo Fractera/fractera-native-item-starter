@@ -18,13 +18,13 @@ function line(pages: SitePage[]): SitePage[] {
 export function SiteHead({ page, pages, frame }: { page: SitePage; pages: SitePage[]; frame: SiteFrame }) {
   const here = (p: SitePage) => (page.path === p.path || page.path.startsWith(`${p.path}/`) ? "page" : undefined)
   return (
-    <header className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar font-sans text-[0.9375rem] leading-snug text-sidebar-foreground">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-7 px-5 sm:px-6 lg:px-8">
+    <header data-block="eq5zq" className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar font-sans text-[0.9375rem] leading-snug text-sidebar-foreground">
+      <div data-block="y555z" className="mx-auto flex h-14 max-w-7xl items-center gap-7 px-5 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5 font-semibold">
           <img src={frame.logo} alt="" width={26} height={26} className="size-6.5 shrink-0 rounded-md" />
           <span className="truncate">{frame.guide}</span>
         </Link>
-        <nav aria-label="Chapters" className="hidden gap-6 lg:flex">
+        <nav data-block="k35l1" aria-label="Chapters" className="hidden gap-6 lg:flex">
           {line(pages).map((p) => (
             <Link key={p.path} href={p.path} aria-current={here(p)} className="flex min-h-11 items-center opacity-80 underline-offset-8 hover:opacity-100 aria-[current=page]:underline aria-[current=page]:opacity-100">{p.name}</Link>
           ))}
@@ -34,13 +34,13 @@ export function SiteHead({ page, pages, frame }: { page: SitePage; pages: SitePa
           <summary className="-me-2 flex min-h-11 cursor-pointer list-none items-center gap-2 px-2 [&::-webkit-details-marker]:hidden">
             All pages <Menu className="size-4.5" aria-hidden />
           </summary>
-          <nav aria-label="All pages" className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b bg-card text-foreground shadow-lg">
-            <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-7 px-5 py-7 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <nav data-block="rcvbl" aria-label="All pages" className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b bg-card text-foreground shadow-lg">
+            <div data-block="az50f" className="mx-auto grid max-w-7xl gap-x-8 gap-y-7 px-5 py-7 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
               {chapters(pages).map((c) => (
-                <div key={c.page.path}>
+                <div data-block="q4mal" key={c.page.path}>
                   <Link href={c.page.path} className="flex min-h-11 items-center border-b font-semibold hover:underline">{c.page.name}</Link>
-                  <ul className="pt-1.5">
-                    {c.pages.map((p) => <li key={p.path}><Link href={p.path} className="flex min-h-10 items-center text-muted-foreground hover:text-foreground hover:underline">{p.name}</Link></li>)}
+                  <ul data-block="ik01t" className="pt-1.5">
+                    {c.pages.map((p) => <li data-block="qur1n" key={p.path}><Link href={p.path} className="flex min-h-10 items-center text-muted-foreground hover:text-foreground hover:underline">{p.name}</Link></li>)}
                   </ul>
                 </div>
               ))}
@@ -53,25 +53,25 @@ export function SiteHead({ page, pages, frame }: { page: SitePage; pages: SitePa
 }
 
 function Row({ name, children, quiet }: { name: string; children: React.ReactNode; quiet?: boolean }) {
-  return <nav aria-label={name} className={cn("flex flex-wrap gap-x-7 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_a:hover]:underline", quiet && "opacity-75")}>{children}</nav>
+  return <nav data-block="fk0an" aria-label={name} className={cn("flex flex-wrap gap-x-7 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_a:hover]:underline", quiet && "opacity-75")}>{children}</nav>
 }
 
 export function SiteFoot({ page, pages, frame }: { page: SitePage | null; pages: SitePage[]; frame: SiteFrame }) {
   return (
-    <footer className="bg-sidebar font-sans text-[0.9375rem] leading-snug text-sidebar-foreground">
-      <div className="mx-auto max-w-7xl px-5 pt-10 pb-7 sm:px-6 lg:px-8">
-        <Eyebrow className="pb-1 text-sidebar-foreground/65">For your agent</Eyebrow>
+    <footer data-block="vwk43" className="bg-sidebar font-sans text-[0.9375rem] leading-snug text-sidebar-foreground">
+      <div data-block="w7d42" className="mx-auto max-w-7xl px-5 pt-10 pb-7 sm:px-6 lg:px-8">
+        <Eyebrow data-block="k5xbk" className="pb-1 text-sidebar-foreground/65">For your agent</Eyebrow>
         <Row name="Texts for an agent">
           {page && <a href={pathOf(page, "index.md")}>This page as text</a>}
           <a href="/llms-full.txt">The whole guide as text</a>
           <a href="/answers.md">Short answers</a>
         </Row>
-        <Eyebrow className="pt-6 pb-1 text-sidebar-foreground/65">Fractera</Eyebrow>
+        <Eyebrow data-block="dh3a5" className="pt-6 pb-1 text-sidebar-foreground/65">Fractera</Eyebrow>
         <Row name="Fractera">
           {frame.fractera.map(([name, href]) => <a key={href} href={href}>{name}</a>)}
           {frame.repository && <a href={frame.repository}>Code on GitHub</a>}
         </Row>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-7 gap-y-1 border-t border-sidebar-border pt-4">
+        <div data-block="tb0lp" className="mt-6 flex flex-wrap items-center justify-between gap-x-7 gap-y-1 border-t border-sidebar-border pt-4">
           <span>© {frame.name}</span>
           <Row name="Legal" quiet>
             {pages.filter(isLegal).map((p) => <Link key={p.path} href={p.path}>{p.name}</Link>)}
@@ -87,7 +87,7 @@ export function SiteFoot({ page, pages, frame }: { page: SitePage | null; pages:
 /** The mark of Fractera is the last line of every page. It is not moved, not changed and not taken away: the licence of the starter says so. */
 export function FracteraMark() {
   return (
-    <div className="flex h-[10px] items-center justify-center border-t border-border bg-background" data-project-footer-mark>
+    <div data-block="cv1j8" className="flex h-[10px] items-center justify-center border-t border-border bg-background" data-project-footer-mark>
       <a href="https://github.com/Fractera/web4-node-starter-kit" target="_blank" rel="noopener" className="text-[8px] leading-[9px] font-medium tracking-wide text-foreground transition-colors hover:text-primary">
         Powered by Fractera
       </a>

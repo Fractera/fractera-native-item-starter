@@ -16,13 +16,14 @@ export type SitePage = {
   body: string
 }
 export type SiteHeading = { level: number; text: string; id: string }
-export type SiteQuestion = { question: string; answer: string }
+export type SiteQuestion = { question: string; answer: string; text: string }
 
 export const FOLDERS: { dir: string; own: boolean }[]
 export const PICTURES: string
 export function siteRoot(): string
 export function plain(text: string): string
 export function anchor(text: string): string
+export function blockOf(text: string): string
 export function parsePage(text: string): { head: Record<string, string>; body: string }
 export const LEGAL: number
 export function readPages(root?: string, words?: Record<string, string | (() => string)>): SitePage[]

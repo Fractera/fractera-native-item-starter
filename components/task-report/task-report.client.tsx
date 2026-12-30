@@ -30,15 +30,15 @@ export function TaskReport() {
   const lists: [string, string[]][] = report === "missing" ? [] : [["Done", report.done ?? []], ["How to check", report.check ?? []]]
   return (
     <Dialog open onOpenChange={(open) => { if (!open) close() }}>
-      <DialogContent data-task-report className="max-h-[85dvh] overflow-y-auto font-sans">
-        <DialogHeader>
+      <DialogContent data-block="gnyl7" data-task-report className="max-h-[85dvh] overflow-y-auto font-sans">
+        <DialogHeader data-block="mzt2u">
           <DialogTitle>What was done</DialogTitle>
           <DialogDescription>{report === "missing" ? "This build carries no report." : report.task}</DialogDescription>
         </DialogHeader>
         {lists.filter(([, rows]) => rows.length).map(([name, rows]) => (
-          <section key={name} className="text-sm">
-            <p className="font-semibold">{name}</p>
-            <ul className="mt-1 list-disc ps-5 text-muted-foreground">{rows.map((r) => <li key={r}>{r}</li>)}</ul>
+          <section data-block="rkcym" key={name} className="text-sm">
+            <p data-block="dctle" className="font-semibold">{name}</p>
+            <ul data-block="nfex5" className="mt-1 list-disc ps-5 text-muted-foreground">{rows.map((r) => <li data-block="l39ph" key={r}>{r}</li>)}</ul>
           </section>
         ))}
       </DialogContent>

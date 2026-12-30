@@ -1,4 +1,5 @@
 import { exchangeOf, fanOf, roadOf, type Tone } from "@/lib/site/drawings.mjs"
+import { blockOf } from "@/lib/site/pages.mjs"
 import { cn } from "@/lib/utils"
 
 // The drawings of the guide (`lib/site/drawings.mjs` says how each is written). One set of colours for all of them: blue asks, amber works,
@@ -24,13 +25,13 @@ function Address({ parts }: { parts: string[] }) {
 
 export function RoadDrawing({ text }: { text: string }) {
   return (
-    <ol data-block="road-drawing" className="my-7">
+    <ol data-block={`road${blockOf(text)}`} className="my-7">
       {roadOf(text).map((s, i) => (
-        <li key={i} className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3.5 pb-3.5 last:pb-0 sm:gap-x-5 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:left-[1.0625rem] [&:not(:last-child)]:before:w-0.5 [&:not(:last-child)]:before:bg-input">
+        <li data-block={`step${blockOf(s.title)}`} key={i} className="relative grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3.5 pb-3.5 last:pb-0 sm:gap-x-5 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:top-9 [&:not(:last-child)]:before:bottom-0 [&:not(:last-child)]:before:left-[1.0625rem] [&:not(:last-child)]:before:w-0.5 [&:not(:last-child)]:before:bg-input">
           <span className={cn("grid size-9 place-items-center rounded-full font-sans text-base font-semibold text-primary-foreground tabular-nums", FILL[s.tone])}>{i + 1}</span>
-          <div className="rounded-xl border bg-card px-4 py-3 sm:px-5">
-            <p className="text-[1.0625rem] leading-snug font-semibold sm:text-lg">{s.title}</p>
-            {s.words && <p className="mt-1 text-[1rem] leading-normal text-foreground/85">{s.words}</p>}
+          <div data-block="uxuia" className="rounded-xl border bg-card px-4 py-3 sm:px-5">
+            <p data-block="oelab" className="text-[1.0625rem] leading-snug font-semibold sm:text-lg">{s.title}</p>
+            {s.words && <p data-block="m2yel" className="mt-1 text-[1rem] leading-normal text-foreground/85">{s.words}</p>}
             {s.address.length > 0 && <Address parts={s.address} />}
           </div>
         </li>
@@ -42,14 +43,14 @@ export function RoadDrawing({ text }: { text: string }) {
 /** What was asked and what came back, one under the other: the lines of an answer are long, and a phone is narrow. */
 export function ExchangeDrawing({ text }: { text: string }) {
   return (
-    <div data-block="exchange-drawing" className="my-7 grid gap-2.5">
+    <div data-block={`exchange${blockOf(text)}`} className="my-7 grid gap-2.5">
       {exchangeOf(text).map((p, i) => (
-        <figure key={i} className="overflow-hidden rounded-xl border bg-card">
-          <figcaption className="flex items-center gap-2.5 border-b px-4 py-2.5 font-sans text-[0.9375rem] leading-snug font-semibold sm:px-5">
+        <figure data-block={`part${blockOf(p.title)}`} key={i} className="overflow-hidden rounded-xl border bg-card">
+          <figcaption data-block="osnjf" className="flex items-center gap-2.5 border-b px-4 py-2.5 font-sans text-[0.9375rem] leading-snug font-semibold sm:px-5">
             <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", FILL[p.tone])} />{p.title}
           </figcaption>
-          {p.line && <p className={cn("px-4 pt-3 font-mono text-[0.84375rem] leading-relaxed font-semibold [overflow-wrap:anywhere] sm:px-5", !p.body && "pb-3", INK[p.tone])}>{p.line}</p>}
-          {p.body && <pre tabIndex={0} className="overflow-x-auto px-4 pt-1.5 pb-3.5 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:px-5">{p.body}</pre>}
+          {p.line && <p data-block="amdoq" className={cn("px-4 pt-3 font-mono text-[0.84375rem] leading-relaxed font-semibold [overflow-wrap:anywhere] sm:px-5", !p.body && "pb-3", INK[p.tone])}>{p.line}</p>}
+          {p.body && <pre data-block="eyfbi" tabIndex={0} className="overflow-x-auto px-4 pt-1.5 pb-3.5 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] sm:px-5">{p.body}</pre>}
         </figure>
       ))}
     </div>
@@ -77,18 +78,18 @@ const SIDES = {
 export function FanDrawing({ text }: { text: string }) {
   const { columns, note } = fanOf(text), hub = columns.length === 3
   return (
-    <figure data-block="fan-drawing" className="my-7 rounded-xl border bg-card px-3 py-5 sm:px-6 sm:py-7">
-      <div className={cn("grid items-stretch", hub ? "grid-cols-[minmax(0,1.15fr)_1.25rem_minmax(0,0.85fr)_1.25rem_minmax(0,1.15fr)] sm:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)_4rem_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)]")}>
+    <figure data-block={`fan${blockOf(text)}`} className="my-7 rounded-xl border bg-card px-3 py-5 sm:px-6 sm:py-7">
+      <div data-block="hddzb" className={cn("grid items-stretch", hub ? "grid-cols-[minmax(0,1.15fr)_1.25rem_minmax(0,0.85fr)_1.25rem_minmax(0,1.15fr)] sm:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)_4rem_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,1fr)]")}>
         {columns.map((names, c) => [
           c > 0 && <Lines key={`lines-${c}`} from={columns[c - 1].length} to={names.length} />,
-          <ul key={c} className="flex flex-col justify-around gap-2.5">
+          <ul data-block="alcci" key={c} className="flex flex-col justify-around gap-2.5">
             {names.map((n) => (
-              <li key={n} className={cn("grid min-h-12 flex-1 place-items-center rounded-lg border px-1 py-2 text-center font-sans text-[0.78125rem] leading-tight font-semibold sm:max-h-20 sm:px-3 sm:text-[0.9375rem]", c === 0 ? SIDES.left : hub && c === 1 ? SIDES.hub : SIDES.right)}>{n}</li>
+              <li data-block="cv57g" key={n} className={cn("grid min-h-12 flex-1 place-items-center rounded-lg border px-1 py-2 text-center font-sans text-[0.78125rem] leading-tight font-semibold sm:max-h-20 sm:px-3 sm:text-[0.9375rem]", c === 0 ? SIDES.left : hub && c === 1 ? SIDES.hub : SIDES.right)}>{n}</li>
             ))}
           </ul>,
         ])}
       </div>
-      {note && <figcaption className="mt-4 text-center text-[length:var(--fs-small)] leading-snug text-muted-foreground">{note}</figcaption>}
+      {note && <figcaption data-block="kr6r0" className="mt-4 text-center text-[length:var(--fs-small)] leading-snug text-muted-foreground">{note}</figcaption>}
     </figure>
   )
 }

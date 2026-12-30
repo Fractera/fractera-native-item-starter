@@ -3,23 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 
-// ПОДСВЕТКА БЛОКОВ В РЕЖИМЕ АРХИТЕКТОРА (node step 317-3). Образец — FineTuneOverlay сайта 22slots: рамка поверх блока,
-// рисуется отдельным слоем `position: fixed` (страница не меняется; портал не нужен — островок и так стоит в конце `<body>`), у рамки — имя блока и «Нажми для обновления» (336-2).
+// THE HIGHLIGHT OF A BLOCK. The architect opens a page in the preview of the core, points at a block and gets its address: a frame over the
+// block, drawn in a layer of its own (`position: fixed`), so the page itself never changes. The name of the block stands on the frame.
 //
-// 🔒 ВКЛЮЧАЕТ ЯДРО, А НЕ ПОСЕТИТЕЛЬ. Кнопка «Подсветка» в Preview ядра шлёт в окно просмотра сообщение
-// `{ type: "fractera:highlight", on }`; островок слушает только свой источник — https той же зоны или localhost на машине
-// узла (то же правило, что `lib/sibling-origin.ts` на сервере). Посетитель сайта подсветку не увидит: его страница не
-// открыта в окне ядра, и сообщения ему никто не пошлёт.
-// 🔒 АДРЕС = СТРАНИЦА · ФАЙЛ · БЛОК: `data-page` / `data-file` ставит страница ветки (`lib/branch-page.tsx`), `data-block`
-// (постоянный `bid`) и `data-kind` — фабрика `page-body`. Блоку ничего знать не нужно. Код виджетов (`<ветка>/_widgets/`)
-// получает `data-block` процедурой `npm run widgets:ids` (335) — на каждом контейнере.
-// 🔒 АДРЕС УХОДИТ В ЯДРО (336-2): «Нажми для обновления» шлёт `fractera:block` (панель под Preview) и `fractera:update` (окно
-// задачи ядра). Скопировать адрес — в окне ядра: в окне чужого источника браузер может закрыть буфер обмена.
+// 🔒 The core turns it on, never a visitor: the preview says `{ type: "fractera:highlight", on }`, and only an own origin is listened to.
+// 🔒 An address is page · file · block: `data-page` and `data-file` stand on the page, `data-block` on every container
+// (`npm run widgets:ids`; a block of a Markdown page is named by its first words).
+// 🔒 The address goes to the core (`fractera:block`, then `fractera:update`), it is not copied here: a browser may close the clipboard to a
+// page shown inside a page of another origin.
 
 type Target = { rect: DOMRect; bid: string; kind: string; page: string; file: string }
 
 const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"])
-// Слово владельца 2026-09-26: «блок подсвечивается на 3 секунды а потом тухнет».
+// A found block is lit for three seconds and goes out.
 const FLASH_MS = 3000
 const FADE_MS = 400
 
@@ -28,7 +24,7 @@ function zoneOf(host: string): string {
   return labels.length > 2 ? labels.slice(1).join(".") : host
 }
 
-/** Свой источник: localhost на машине узла или https той же зоны, что и этот сайт. */
+/** An own origin: localhost on the node's machine, or https in the zone of this site. */
 function ownOrigin(origin: string): boolean {
   let url: URL
   try { url = new URL(origin) } catch { return false }
@@ -39,8 +35,8 @@ function ownOrigin(origin: string): boolean {
   return url.hostname === zone || url.hostname.endsWith(`.${zone}`)
 }
 
-// 324-6: на собственном домене элемента ядро узла — в чужой зоне. Его точный адрес знает сервер элемента; спрашиваем один
-// раз и ждём ответа, прежде чем отбросить сообщение (первое сообщение Preview приходит сразу после загрузки окна).
+// On a domain of its own the element stands in another zone than the core. Its server knows the exact address of the core: it is asked once,
+// and the answer is waited for, because the first word of the preview comes right after the page has loaded.
 let coreOriginAsked: Promise<string | null> | null = null
 function coreOrigin(): Promise<string | null> {
   coreOriginAsked ??= fetch("/api/core-origin", { cache: "no-store" })
@@ -50,13 +46,13 @@ function coreOrigin(): Promise<string | null> {
   return coreOriginAsked
 }
 
-/** Свой источник или ядро своего узла. */
+/** An own origin, or the core of this node. */
 async function trusted(origin: string): Promise<boolean> {
   return ownOrigin(origin) || origin === (await coreOrigin())
 }
 
-/** У обёртки `display: contents` своей коробки нет — рамка обнимает её детей. Адрес на настоящем элементе (виджет на весь
- *  экран ставит его прямо на `h1`, `p`, `li` — 335) — рамка по его собственной коробке: детей-элементов у него может не быть. */
+/** A wrapper with `display: contents` has no box of its own: the frame goes round its children. A real element is framed by its own box,
+ *  for it may have no children at all. */
 function boxOf(el: Element): DOMRect | null {
   if (getComputedStyle(el).display !== "contents") {
     const own = el.getBoundingClientRect()
@@ -75,13 +71,13 @@ function addressText(t: Target): string {
   return `Page: ${t.page}\nFile: ${t.file}\nBlock: ${t.bid} (${t.kind})\nLink: ${blockLink(t.page, t.bid)}`
 }
 
-/** Ссылка на блок (318): путь страницы и `#block=<bid>`, без источника — порт узла меняется, его не помнят. Её вставляют
- *  в поле «Найти блок» Preview ядра; её же агент возвращает, закончив правку блока. */
+/** The link to a block: the path of the page and `#block=<id>`, without the origin, because the port of a node changes. It goes into the
+ *  field «find a block» of the preview; an agent gives it back when the block is done. */
 function blockLink(page: string, bid: string): string {
   return `${page}#block=${bid}`
 }
 
-/** Первый потомок обёртки `display: contents`, у которого есть коробка: к нему прокручивают. */
+/** The first child of a wrapper with `display: contents` that has a box: that is where the page scrolls to. */
 function firstBoxed(el: Element): Element | null {
   return Array.from(el.children).find((c) => {
     const r = c.getBoundingClientRect()
@@ -94,11 +90,11 @@ export function BlockHighlight() {
   const [target, setTarget] = useState<Target | null>(null)
   const [parent, setParent] = useState<{ source: MessageEventSource; origin: string } | null>(null)
   const [copied, setCopied] = useState(false)
-  // Найденный по ссылке блок (318): рамка держится FLASH_MS и гаснет. Живёт отдельно от режима подсветки.
+  // The block found by a link: its frame stands for FLASH_MS and goes out. It lives apart from the highlight.
   const [flash, setFlash] = useState<{ el: Element; rect: DOMRect; fading: boolean } | null>(null)
   const flashTimers = useRef<number[]>([])
 
-  // Включение и выключение — только сообщением от своего источника.
+  // Turned on and off by a word of an own origin alone.
   useEffect(() => {
     async function onMessage(e: MessageEvent) {
       const d = e.data as { type?: string; on?: boolean } | null
@@ -112,9 +108,8 @@ export function BlockHighlight() {
     return () => window.removeEventListener("message", onMessage)
   }, [])
 
-  // Поиск по ссылке (318): `{ type: "fractera:locate", bid }` от своего источника — прокрутить к блоку, обвести на
-  // FLASH_MS, погасить, ответить `fractera:locate-state { bid, found }`. Режим подсветки для этого не нужен. Посетитель
-  // с `#block=` в адресе ничего не увидит: островок сам адрес не читает, действует только по сообщению ядра.
+  // Looking for a block by its link: `{ type: "fractera:locate", bid }` from an own origin → scroll to it, frame it for FLASH_MS, answer
+  // `fractera:locate-state { bid, found }`. A visitor with `#block=` in the address sees nothing: the address itself is not read here.
   useEffect(() => {
     async function onMessage(e: MessageEvent) {
       const d = e.data as { type?: string; bid?: unknown } | null
@@ -124,13 +119,13 @@ export function BlockHighlight() {
       const anchor = el ? firstBoxed(el) : null
       ;(e.source as WindowProxy).postMessage({ type: "fractera:locate-state", bid, found: Boolean(anchor) }, e.origin)
       if (!el || !anchor) return
-      // 🛑 Не `scrollIntoView`: он прокручивает и всех родителей, а окно ядра на том же сайте (localhost) браузер
-      // прокручивает вместе с нами — поле «Найти блок» уезжало за край экрана (замерено 318-2). Двигаем только свой документ.
+      // 🛑 Never `scrollIntoView`: it scrolls the parents too, and the window of the core on the same site goes with them. Only this document
+      // is moved.
       const r = anchor.getBoundingClientRect()
-      // Блок выше окна — его начало у верхнего края, а не середина.
+      // A block higher than the window is shown from its top, not from its middle.
       const gap = r.height < window.innerHeight ? (window.innerHeight - r.height) / 2 : 16
-      // 🛑 `behavior: "instant"` обязателен: у `<html>` стоит `scroll-smooth`, а плавная прокрутка в браузере владельца
-      // не доходит до места — окно оставалось наверху, хотя блок «найден» (замерено 318-2; безголовый Chrome докручивал).
+      // 🛑 `behavior: "instant"` is needed: `<html>` scrolls smoothly, and a smooth scroll inside a preview may stop on the way: the block is
+      // «found» and the window stays at the top.
       window.scrollTo({ top: Math.max(0, window.scrollY + r.top - gap), behavior: "instant" })
       for (const t of flashTimers.current) window.clearTimeout(t)
       const rect = boxOf(el)
@@ -148,7 +143,7 @@ export function BlockHighlight() {
     }
   }, [])
 
-  // Рамка найденного блока следует за ним при прокрутке и смене размера окна.
+  // The frame of a found block follows it when the page scrolls or the window changes.
   useEffect(() => {
     if (!flash) return
     const el = flash.el
@@ -164,7 +159,7 @@ export function BlockHighlight() {
     }
   }, [flash?.el])
 
-  // Наведение: ближайший блок с адресом, рамка по его содержимому.
+  // The nearest block with an address under the pointer, framed by what it holds.
   useEffect(() => {
     if (!on) return
     let current: Element | null = null
@@ -200,9 +195,8 @@ export function BlockHighlight() {
     }
   }, [on])
 
-  // 336-2: «Нажми для обновления» — ядро получает адрес блока (`fractera:block`, панель под Preview) и просьбу открыть окно
-  // задачи (`fractera:update`, инструмент ядра `_tools/block-task`). Буфер обмена больше не трогается: адрес покажет и даст
-  // скопировать само окно ядра.
+  // «Click to update»: the core gets the address of the block (the bar under the preview) and the wish to open its window of a task. The
+  // clipboard is not touched: the window of the core shows the address and lets it be copied.
   const update = useCallback(() => {
     if (!target || !parent) return
     const msg = { address: addressText(target), page: target.page, file: target.file, bid: target.bid, kind: target.kind }

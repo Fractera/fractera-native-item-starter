@@ -47,18 +47,8 @@ function DialogOverlay({
   )
 }
 
-// 🔒 ПОДПИСЬ КРЕСТИКА — ПАРАМЕТР, А НЕ СТРОКА В КОДЕ (2026-08-17).
-//
-// Здесь стояло зашитое английское `Close`, и это не косметика: подпись читает
-// программа чтения с экрана, то есть единственный способ узнать назначение
-// кнопки для незрячего человека. Продукт живёт на 82 языках — и на каждом из
-// них окно закрывалось словом «Close».
-//
-// Умолчание оставлено английским НАМЕРЕННО: примитив не знает языка страницы и
-// знать не должен. Правильный вызов идёт через `AppDialog`
-// (`components/dialog/app-dialog.client.tsx`), который подставляет слово из
-// словаря; умолчание — страховка на случай прямого вызова, а не разрешение так
-// вызывать.
+// 🔒 THE WORD ON THE CROSS IS A PARAMETER. A screen reader says it aloud, and for a person who does not see the screen it is the only way to
+// learn what the button does. The default is English, as the whole site of a native element is.
 function DialogContent({
   className,
   children,
@@ -67,7 +57,7 @@ function DialogContent({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
-  /** Подпись крестика для читалок экрана — на языке страницы. */
+  /** What the cross is called by a screen reader. */
   closeLabel?: string
 }) {
   return (
@@ -115,7 +105,7 @@ function DialogFooter({
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
-  /** Подпись кнопки закрытия — на языке страницы, см. DialogContent выше. */
+  /** What the closing button is called by a screen reader, as in DialogContent above. */
   closeLabel?: string
 }) {
   return (

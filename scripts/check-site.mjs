@@ -56,7 +56,7 @@ export function siteWrong(root) {
       say(partsOf(p.body).short, 'the part «## In short» is missing')
       say(asked.length >= 3 && asked.length <= 5, `there are ${asked.length} questions, a page has three to five`)
       for (const q of asked) say(q.answer, `the question «${q.question}» has no answer`)
-      say(!/`/.test(partsOf(p.body).questions), 'an answer to a question is heard as plain words: no code in it')
+      for (const q of asked) say(!/^(```|\||#|- |\d+\. )/m.test(q.text), `the answer to «${q.question}» is more than sentences: a list, a table or a drawing belongs to the text above`)
     }
     const seen = new Set()
     for (const h of headingsOf(p.body)) { say(!seen.has(h.id), `two headings have one address: #${h.id}`); seen.add(h.id) }

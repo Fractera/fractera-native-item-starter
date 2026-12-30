@@ -26,6 +26,7 @@ export const CHECKS = [
   "scripts/check-site.mjs",
   "scripts/check-contrast.mjs",
   "scripts/stamp-widget-ids.mjs",
+  "scripts/public-face.test.mjs",
   "scripts/check-prototypes.mjs",
   // the doors and those who call them
   "scripts/check-api.mjs",
