@@ -2,7 +2,7 @@
 name: Architecture
 title: AI Microservice Architecture: The Tree of Files
 heading: Which folders and files a native element is made of
-answer: A native element is a folder of files on your node. The folder own holds what is yours, and the rest comes with the starter.
+answer: A native element is a folder of files on your node. Some of these files are yours, and the others come with the starter.
 order: 10
 changed: 2026-12-30
 next: /how-it-works, /how-it-works/groups-and-tools
@@ -19,15 +19,15 @@ Each number in the tree leads to this list, which says when to open the folder:
 
 {{areas}}
 
-A folder that holds several folders has a `README.md` that describes each of them.
+A folder that holds several folders has a file `README.md`, which describes each of them.
 
-## `own`
+## Which files are yours
 
 The folder `own` belongs to your element, and an update never changes it. Your agent puts new tools, services and pages there.
 
 You also own the settings in `APP-CONFIG/app-config.json` and `DESIGN-CONFIG/design-config.json`.
 
-An update replaces almost all other files. If you change one of them by hand, the check before the next build stops and names it.
+An update replaces almost all other files. If you change one of them by hand, the check before the next build stops and shows you the file.
 
 ## Adding a tool
 
@@ -39,11 +39,11 @@ npm run tool:add -- <group> <tool> "<what it does>"
 
 ## A request through the files
 
-An app is another element of your node that asks this one to do some work. Every request passes these files in the same order:
+An app is another element of your node that asks this one to do some work. Every request goes through these files in the same order:
 
 ```road
 asks | The sender is checked | The key has to belong to the app named in the address. | lib requests door.ts
-asks | The fields are checked | The answer to a bad request names every missing or wrong field. | lib requests schema.mjs
+asks | The fields are verified | The answer to a bad request names every missing or wrong field. | lib requests schema.mjs
 asks | The payer is found | The description of the service says who pays: the app or you. | lib requests keys.mjs
 works | The request is saved | The request is a file, so a power cut loses nothing. Tools for thousands of small requests skip this step. | lib requests keeper.mjs
 works | The tool does the work | The tool calls its service and returns the result. | own tools
@@ -99,7 +99,7 @@ The calendar of your element is the one exception. It is kept in the folder `dat
 
 ## Questions
 
-### Can I change a file outside the folder own?
+### Can I change a file that came with the starter?
 
 You can, but the next update replaces the file and your change is lost. Ask your agent to put the change into the folder `own` as a tool, a service or a page.
 

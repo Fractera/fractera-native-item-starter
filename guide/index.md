@@ -11,25 +11,25 @@ next: /how-it-works, /build, /stay-in-control
 
 A native element is a program on your node that does one kind of work for all your apps. The node is the computer or the server where Fractera is installed.
 
-Use the element when several apps need the same thing, for example web search or file storage. You connect the service once, in the element, and every app sends its requests there.
+If several apps need the same thing, for example web search or file storage, use a native element. You connect the service once, in the element, and every app sends its requests there.
 
 If you choose another service later, you change it only in the element. The apps continue to work without any changes.
 
 ```fan
 First app, Second app, Third app -> Native element -> A model, A paid service, A program
-Many apps ask in the same way. Only the element knows which service works behind a tool.
+All apps send their requests in the same way. Only the element knows which service works behind a tool.
 ```
 
 ## What do you get?
 
 The table shows what your apps need and what the element does for them:
 
-| If your apps need | The element gives you |
+| What your apps need | What the element gives you |
 |---|---|
-| The same work done for each of them | One address that every app asks |
-| Money kept apart | A description that says who pays for each service |
-| Another service behind a tool | One change in the element and none in the apps |
-| A way to see what happened | A record of who asked, the result and the cost |
+| To do the same job for all of them | One address where every app sends requests |
+| To keep money apart | A description that says who pays for each service |
+| To replace a service | One change in the element and none in the apps |
+| To see what happened | A record of who asked, the result and the cost |
 
 ## How does a request work?
 
@@ -46,7 +46,7 @@ written | The record is written | The record says who asked, how it ended and wh
 
 ## Add your first tool
 
-A new element has no tool. To add one, write to its agent in Telegram or in its terminal, in your own words.
+A new element does not have any tools yet. To add the first one, write to its agent in Telegram or in its terminal, in your own words.
 
 The agent is Claude Code that lives in the element. You can say, for example:
 
@@ -58,28 +58,28 @@ The agent is Claude Code that lives in the element. You can say, for example:
 
 The agent builds a change beside the working version and checks it before it takes its place. If you do not like the change, you can return to the version before it.
 
-## What does the element never do without you?
+## What does the element never do on its own?
 
-The element never does these things on its own:
+The element always keeps these four rules:
 
-- Pay for a request with a key that nobody gave it.
-- Show one app the requests of another.
-- Open itself to agents outside your node.
-- Change the form of an answer without a new version.
+- The element does not pay for a request with a key that nobody gave it.
+- The element does not show one app the requests of another.
+- The element does not answer agents from outside your node.
+- The element does not change the form of an answer without a new version.
 
-## What are its limits?
+## What can the element not do?
 
 You should know these limits before you start:
 
 - The element needs a Fractera node, which gives it an address, the keys and a sign-in.
-- The element has no screens for people, so your app shows the result.
+- People do not see this element, so your app shows them the result.
 - The element does not speak MCP, so an app sends a plain HTTP request.
 - The element keeps the words of a request and its answer only until the end of the next day.
 - A new element calls no model until you add a tool that uses one.
 
-## Where does it run?
+## Where does the element work?
 
-The element runs on your node, which is a computer at home or a rented server. A node is a set of small programs that work together: apps for people and elements for the apps.
+The element works on your node, which is a computer at home or a rented server. A node is a set of small programs that work together: apps for people and elements for the apps.
 
 Each native element has its own folder, address, records and agent.
 
@@ -88,13 +88,13 @@ Each native element has its own folder, address, records and agent.
 - A native element does one kind of work for all your apps.
 - Every request ends with a result or with a refusal that says why.
 - Each app sees only its own requests.
-- A new element has no tool, so its first tool is the one you ask for.
+- A new element does not have any tools yet, so you ask for the first one.
 
 ## Questions
 
 ### Is a new element ready to use?
 
-It runs and it answers requests, but it has no tool yet. Ask its agent for the first tool, by text or by voice.
+It works and it answers requests, but it does not have any tools yet. Ask its agent for the first tool in a text message or a voice message.
 
 ### Do I have to know how to program?
 
