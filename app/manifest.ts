@@ -1,15 +1,14 @@
-import type { MetadataRoute } from "next";
-import { buildManifest } from "@/lib/pwa/manifest";
-import { DEFAULT_LANGUAGE } from "@/config/translations/translations.config";
+import type { MetadataRoute } from "next"
+import { getAppConfig } from "@/config/app-config"
+import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
+import { siteFrame } from "@/lib/site/site"
 
-// `/manifest.webmanifest` — манифест на языке по умолчанию.
-//
-// Страницы ссылаются на СВОЙ языковой манифест (`app/[lang]/layout.tsx`), а этот
-// остаётся адресом по умолчанию: на него приходят браузеры и каталоги, пришедшие
-// в корень сайта. Содержимое собирает общий строитель, поэтому два манифеста
-// разойтись не могут.
-export const revalidate = 600;
+export const dynamic = "force-static"
 
 export default function manifest(): MetadataRoute.Manifest {
-  return buildManifest(DEFAULT_LANGUAGE);
+  const { guide, name } = siteFrame(), logo = usesLogoIcons(getAppConfig())
+  return {
+    name: guide, short_name: name, start_url: "/", display: "browser", lang: "en", background_color: "#f5f4ed", theme_color: "#0b1220",
+    icons: ([192, 512] as const).map((size) => ({ src: logo ? logoIconUrl(size) : `/icons/icon-${size}.png`, sizes: `${size}x${size}`, type: "image/png" })),
+  }
 }

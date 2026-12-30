@@ -10,10 +10,8 @@ A cookie is a small record a site keeps in your browser. Below is every one this
 
 ## Needed for the site to work
 
-These are set without asking: without them the site would forget your language or your settings on the next page. None of them is used to follow you across other sites.
+These are set without asking. None of them is used to follow you across other sites.
 
-- **NEXT_LOCALE** — the language you chose; 1 year.
-- **fractera-theme**, **fractera-app-width** — light or dark theme and the page width; 1 year. A copy is kept in your browser's storage too.
 - **fractera-ticket** — keeps you signed in; only after you sign in; 30 days; not readable by scripts on the page.
 - **fractera-cookie-consent** — your answer in the cookie banner; kept in your browser's storage, not sent anywhere.
 
@@ -21,4 +19,4 @@ These are set without asking: without them the site would forget your language o
 
 ## How to change your choice
 
-Use «Cookie settings» at the bottom of any page to answer the banner again, or delete this site's cookies in your browser settings. Deleting the needed ones only resets your language and theme. More about personal data: [Privacy Policy](/privacy). Back to [%SITE%](/).
+Use «Cookie settings» at the bottom of any page to answer the banner again, or delete this site's cookies in your browser settings. Deleting the needed one signs you out. More about personal data: [Privacy Policy](/privacy). Back to [%SITE%](/).

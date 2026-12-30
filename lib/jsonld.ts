@@ -15,11 +15,24 @@ export function organization(cfg: AppConfig, name: string, description: string):
   }
 }
 
-export function guidePage(p: { site: string; siteName: string; url: string; heading: string; answer: string; changed: string | null; image?: string }): Schema {
+const FRACTERA = { "@type": "WebSite", name: "Fractera", url: "https://fractera.ai" }
+
+/** The home alone says what the site is: one WebSite of the whole guide, a part of Fractera. */
+export function website(p: { site: string; name: string; about: string }): Schema {
+  return { ...context, "@type": "WebSite", name: p.name, url: `${p.site}/`, description: p.about, inLanguage: "en", isPartOf: FRACTERA }
+}
+
+export function software(p: { site: string; name: string; about: string; code: string | null; image: string }): Schema {
   return {
-    ...context, "@type": "TechArticle", headline: p.heading, description: p.answer, url: p.url, inLanguage: "en",
-    ...(p.image ? { image: p.image } : {}), ...(p.changed ? { dateModified: p.changed } : {}),
-    isPartOf: { "@type": "WebSite", name: p.siteName, url: p.site },
+    ...context, "@type": "SoftwareApplication", name: p.name, url: `${p.site}/`, description: p.about, image: p.image,
+    applicationCategory: "DeveloperApplication", operatingSystem: "macOS, Linux, Windows", ...(p.code ? { sameAs: [p.code] } : {}),
+  }
+}
+
+export function article(p: { site: string; siteName: string; url: string; heading: string; answer: string; changed: string | null; image: string }): Schema {
+  return {
+    ...context, "@type": "Article", headline: p.heading, description: p.answer, url: p.url, inLanguage: "en", image: p.image,
+    ...(p.changed ? { dateModified: p.changed } : {}), isPartOf: { "@type": "WebSite", name: p.siteName, url: `${p.site}/` },
   }
 }
 

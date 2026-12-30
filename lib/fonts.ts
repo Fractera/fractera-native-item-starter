@@ -1,11 +1,13 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local"
 
-// Shared font instances. Previously initialized in the root layout; after the
-// static-rendering refactor (step 131) the root layout is a bare pass-through and
-// each zone layout ([lang], (service)) owns its own <html>/<body>, so the font CSS
-// variables are imported from here to avoid re-declaring the loaders.
-export const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-export const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// The two faces of the guide lie in the packages of the element: a build asks nobody outside for a font, and a page asks this site alone.
+const paper = localFont({
+  src: "../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2",
+  variable: "--font-paper", weight: "200 900", display: "swap", adjustFontFallback: "Times New Roman",
+})
+const code = localFont({
+  src: "../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+  variable: "--font-code", weight: "100 800", display: "swap", preload: false, adjustFontFallback: false,
+})
 
-// Applied on <body> (was the root layout body className).
-export const bodyFontClass = `${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden`;
+export const fontVariables = `${paper.variable} ${code.variable}`

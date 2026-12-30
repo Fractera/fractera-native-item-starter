@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   // The pages of the site and the letters of the link pictures are read from the disk: the built server carries its own copy, so a page
   // redrawn while the next version is being built takes the words of ITS version.
   outputFileTracingIncludes: {
-    "/**": ["./guide/**", "./own/guide/**", "./node_modules/@fontsource/inter/files/inter-*-normal.woff"],
+    "/**": ["./guide/**", "./own/guide/**", "./own/prototypes/**", "./node_modules/@fontsource/inter/files/inter-*-normal.woff"],
   },
   turbopack: { root },
   serverExternalPackages: ["better-sqlite3"],

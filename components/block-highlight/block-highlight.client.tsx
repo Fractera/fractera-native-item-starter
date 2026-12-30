@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { BlockHighlightWords } from "./block-highlight.i18n"
 import { Button } from "@/components/ui/button"
 
 // ПОДСВЕТКА БЛОКОВ В РЕЖИМЕ АРХИТЕКТОРА (node step 317-3). Образец — FineTuneOverlay сайта 22slots: рамка поверх блока,
@@ -72,8 +71,8 @@ function boxOf(el: Element): DOMRect | null {
   return new DOMRect(left, top, right - left, bottom - top)
 }
 
-function addressText(t: Target, w: BlockHighlightWords): string {
-  return `${w.page}: ${t.page}\n${w.file}: ${t.file}\n${w.block}: ${t.bid} (${t.kind})\n${w.link}: ${blockLink(t.page, t.bid)}`
+function addressText(t: Target): string {
+  return `Page: ${t.page}\nFile: ${t.file}\nBlock: ${t.bid} (${t.kind})\nLink: ${blockLink(t.page, t.bid)}`
 }
 
 /** Ссылка на блок (318): путь страницы и `#block=<bid>`, без источника — порт узла меняется, его не помнят. Её вставляют
@@ -90,7 +89,7 @@ function firstBoxed(el: Element): Element | null {
   }) ?? null
 }
 
-export function BlockHighlight({ words }: { words: BlockHighlightWords }) {
+export function BlockHighlight() {
   const [on, setOn] = useState(false)
   const [target, setTarget] = useState<Target | null>(null)
   const [parent, setParent] = useState<{ source: MessageEventSource; origin: string } | null>(null)
@@ -206,12 +205,12 @@ export function BlockHighlight({ words }: { words: BlockHighlightWords }) {
   // скопировать само окно ядра.
   const update = useCallback(() => {
     if (!target || !parent) return
-    const msg = { address: addressText(target, words), page: target.page, file: target.file, bid: target.bid, kind: target.kind }
+    const msg = { address: addressText(target), page: target.page, file: target.file, bid: target.bid, kind: target.kind }
     const win = parent.source as WindowProxy
     win.postMessage({ type: "fractera:block", ...msg }, parent.origin)
     win.postMessage({ type: "fractera:update", ...msg }, parent.origin)
     setCopied(true)
-  }, [target, parent, words])
+  }, [target, parent])
 
   const flashFrame = flash && (
     <div
@@ -241,7 +240,7 @@ export function BlockHighlight({ words }: { words: BlockHighlightWords }) {
       >
         <span className="font-mono">{target.kind} · {target.bid}</span>
         <Button variant="bare" size="bare" type="button" onClick={update} className="rounded bg-primary-foreground/15 px-1.5 py-0.5 hover:bg-primary-foreground/25" data-highlight-update>
-          {copied ? words.sent : words.update}
+          {copied ? "Opened in the core" : "Click to update"}
         </Button>
       </div>
     </div>

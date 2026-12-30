@@ -12,8 +12,7 @@ This site runs on its owner's own computer. Your data is kept there, not in a sh
 
 - **Every visit** — your IP address and the page address pass through Cloudflare, which carries the site to the internet and protects it from attacks.
 - **Sign-in** — when you create an account: your e-mail and the name you give, to let you in and show what is yours. Kept on the machine this site runs on.
-- **The help desk chat** — what you type or say there is sent to OpenAI to produce the answer; voice is turned into text the same way. The number of messages per address is limited to stop abuse.
-- **Your settings** — language, theme and your cookie choice; see the [Cookie Policy](/cookies).
+- **Your cookie choice** — kept in your browser alone; see the [Cookie Policy](/cookies).
 
 {{analytics}}
 

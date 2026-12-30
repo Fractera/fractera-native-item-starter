@@ -1,0 +1,41 @@
+import "server-only"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { cache } from "react"
+import { getAppConfig } from "@/config/app-config"
+import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
+import { passport } from "@/lib/site/meta"
+import { FOLDERS, readPages, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
+
+type Words = { title: string; text: string }
+type FrameFile = { starter: Words; action: Words; install: { text: string; href: string }; fractera: [string, string][] }
+export type SiteFrame = FrameFile & { name: string; guide: string; logo: string; repository: string | null; analytics: string | null }
+
+const read = (dir: string): Partial<FrameFile> => {
+  const file = join(siteRoot(), dir, "site.json")
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Partial<FrameFile>) : {}
+}
+const named = <T,>(value: T, name: string): T => JSON.parse(JSON.stringify(value).split("%NAME%").join(name)) as T
+
+/** What stands around every page: the name of the guide, its buttons and its links. `own/guide/site.json` wins over `guide/site.json`. */
+export const siteFrame = cache((): SiteFrame => {
+  const cfg = getAppConfig(), p = passport()
+  const file = FOLDERS.reduce<Partial<FrameFile>>((all, f) => ({ ...all, ...read(f.dir) }), {}) as FrameFile
+  return {
+    ...named(file, p.name), name: p.name, guide: `${p.name} Guide`, repository: p.repository ?? null,
+    logo: usesLogoIcons(cfg) ? logoIconUrl(48) : "/icons/favicon-48.png",
+    analytics: cfg.analytics.enabled && cfg.analytics.googleAnalyticsId ? cfg.analytics.googleAnalyticsId : null,
+  }
+})
+
+const ANALYTICS = (id: string) => `## Google Analytics
+
+With your consent this site measures its visits with Google Analytics (measurement ID ${id}), a service of Google. It shows which pages are read and how visitors arrive.
+
+Until you press “Accept” nothing of Google is loaded. After it Google sets two cookies: \`_ga\` tells one visitor from another, \`_ga_…\` keeps the state of the visit; both live for two years. “Cookie settings” at the bottom of every page asks you again.`
+
+/** The pages with every empty place filled: the name of the element, the name of its site, what the legal pages say of analytics. */
+export const sitePages = cache((): SitePage[] => {
+  const f = siteFrame()
+  return readPages(siteRoot(), { "%NAME%": f.name, "%SITE%": f.guide, "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "" })
+})

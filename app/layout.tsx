@@ -1,16 +1,28 @@
-import "../styles/index.css";
+import "../styles/index.css"
+import type { Metadata, Viewport } from "next"
+import { Consent } from "@/components/site/consent.client"
+import { CoreBridge } from "@/components/site/core-bridge.client"
+import { constructMetadata } from "@/lib/construct-metadata"
+import { buildDesignCss } from "@/lib/design-css"
+import { fontVariables } from "@/lib/fonts"
+import { siteFrame } from "@/lib/site/site"
 
-// Bare pass-through root layout (step 131 — static-rendering refactor; mirrors
-// 22slots + FES). It renders NO <html>/<body> and calls NO dynamic functions, so it
-// never opts the app into dynamic rendering and never locks a single <html lang> for
-// the whole route tree. Each zone owns its own root layout with its own <html>:
-//   app/[lang]   → <html lang={validLang}>  (validated route param)
-//   app/(service) → <html lang="en">         (architect-only, English)
-// styles/index.css is imported here once so it applies across every zone.
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return children;
+export const metadata: Metadata = constructMetadata()
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b1220" }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const { css, fontLinks } = buildDesignCss(), { analytics } = siteFrame()
+  return (
+    <html lang="en" className={fontVariables}>
+      <head>
+        {fontLinks.map((href) => <link key={href} rel="stylesheet" href={href} />)}
+        {css && <style id="own-design" dangerouslySetInnerHTML={{ __html: css }} />}
+      </head>
+      <body>
+        {children}
+        {analytics && <Consent id={analytics} />}
+        <CoreBridge />
+      </body>
+    </html>
+  )
 }

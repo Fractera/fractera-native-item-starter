@@ -1,0 +1,51 @@
+/* The look a native element is born with: the paper of a printed guide, black ink, blue ink for links, one red for the one act of a page.
+   It is the look of every Fractera guide. An element that chooses a design of its own writes it into DESIGN-CONFIG, which is printed
+   after this file and wins; nothing here is edited for that. The four tones are the colours of the road of one request: who asks,
+   what works, what comes back, what is written down. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  --background: #f5f4ed;
+  --foreground: #141413;
+  --card: #fbfaf6;
+  --card-foreground: #141413;
+  --popover: #fbfaf6;
+  --popover-foreground: #141413;
+  --primary: #c81e36;
+  --primary-foreground: #ffffff;
+  --secondary: #eae8dd;
+  --secondary-foreground: #141413;
+  --muted: #edebe1;
+  --muted-foreground: #57544d;
+  --accent: #e4ecf5;
+  --accent-foreground: #1b365d;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #d8d5c8;
+  --input: #c9c5b5;
+  --ring: #1b365d;
+
+  --tone-reach: #1b4b8f;
+  --tone-access: #a84f0a;
+  --tone-data: #0d6b45;
+  --tone-code: #57544d;
+  --warning: #92560a;
+  --recording: #b42343;
+
+  --chart-1: #1b4b8f;
+  --chart-2: #a84f0a;
+  --chart-3: #0d6b45;
+  --chart-4: #6b5b95;
+  --chart-5: #9a958a;
+
+  /* The night of the head and the foot. */
+  --sidebar: #0b1220;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #1a2436;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #263349;
+  --sidebar-ring: #93c5fd;
+}

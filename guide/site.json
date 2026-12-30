@@ -1,0 +1,17 @@
+{
+  "starter": {
+    "title": "This is a starter: a finished first version that you make your own",
+    "text": "%NAME% works from the first day, and a Claude Code agent lives inside it: your own programmer, on your own subscription. Say in words or by voice what you want added, changed or improved, and the agent builds it. If you do not like the result, go back to the previous version."
+  },
+  "action": {
+    "title": "Try it in action",
+    "text": "%NAME% is a starter with its own Claude Code agent. Install it and tell the agent what to build, in words or by voice."
+  },
+  "install": { "text": "Install the starter", "href": "https://fractera.ai" },
+  "fractera": [
+    ["Fractera", "https://fractera.ai/en"],
+    ["All starters", "https://fractera.ai/en/starters"],
+    ["Architecture of a node", "https://fractera.ai/en/ai-workspace-architect"],
+    ["Blog", "https://fractera.ai/en/blog"]
+  ]
+}

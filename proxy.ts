@@ -13,12 +13,13 @@ export function proxy(request: NextRequest): NextResponse {
   if (road) return road
 
   const { pathname } = request.nextUrl
-  if (!pathname.startsWith("/api/") || isOpenDoor(pathname)) return NextResponse.next()
+  const trial = pathname.startsWith("/prototypes/") // a design on trial is seen by the architect alone
+  if (!trial && (!pathname.startsWith("/api/") || isOpenDoor(pathname))) return NextResponse.next()
 
   // The owner at this machine, a temporary address (it reads, its doors keep the rest) and development pass without a cookie.
   if (isOwnerAtMachine(request) || isTemporaryPublicAddress(request) || shouldBypassAuthEdge()) return NextResponse.next()
   if (SESSION_COOKIES.some((name) => request.cookies.has(name))) return NextResponse.next()
-  return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  return trial ? NextResponse.redirect(new URL("/login", request.url)) : NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 }
 
 // Files with an extension and the insides of Next go past the gate.

@@ -1,6 +1,6 @@
 {
   "id": "item",
-  "name": "Fractera Native Item",
+  "name": "Native Element",
   "shortDescription": "",
   "longDescription": "",
   "accepts": "",
@@ -29,5 +29,6 @@
     "default": "on",
     "switch": "manual",
     "wakeOnCall": false
-  }
+  },
+  "repository": "https://github.com/Fractera/fractera-native-item-starter"
 }
