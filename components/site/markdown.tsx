@@ -33,13 +33,16 @@ function Tree({ text }: { text: string }) {
   )
 }
 
+/** The name of a file or an address goes on after a slash, never inside a word: a narrow cell of a phone holds half of it. */
+const breaks = (name: ReactNode) => typeof name !== "string" ? name : name.split(/(?<=[/_?=&])(?=[^/_?=&])/).flatMap((piece, i) => (i ? [<wbr key={i} />, piece] : [piece]))
+
 function Block({ children }: { children?: ReactNode }) {
   const code = Children.toArray(children)[0] as ReactElement<{ className?: string; children?: ReactNode }> | undefined
   const text = wordsOf(code?.props.children).replace(/\n$/, "")
   const Drawn = { "language-tree": Tree, "language-road": RoadDrawing, "language-exchange": ExchangeDrawing, "language-fan": FanDrawing }[code?.props.className ?? ""]
   if (Drawn) return <Drawn text={text} />
   // A long line goes on under itself: on a phone nothing says that a box can be moved sideways.
-  return <pre data-block={`code${blockOf(text)}`} className="my-6 rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap text-sidebar-foreground [overflow-wrap:anywhere] sm:px-5">{text}</pre>
+  return <pre data-block={`code${blockOf(text)}`} className="my-6 rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap text-sidebar-foreground [overflow-wrap:anywhere] sm:px-5">{breaks(text)}</pre>
 }
 
 // `data-block` is made of the first words of a block: the core names it when the architect points at it, and an agent finds it in the file by them.
@@ -59,7 +62,7 @@ const parts: Components = {
   blockquote: ({ children }) => (
     <blockquote data-block={`said${blockOf(wordsOf(children))}`} className="my-6 flex flex-col items-start gap-2.5 [&>p]:mt-0 [&>p]:rounded-[1.1rem_1.1rem_1.1rem_0.3rem] [&>p]:bg-accent [&>p]:px-4 [&>p]:py-2 [&>p]:leading-snug [&>p]:text-accent-foreground">{children}</blockquote>
   ),
-  code: ({ children }) => <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.84em] [overflow-wrap:anywhere]">{children}</code>,
+  code: ({ children }) => <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.84em] [overflow-wrap:anywhere]">{breaks(children)}</code>,
   pre: Block,
   hr: () => <hr className="my-10" />,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
@@ -68,8 +71,8 @@ const parts: Components = {
   thead: ({ children }) => <TableHeader>{children}</TableHeader>,
   tbody: ({ children }) => <TableBody>{children}</TableBody>,
   tr: ({ children }) => <TableRow data-block={`row${blockOf(wordsOf(children))}`}>{children}</TableRow>,
-  th: ({ children }) => <TableHead className="h-auto px-4 py-2.5 align-bottom leading-snug whitespace-normal text-muted-foreground">{children}</TableHead>,
-  td: ({ children }) => <TableCell className="min-w-32 px-4 py-3 align-top whitespace-normal">{children}</TableCell>,
+  th: ({ children }) => <TableHead className="h-auto px-4 [&_code]:[overflow-wrap:break-word] py-2.5 align-bottom leading-snug whitespace-normal text-muted-foreground">{children}</TableHead>,
+  td: ({ children }) => <TableCell className="min-w-32 px-4 [&_code]:[overflow-wrap:break-word] py-3 align-top whitespace-normal">{children}</TableCell>,
 }
 
 /** A text of the guide in Markdown, dressed by the primitives of the element. No script goes to the reader. */

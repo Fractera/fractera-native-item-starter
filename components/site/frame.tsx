@@ -66,6 +66,12 @@ export function SiteFoot({ page, pages, frame }: { page: SitePage | null; pages:
           <a href="/llms-full.txt">The whole guide as text</a>
           <a href="/answers.md">Short answers</a>
         </Row>
+        {frame.own.length > 0 && (
+          <>
+            <Eyebrow data-block="m3r8w" className="pt-6 pb-1 text-sidebar-foreground/65">{frame.name}</Eyebrow>
+            <Row name={`${frame.name} in the networks`}>{frame.own.map(([name, href]) => <a key={href} href={href} rel="me noopener">{name}</a>)}</Row>
+          </>
+        )}
         <Eyebrow data-block="dh3a5" className="pt-6 pb-1 text-sidebar-foreground/65">Fractera</Eyebrow>
         <Row name="Fractera">
           {frame.fractera.map(([name, href]) => <a key={href} href={href}>{name}</a>)}

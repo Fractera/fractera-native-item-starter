@@ -1,12 +1,10 @@
 import type { AppConfig } from "@/config/app-config.defaults"
-import { socialUrls } from "@/config/app-config.defaults"
 
 // WHAT A MACHINE READS IN THE HEAD: whose site this is, what a page is, its questions and the way to it (schema.org).
 type Schema = Record<string, unknown>
 const context = { "@context": "https://schema.org" }
 
-export function organization(cfg: AppConfig, name: string, description: string): Schema {
-  const sameAs = socialUrls(cfg.seo)
+export function organization(cfg: AppConfig, name: string, description: string, sameAs: string[]): Schema {
   return {
     ...context, "@type": "Organization", name, url: cfg.url, description,
     ...(cfg.logo ? { logo: new URL(cfg.logo, cfg.url || "http://localhost").toString() } : {}),

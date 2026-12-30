@@ -75,7 +75,7 @@ function facts(page: SitePage, pages: SitePage[], frame: SiteFrame): object[] {
   const way = [{ name: frame.guide, url: `${site}/` }, ...crumbs(page, pages).map((p) => ({ name: p.name, url: `${site}${p.path}` })), { name: page.name, url }]
   return [
     ...(page.path === "/"
-      ? [website({ site, name: frame.guide, about: page.answer }), software({ site, name: frame.name, about: page.answer, code: frame.repository, image }), organization(getAppConfig(), frame.name, page.answer)]
+      ? [website({ site, name: frame.guide, about: page.answer }), software({ site, name: frame.name, about: page.answer, code: frame.repository, image }), organization(getAppConfig(), frame.name, page.answer, frame.sameAs)]
       : [article({ site, siteName: frame.guide, url, heading: page.heading, answer: page.answer, changed: page.changed, image }), breadcrumbs(way)]),
     ...(asked.length ? [questions(asked)] : []),
   ]
