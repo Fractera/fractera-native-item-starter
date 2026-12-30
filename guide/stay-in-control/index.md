@@ -2,7 +2,7 @@
 name: Stay in control
 title: AI Usage and Cost Tracking for Every App You Run
 heading: Which app asked for what and what it cost
-answer: Every request leaves one line: the app, the tool, the outcome, the time and the money. The totals for any period are counted out of these lines.
+answer: Each request leaves one record: the app, the tool, the result, the time and the cost. The totals for any period come from these records.
 order: 510
 changed: 2026-12-30
 road: 6

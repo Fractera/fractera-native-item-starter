@@ -2,7 +2,7 @@
 name: Build your own
 title: How to Build an AI Tool Server of Your Own, Step by Step
 heading: How to build a tool server of your own
-answer: Take the starter, tell its agent which job it should do, and put your tools in place of the samples. The roads, the keys and the journal are ready.
+answer: Take the starter and tell its agent which work it should do. The agent adds the tools, and the addresses, keys and records are ready.
 order: 520
 changed: 2026-12-30
 next: /build/add-a-tool, /build/add-an-engine, /build/write-its-guide

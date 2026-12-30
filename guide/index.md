@@ -26,7 +26,7 @@ The table shows what your apps need and what the element does for them:
 
 | What your apps need | What the element gives you |
 |---|---|
-| To do the same job for all of them | One address where every app sends requests |
+| To do one job for all apps | One address where every app sends requests |
 | To keep money apart | A description that says who pays for each service |
 | To replace a service | One change in the element and none in the apps |
 | To see what happened | A record of who asked, the result and the cost |
@@ -46,7 +46,7 @@ written | The record is written | The record says who asked, how it ended and wh
 
 ## Add your first tool
 
-A new element does not have any tools yet. To add the first one, write to its agent in Telegram or in its terminal, in your own words.
+At the start, the element has no tools. To add the first one, write to its agent in Telegram or in its terminal, in your own words.
 
 The agent is Claude Code that lives in the element. You can say, for example:
 
@@ -88,7 +88,7 @@ Each native element has its own folder, address, records and agent.
 - A native element does one kind of work for all your apps.
 - Every request ends with a result or with a refusal that says why.
 - Each app sees only its own requests.
-- A new element does not have any tools yet, so you ask for the first one.
+- At the start, the element has no tools, so you ask for the first one.
 
 ## Questions
 

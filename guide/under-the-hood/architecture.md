@@ -25,7 +25,7 @@ A folder that holds several folders has a file `README.md`, which describes each
 
 The folder `own` belongs to your element, and an update never changes it. Your agent puts new tools, services and pages there.
 
-You also own the settings in `APP-CONFIG/app-config.json` and `DESIGN-CONFIG/design-config.json`.
+The settings in two other files are yours too: `APP-CONFIG/app-config.json`, `DESIGN-CONFIG/design-config.json`.
 
 An update replaces almost all other files. If you change one of them by hand, the check before the next build stops and shows you the file.
 
