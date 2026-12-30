@@ -4,13 +4,13 @@ import { join } from "node:path"
 import { cache } from "react"
 import { getAppConfig } from "@/config/app-config"
 import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
-import { passport } from "@/lib/site/meta"
+import { isStarter, passport } from "@/lib/site/meta"
 import { factsOf } from "@/lib/site/facts.mjs"
 import { FOLDERS, readPages, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
 
 type Words = { title: string; text: string }
-type FrameFile = { starter: Words; action: Words; install: { text: string; href: string }; fractera: [string, string][] }
-export type SiteFrame = FrameFile & { name: string; guide: string; logo: string; repository: string | null; analytics: string | null }
+type FrameFile = { starter: Words; action: Words; install: { text: string; href: string }; fractera: [string, string][]; ofStarter: [string, string][]; networks: [string, string][]; link: { open: string; more: string; ticks: string[] } }
+export type SiteFrame = FrameFile & { name: string; guide: string; logo: string; repository: string | null; analytics: string | null; mark: string; ticks: string[] }
 
 const read = (dir: string): Partial<FrameFile> => {
   const file = join(siteRoot(), dir, "site.json")
@@ -24,6 +24,8 @@ export const siteFrame = cache((): SiteFrame => {
   const file = FOLDERS.reduce<Partial<FrameFile>>((all, f) => ({ ...all, ...read(f.dir) }), {}) as FrameFile
   return {
     ...named(file, p.name), name: p.name, guide: `${p.name} Guide`, repository: p.repository ?? null,
+    // The starter is Fractera's own site: its foot leads to all of Fractera and its picture says what is free. An element of a person carries the short row alone.
+    fractera: isStarter() ? [...file.fractera, ...file.ofStarter, ...file.networks] : file.fractera, ticks: isStarter() ? file.link.ticks : [], mark: "public/icons/icon-192.png",
     logo: usesLogoIcons(cfg) ? logoIconUrl(48) : "/icons/favicon-48.png",
     analytics: cfg.analytics.enabled && cfg.analytics.googleAnalyticsId ? cfg.analytics.googleAnalyticsId : null,
   }

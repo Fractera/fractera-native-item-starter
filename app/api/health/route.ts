@@ -1,5 +1,6 @@
 // @api report liveness and which build of this application answers
 import { NextRequest, NextResponse } from "next/server";
+import { fromOutside } from "@/lib/a2a/boundary";
 
 
 // `ok`/`ts` say the process is alive now. The other fields say which build answers: without them an orphan server on the port looks the same.
@@ -26,9 +27,8 @@ export async function GET(req: NextRequest) {
     commit: process.env.WEB4_COMMIT || process.env.NEXT_PUBLIC_GIT_COMMIT || null,
     builtAt: process.env.NEXT_PUBLIC_BUILT_AT ?? null,
     startedAt: process.env.WEB4_STARTED_AT ?? null,
-    // Port and pid are for debugging: they show whether the right process answers, and on the port where it is looked for.
-    port: Number(process.env.PORT) || null,
-    pid: process.pid,
+    // Port and pid are for debugging on the machine itself: whether the right process answers on the port where it is looked for.
+    ...(fromOutside(req.headers) ? {} : { port: Number(process.env.PORT) || null, pid: process.pid }),
     mode: process.env.NODE_ENV === "production" ? "production" : "dev",
     langs: ["en"],
 

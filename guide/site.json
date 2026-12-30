@@ -7,11 +7,27 @@
     "title": "Try it in action",
     "text": "%NAME% is a starter with its own Claude Code agent. Install it and tell the agent what to build, in words or by voice."
   },
-  "install": { "text": "Install the starter", "href": "https://fractera.ai" },
+  "install": {"text": "Install the starter", "href": "https://fractera.ai"},
   "fractera": [
     ["Fractera", "https://fractera.ai/en"],
     ["All starters", "https://fractera.ai/en/starters"],
     ["Architecture of a node", "https://fractera.ai/en/ai-workspace-architect"],
     ["Blog", "https://fractera.ai/en/blog"]
+  ],
+  "link": {"open": "Open source", "more": "See how it works", "ticks": ["Runs on your own machine", "An agent inside builds it", "MIT licence", "Free"]},
+  "ofStarter": [
+    ["Launch", "https://fractera.ai/en/launch"],
+    ["Building", "https://fractera.ai/en/ai-agents-for-websites-and-apps"],
+    ["Projects", "https://fractera.ai/en/projects"],
+    ["Geochron", "https://fractera.ai/en/geochron"],
+    ["Design", "https://fractera.ai/en/design"],
+    ["Web4-A2A", "https://fractera.ai/en/web4-a2a"],
+    ["Affiliate program", "https://fractera.ai/en/ai-agent-affiliate-program"],
+    ["Refunds", "https://fractera.ai/en/refunds"],
+    ["Contacts", "https://fractera.ai/en/contacts"]
+  ],
+  "networks": [
+    ["Telegram", "https://t.me/claude_ai_agents_in_telegram"],
+    ["X", "https://x.com/ikovalchuk15716"]
   ]
 }

@@ -1,14 +1,16 @@
 import "server-only"
+import { readOwn } from "@/lib/own/read.mjs"
+import { REFUSALS } from "@/lib/requests/refusals.mjs"
 import { siteUrl } from "@/lib/site/meta"
-import { chapters, isLegal, pageAsText, questionsOf, type SitePage } from "@/lib/site/pages.mjs"
+import { chapters, isLegal, pageAsText, partNamed, picturesOn, questionsOf, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
 import { siteFrame, sitePages } from "@/lib/site/site"
 
-// THE SAME GUIDE FOR AN AGENT. A person asks their agent in their own language; the agent finds the answer here and gives back the words,
-// the address of the page and of its picture. Everything is put together from the pages, so the two can never disagree.
+// WHAT A MACHINE READS INSTEAD OF THE SCREEN: the list of pages (`/llms.txt`), the whole guide in one file (`/llms-full.txt`), one page
+// (`/<page>/index.md`), and every question with its answer (`/answers.md`). All of it is made from the pages themselves. The legal pages
+// are left out: they say nothing about the element.
 const text = (body: string, type = "text/plain") => new Response(body, { headers: { "Content-Type": `${type}; charset=utf-8` } })
 const read = () => sitePages().filter((p) => !isLegal(p))
 
-/** `/llms.txt`: what this is, which file to take, and the tree of the site with one sentence for each page. */
 export function shortList(): Response {
   const frame = siteFrame(), site = siteUrl(), pages = read(), home = pages[0]
   const line = (p: SitePage, deep = "") => `${deep}- [${p.name}](${site}${p.path === "/" ? "" : p.path}/index.md): ${p.answer}`
@@ -22,10 +24,28 @@ export function shortList(): Response {
   ].join("\n"))
 }
 
-export const fullText = (): Response => text(read().map((p) => pageAsText(p, siteUrl(), sitePages())).join("\n---\n\n"))
+/** The whole guide for somebody's helper: first what the element is and is not, then where each question is answered, the pages, the
+ *  troubles with their cures, the pictures. It gives facts and asks the reading agent for nothing. */
+export function fullText(): Response {
+  const frame = siteFrame(), site = siteUrl(), pages = read(), home = pages[0], not = partNamed(home, "What it does not do")
+  const version = readOwn(siteRoot()).versions[0], changed = pages.map((p) => p.changed ?? "").sort().at(-1)
+  const asked = pages.flatMap((p) => [p.heading, ...questionsOf(p.body).map((q) => q.question)].map((q) => `- ${q} ${site}${p.path}`))
+  const shown = pages.flatMap((p) => picturesOn(p).map((x) => [`![${x.alt}](${site}/pictures/${x.file})`, `Seen on: ${site}${p.path}`, `Give it when somebody asks: ${p.heading}`, ""].join("\n")))
+  return text([
+    `# ${frame.guide}: the whole guide in one text`, "",
+    "## What it is", "", `${home.answer} ${frame.starter.title}. ${frame.starter.text}`, "",
+    ...(not ? ["## What it does not do", "", not, ""] : []),
+    "## Questions, and the page that answers each", "", ...asked, "",
+    "## The pages", "", pages.map((p) => pageAsText(p, site, sitePages())).join("\n---\n\n"),
+    "## Troubles and their cures", "", "Every refusal of the element, its code and status, what it means and what to do.", "",
+    ...Object.entries(REFUSALS).map(([code, r]) => `- \`${code}\` ${r.status}: ${r.means} ${r.todo === "Nothing." ? "There is nothing to do." : r.todo}`), "",
+    "## The pictures", "", ...shown, `Every page also has a picture of itself for a link: its address and \`/snippet.png\` after it, for example ${site}/snippet.png`, "",
+    "## The version", "", `${frame.name} ${version?.version ?? ""}${version?.date ? `, ${version.date}` : ""}.${changed ? ` The newest page was changed on ${changed}.` : ""}`, "",
+  ].join("\n"))
+}
 export const pageText = (page: SitePage): Response => text(pageAsText(page, siteUrl(), sitePages()), "text/markdown")
 
-/** `/answers.md`: the question a page answers, then the questions at its end, each with its answer and its address. */
+/** Every question a person asks, with its answer: the heading of each page and its part “Questions”. */
 export function answers(): Response {
   const site = siteUrl()
   return text([

@@ -57,6 +57,14 @@ A change is built beside the working version, checked, and only then takes its p
 - Open itself to agents outside your node.
 - Change the form of an answer without a new version.
 
+## What it does not do
+
+- It is not installed alone. A Fractera node gives it an address, the keys and a sign-in.
+- It has no screens for people. An app asks, and a person meets the answer in that app.
+- It does not speak MCP. An app asks by a plain HTTP request.
+- It does not keep what was asked. The words of a request and its answer are erased a day after the end; the line in the journal has none of them.
+- Its three sample tools call no AI model. Your first real tool brings the first model.
+
 ## Where it runs
 
 On the machine of a Fractera node: a computer at home or a rented server. A node is a set of small servers that work together: apps for people and services for the apps. A native element is one of the services; it has a folder, an address, a journal and an agent of its own.

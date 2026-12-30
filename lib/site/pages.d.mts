@@ -31,6 +31,8 @@ export function isLegal(page: SitePage): boolean
 export function partsOf(body: string): { main: string; short: string; questions: string }
 export function pageAt(path: string, pages?: SitePage[]): SitePage | null
 export function chapters(pages?: SitePage[]): { page: SitePage; pages: SitePage[] }[]
+export function partNamed(page: SitePage, heading: string): string
+export function picturesOn(page: SitePage): { file: string; alt: string }[]
 export function crumbs(page: SitePage, pages?: SitePage[]): SitePage[]
 export function headingsOf(body: string): SiteHeading[]
 export function questionsOf(body: string): SiteQuestion[]
