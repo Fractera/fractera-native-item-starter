@@ -25,7 +25,7 @@ export function plain(text: string): string
 export function anchor(text: string): string
 export function parsePage(text: string): { head: Record<string, string>; body: string }
 export const LEGAL: number
-export function readPages(root?: string, words?: Record<string, string>): SitePage[]
+export function readPages(root?: string, words?: Record<string, string | (() => string)>): SitePage[]
 export function isLegal(page: SitePage): boolean
 export function partsOf(body: string): { main: string; short: string; questions: string }
 export function pageAt(path: string, pages?: SitePage[]): SitePage | null

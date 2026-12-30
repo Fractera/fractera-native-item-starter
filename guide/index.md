@@ -1,11 +1,11 @@
 ---
 name: Home
-title: Build One AI Tool Server for All Your Apps | Step-by-Step Guide
+title: One AI Tool Server for All Your Apps | Step-by-Step Guide
 heading: One AI tool server for all your apps
 answer: A native element is one service for all the apps of your node: it takes a request, checks the key, does the work, answers and writes down what it cost.
 order: 0
 changed: 2026-12-30
-next: /how-it-works, /stay-in-control, /build
+next: /how-it-works, /stay-in-control, /under-the-hood
 ---
 ## What it does for you
 

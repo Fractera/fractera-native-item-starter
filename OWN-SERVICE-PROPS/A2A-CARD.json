@@ -331,7 +331,7 @@
                 "service_refused": "The outside service answered with a refusal.",
                 "broken": "The tool itself failed.",
                 "stopped": "You stopped this request yourself.",
-                "closed": "This door is laid and closed: work for agents of other nodes has not begun."
+                "closed": "This branch is closed: the element works for the apps of its own node."
               },
               "callers": [
                 "*"
@@ -378,7 +378,7 @@
                 "service_refused": "The outside service answered with a refusal.",
                 "broken": "The tool itself failed.",
                 "stopped": "You stopped this request yourself.",
-                "closed": "This door is laid and closed: work for agents of other nodes has not begun."
+                "closed": "This branch is closed: the element works for the apps of its own node."
               },
               "callers": [
                 "*"
@@ -429,7 +429,7 @@
                 "service_refused": "The outside service answered with a refusal.",
                 "broken": "The tool itself failed.",
                 "stopped": "You stopped this request yourself.",
-                "closed": "This door is laid and closed: work for agents of other nodes has not begun."
+                "closed": "This branch is closed: the element works for the apps of its own node."
               },
               "callers": [
                 "*"

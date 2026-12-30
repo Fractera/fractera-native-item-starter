@@ -14,11 +14,11 @@ export const knocks = (req: NextRequest): string | null => callerName(nodeCaller
 export function stranger(req: NextRequest, who: string, { node = false } = {}): NextResponse | null {
   const me = knocks(req)
   if (!me) return refuse("bad_key")
-  return me === who || (node && me === "node") ? null : refuse("not_yours", { why: `the key is of «${me}», the address names «${who.slice(0, 40)}»` })
+  return me === who || (node && me === "node") ? null : refuse("not_yours", { why: `the key is of “${me}”, the address names “${who.slice(0, 40)}”` })
 }
 
 const moment = (s: string | null) => (s === null ? null : /^\d{12,}$/.test(s) ? Number(s) : Date.parse(s))
-/** The time asked for, in moments: whoever looks counts «today» in a zone of its own. The last twenty-four hours when nothing is said. */
+/** The time asked for, in moments: whoever looks counts “today” in a zone of its own. The last twenty-four hours when nothing is said. */
 export function period(req: NextRequest): { from: number; to: number } | null {
   const q = req.nextUrl.searchParams, to = moment(q.get("to")) ?? Date.now(), from = moment(q.get("from")) ?? to - 86_400_000
   return Number.isFinite(from) && Number.isFinite(to) && from < to ? { from, to } : null

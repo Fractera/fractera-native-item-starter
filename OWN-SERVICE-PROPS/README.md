@@ -1,4 +1,4 @@
-# OWN-SERVICE-PROPS — what this element tells the outside about itself
+# OWN-SERVICE-PROPS: what this element tells the node and other agents about itself
 
 ## Why this file exists
 

@@ -1,4 +1,4 @@
-# APP-CONFIG — what this application IS
+# APP-CONFIG: what this element is called and how it is found
 
 Holds `app-config.json`: the app's identity and everything about how it presents itself —
 name, description, logo, images, icons and PWA, author, SEO, OpenGraph, analytics,

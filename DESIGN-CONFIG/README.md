@@ -1,4 +1,4 @@
-# DESIGN-CONFIG — how the project LOOKS
+# DESIGN-CONFIG: how this element looks
 
 Holds `design-config.json`: the owner's visual choices — colours by role (light and dark),
 fonts (heading / body / mono), the type scale, and shape (radius, border width, content width).

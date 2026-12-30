@@ -22,7 +22,7 @@ data/*.sqlite-wal
 storage/*
 !storage/.gitkeep
 data/*
-!data/.gitkeep
+!data/README.md
 
 # 🪦 `APP-CONFIG/app-config.json` БОЛЬШЕ НЕ ИГНОРИРУЕТСЯ (решение владельца 2026-08-15).
 #

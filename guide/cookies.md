@@ -12,11 +12,11 @@ A cookie is a small record a site keeps in your browser. Below is every one this
 
 These are set without asking. None of them is used to follow you across other sites.
 
-- **fractera-ticket** — keeps you signed in; only after you sign in; 30 days; not readable by scripts on the page.
-- **fractera-cookie-consent** — your answer in the cookie banner; kept in your browser's storage, not sent anywhere.
+- **fractera-ticket**: keeps you signed in; only after you sign in; 30 days; not readable by scripts on the page.
+- **fractera-cookie-consent**: your answer in the cookie banner; kept in your browser's storage, not sent anywhere.
 
 {{analytics}}
 
 ## How to change your choice
 
-Use «Cookie settings» at the bottom of any page to answer the banner again, or delete this site's cookies in your browser settings. Deleting the needed one signs you out. More about personal data: [Privacy Policy](/privacy). Back to [%SITE%](/).
+Use “Cookie settings” at the bottom of any page to answer the banner again, or delete this site's cookies in your browser settings. Deleting the needed one signs you out. More about personal data: [Privacy Policy](/privacy). Back to [%SITE%](/).

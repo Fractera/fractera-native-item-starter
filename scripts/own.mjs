@@ -24,7 +24,7 @@ export function versionsWrong(own, held = frozen()) {
   for (const g of own.groups) for (const t of g.tools) {
     const full = `${g.name}/${t.name}`, had = was[full]
     if (!had) out.push(`own/tools/${full}: the askers were not told about it: npm run own:version -- <the next number> "<title>"`)
-    else if (had.version === t.sheet.version && had.hash !== t.hash) out.push(`own/tools/${full} has changed and is still ${had.version}: raise «version» in its tool.json`)
+    else if (had.version === t.sheet.version && had.hash !== t.hash) out.push(`own/tools/${full} has changed and is still ${had.version}: raise “version” in its tool.json`)
     else if (had.version !== t.sheet.version) out.push(`own/tools/${full} is ${t.sheet.version} and the askers know ${had.version}: npm run own:version -- <the next number> "<title>"`)
   }
   for (const full of Object.keys(was)) if (!own.groups.some((g) => g.tools.some((t) => `${g.name}/${t.name}` === full))) out.push(`own/tools/${full} is gone and the askers were not told: npm run own:version -- <the next number> "<title>"`)

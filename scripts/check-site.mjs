@@ -1,0 +1,108 @@
+// THE PAGES OF THE SITE ARE WHOLE AND TRUE (core step 1038): node scripts/check-site.mjs
+//   the head    name, title (60 letters at most), heading, answer (160 at most), order, the day in «changed»
+//   the text    no mark is left unfilled, every drawing can be drawn, «In short» and three to five questions on every page but the legal ones
+//   the links   an address of the site is a living page, a picture is there and is described in words
+//   the code    a file, a command, a door or a refusal named on a page exists in this element
+//   the words   English alone, nothing is promised for later, no dash instead of a sentence; the element is «a starter», never «a template»
+// A page of the guide is documentation: when the code moves on, this check says which page has fallen behind.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { DOOR } from '../lib/requests/events.mjs'
+import { REFUSALS } from '../lib/requests/refusals.mjs'
+import { exchangeOf, fanOf, roadOf } from '../lib/site/drawings.mjs'
+import { factsOf, methodsOf } from '../lib/site/facts.mjs'
+import { anchor, headingsOf, isLegal, pageAt, partsOf, pictures, questionsOf, readPages } from '../lib/site/pages.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const FOLDER = /^(?:own|lib|app|scripts|guide|components|config|public|styles|\.claude|development-docs|OWN-SERVICE-PROPS|APP-CONFIG|DESIGN-CONFIG)\/[^\s<…*]*$/
+const LATER = /coming soon|not (?:built|working|ready|available) yet|work in progress|under construction|lorem ipsum/i
+
+/** The door of an address: a folder in square brackets takes any word. @param {string} root @param {string} address @returns {string | null} */
+export function doorOf(root, address) {
+  let dir = join(root, 'app')
+  for (const part of address.split(/[?#]/)[0].split('/').filter(Boolean)) {
+    const next = existsSync(join(dir, part)) ? part : (() => { try { return readdirSync(dir).find((n) => /^\[[^.\]]+\]$/.test(n)) } catch { return undefined } })()
+    if (!next) return null
+    dir = join(dir, next)
+  }
+  return existsSync(join(dir, 'route.ts')) ? join(dir, 'route.ts') : null
+}
+
+const withoutDrawings = (text) => text.replace(/^```[\s\S]*?^```$/gm, '')
+const drawings = (text) => [...text.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].map((m) => ({ kind: m[1], text: m[2] }))
+
+/** What is wrong with the pages of an element, a line for each. @param {string} root @returns {string[]} */
+export function siteWrong(root) {
+  const words = { '%NAME%': 'Native Element', '%SITE%': 'Native Element Guide', '{{analytics}}': '', ...factsOf(root) }
+  const pages = readPages(root, words), shots = pictures(root), out = []
+  const commands = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
+  const titles = new Map()
+  for (const p of pages) {
+    const say = (ok, what) => { if (!ok) out.push(`${p.file}: ${what}`) }
+    const legal = isLegal(p), prose = withoutDrawings(p.body)
+    // the head
+    for (const k of ['name', 'title', 'heading']) say(p[k] && p[k] !== p.path.slice(1), `«${k}» is missing in the head`)
+    say(p.title.length <= 60, `the title has ${p.title.length} letters, a search shows 60`)
+    say(legal || p.answer, '«answer» is missing: one or two phrases that already answer')
+    say(p.answer.length <= 160, `the answer has ${p.answer.length} letters, a search shows 160`)
+    say(/^\d{4}-\d{2}-\d{2}$/.test(p.changed ?? ''), '«changed» is the day of the last change, 2026-12-30')
+    say(!titles.has(p.title), `the title is the same as in ${titles.get(p.title)}`)
+    titles.set(p.title, p.file)
+    // the text
+    for (const m of p.body.matchAll(/\{\{[^}]*\}\}|%[A-Z]+%/g)) say(false, `nothing stands behind the mark ${m[0]}: lib/site/facts.mjs knows them all`)
+    const asked = questionsOf(p.body)
+    if (!legal) {
+      say(partsOf(p.body).short, 'the part «## In short» is missing')
+      say(asked.length >= 3 && asked.length <= 5, `there are ${asked.length} questions, a page has three to five`)
+      for (const q of asked) say(q.answer, `the question «${q.question}» has no answer`)
+      say(!/`/.test(partsOf(p.body).questions), 'an answer to a question is heard as plain words: no code in it')
+    }
+    const seen = new Set()
+    for (const h of headingsOf(p.body)) { say(!seen.has(h.id), `two headings have one address: #${h.id}`); seen.add(h.id) }
+    for (const d of drawings(p.body)) {
+      if (d.kind === 'road') for (const s of roadOf(d.text)) say(s.title && s.words, `a step of a road without words: ${s.title}`)
+      if (d.kind === 'fan') say(fanOf(d.text).columns.length >= 2, 'a fan has two or three columns: a, b -> hub -> x, y')
+      if (d.kind === 'exchange') for (const x of exchangeOf(d.text)) {
+        say(x.title && x.line, `an exchange without a title or a line: ${x.title || x.line}`)
+        const [, method, address] = /^(GET|POST|PUT|PATCH|DELETE) (\/\S+)$/.exec(x.line) ?? []
+        if (!method || address === DOOR) continue
+        const door = doorOf(root, address)
+        say(door && methodsOf(readFileSync(door, 'utf8')).includes(method), `there is no door ${method} ${address}`)
+      }
+    }
+    // the links
+    for (const [, picture, text, href] of prose.matchAll(/(!?)\[([^\]]*)\]\(([^)\s]+)\)/g)) {
+      if (picture) { say(shots.has(href.replace('/pictures/', '')), `the picture ${href} is not there`); say(text.length > 12, `the picture ${href} is not described in words`) }
+      else if (href.startsWith('#')) say(headingsOf(p.body).some((h) => h.id === href.slice(1)), `there is no heading ${href}`)
+      else if (href.startsWith('/')) {
+        const [path, hash] = href.split('#'), to = pageAt(path, pages)
+        say(to, `the link ${href} leads to no page`)
+        if (to && hash) say(headingsOf(to.body).some((h) => h.id === anchor(hash)), `there is no heading #${hash} on ${path}`)
+      }
+    }
+    if (p.picture) { say(shots.has(p.picture.file), `the picture ${p.picture.file} is not there`); say(p.picture.alt.length > 12, `the picture ${p.picture.file} is not described in words`) }
+    for (const path of p.next) say(pageAt(path, pages), `«next» names ${path}, and there is no such page`)
+    // the code
+    for (const [, code] of prose.matchAll(/`([^`\n]+)`/g)) {
+      const [, command] = /^npm run ([\w:.-]+)/.exec(code) ?? []
+      if (command) say(commands[command], `there is no command ${code}`)
+      else if (/^\/api\//.test(code)) say(doorOf(root, code), `there is no door ${code}`)
+      else if (FOLDER.test(code)) say(existsSync(join(root, code)), `there is no ${code}`)
+      else if (/^[a-z]+(?:_[a-z]+)+$/.test(code)) say(REFUSALS[code], `there is no refusal ${code}`)
+    }
+    // the words
+    say(!/[Ѐ-ӿ]/.test(p.body + p.title + p.answer + p.heading), 'the guide speaks English alone')
+    say(!/[—–]/.test(p.body + p.title + p.answer + p.heading), 'a dash stands where a full stop, a comma or a colon belongs')
+    const later = LATER.exec(p.body)?.[0] ?? /\bTODO\b/.exec(p.body)?.[0]
+    say(!later, `something is promised for later: ${later}`)
+    say(p.own || !/\btemplate\b/i.test(prose), 'the word is «starter»')
+  }
+  return out
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const wrong = siteWrong(process.argv[2] ?? ROOT)
+  if (wrong.length) { console.log(`The guide has fallen behind (${wrong.length}):\n${wrong.map((w) => `  ${w}`).join('\n')}`); process.exit(1) }
+  console.log(`check-site: ${readPages(ROOT).length} pages are whole and true`)
+}

@@ -5,6 +5,7 @@ import { cache } from "react"
 import { getAppConfig } from "@/config/app-config"
 import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
 import { passport } from "@/lib/site/meta"
+import { factsOf } from "@/lib/site/facts.mjs"
 import { FOLDERS, readPages, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
 
 type Words = { title: string; text: string }
@@ -34,8 +35,8 @@ With your consent this site measures its visits with Google Analytics (measureme
 
 Until you press “Accept” nothing of Google is loaded. After it Google sets two cookies: \`_ga\` tells one visitor from another, \`_ga_…\` keeps the state of the visit; both live for two years. “Cookie settings” at the bottom of every page asks you again.`
 
-/** The pages with every empty place filled: the name of the element, the name of its site, what the legal pages say of analytics. */
+/** The pages with every empty place filled: the name of the element, the name of its site, what the legal pages say of analytics, what the code says of itself. */
 export const sitePages = cache((): SitePage[] => {
   const f = siteFrame()
-  return readPages(siteRoot(), { "%NAME%": f.name, "%SITE%": f.guide, "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "" })
+  return readPages(siteRoot(), { "%NAME%": f.name, "%SITE%": f.guide, "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "", ...factsOf(siteRoot()) })
 })

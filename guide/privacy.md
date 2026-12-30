@@ -10,14 +10,14 @@ This site runs on its owner's own computer. Your data is kept there, not in a sh
 
 ## What is processed and why
 
-- **Every visit** — your IP address and the page address pass through Cloudflare, which carries the site to the internet and protects it from attacks.
-- **Sign-in** — when you create an account: your e-mail and the name you give, to let you in and show what is yours. Kept on the machine this site runs on.
-- **Your cookie choice** — kept in your browser alone; see the [Cookie Policy](/cookies).
+- **Every visit**: your IP address and the page address pass through Cloudflare, which carries the site to the internet and protects it from attacks.
+- **Sign-in**: when you create an account: your e-mail and the name you give, to let you in and show what is yours. Kept on the machine this site runs on.
+- **Your cookie choice**: kept in your browser alone; see the [Cookie Policy](/cookies).
 
 {{analytics}}
 
 ## Your rights
 
-You may ask what data about you is kept, ask to correct it or to delete it, and withdraw your consent to analytics at any time with «Cookie settings» at the bottom of the page. Write to the owner of %SITE% through the contacts on this site.
+You may ask what data about you is kept, ask to correct it or to delete it, and withdraw your consent to analytics at any time with “Cookie settings” at the bottom of the page. Write to the owner of %SITE% through the contacts on this site.
 
 Back to [%SITE%](/).
