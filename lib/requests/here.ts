@@ -5,7 +5,7 @@ import { ENGINES, GROUPS, VERSIONS } from "@/own/index.mjs"
 import { keyOf, selfId } from "./keys.mjs"
 import { createRequests } from "./requests.mjs"
 
-// THE ONE KEEPER OF THIS SERVER (core step 1038): every door speaks to the same one, whatever bundle it was built into.
+// THE ONE KEEPER OF THIS SERVER: every door speaks to the same one, whatever bundle it was built into.
 const box = globalThis as { __requests?: ReturnType<typeof createRequests> }
 
 export function requests(): ReturnType<typeof createRequests> {
@@ -25,7 +25,7 @@ export function requests(): ReturnType<typeof createRequests> {
   }))
 }
 
-/** The start of the server: what a cut left in the middle goes on. */
+/** Called at the start of the server: the work that a stop cut in the middle goes on. */
 export function resumeRequests(): void {
   const began = requests().resume()
   if (began) console.log(`[requests] ${began} go on after a stop`)

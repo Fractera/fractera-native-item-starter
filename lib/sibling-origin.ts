@@ -1,17 +1,15 @@
 import type { NextRequest } from "next/server"
 import { nodeCoreOrigin } from "@/lib/own-site"
 
-// «СВОЙ» ИСТОЧНИК ДЛЯ ДВЕРЕЙ, КОТОРЫЕ ЗОВУТ СОСЕДНИЕ ЭЛЕМЕНТЫ УЗЛА ИЗ БРАУЗЕРА (шаги 312, 314-2).
-//
-// Шапка элемента (`<id>.<зона>`) спрашивает у сайта `/api/me`; ядро (`architect.<зона>`) просит элемент перерисовать
-// страницы (`/api/revalidate`, кнопка «Обновить» в Preview). Это чужие источники: без заголовков CORS браузер прячет
-// ответ. Свой источник — `https` в ТОЙ ЖЕ ЗОНЕ, что и адрес этого запроса: зона берётся из запроса, а не помнится.
-// На машине узла (запрос на `localhost` / `127.0.0.1`) своим считается `localhost` на любом порту — ядро и элементы
-// там живут на соседних портах. Чужой домен заголовков не получает никогда.
+// The "own" origin for the doors that the node's neighbour elements call from the browser. Without CORS headers the browser hides the answer.
+// An element's header (`<id>.<zone>`) asks the site `/api/me`. The core (`architect.<zone>`) calls `/api/revalidate` to redraw pages.
+// Own is `https` in the same zone as the address of this request. The zone is taken from the request.
+// On the node's machine (a request to `localhost` / `127.0.0.1`) own is `localhost` on any port: the core and elements use neighbour ports.
+// A foreign domain never gets the headers.
 
 const LOCAL = new Set(["localhost", "127.0.0.1", "[::1]"])
 
-/** Зона адреса: `blocks.example.com` → `example.com`; `example.com` → `example.com`. */
+/** The zone of an address: `blocks.example.com` → `example.com`; `example.com` → `example.com`. */
 function zoneOf(host: string): string {
   const labels = host.split(".")
   return labels.length > 2 ? labels.slice(1).join(".") : host
@@ -25,13 +23,13 @@ export function siblingOrigin(req: NextRequest): string | null {
   try { url = new URL(origin) } catch { return null }
   if (LOCAL.has(host)) return LOCAL.has(url.hostname) ? url.origin : null
   if (url.protocol !== "https:") return null
-  // 324-6: ядро своего узла — своё на любом главном адресе элемента (свой домен — чужая для ядра зона).
+  // The core of this node is own on any main address of the element: a custom domain is a foreign zone for the core.
   if (url.origin === nodeCoreOrigin()) return url.origin
   const zone = zoneOf(host)
   return url.hostname === zone || url.hostname.endsWith(`.${zone}`) ? url.origin : null
 }
 
-/** Заголовки CORS для своего источника; `Vary: Origin` — всегда, чтобы кэш не отдал чужому ответ для своего. */
+/** CORS headers for an own origin. `Vary: Origin` always, so a cache never gives a stranger our own answer. */
 export function withSiblingCors<T extends Response>(req: NextRequest, res: T): T {
   res.headers.set("Vary", "Origin")
   const origin = siblingOrigin(req)

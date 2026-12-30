@@ -1,4 +1,4 @@
-// Types for lib/a2a/guard.mjs (step 419-1) — the TypeScript side (reply door, executor) imports the same functions as the CLI.
+// Types for lib/a2a/guard.mjs: the TypeScript side (reply door, executor) imports the same functions as the CLI.
 export type Action = "deny" | "mask" | "off"
 export type RuleName = "card" | "cvv" | "secret" | "phone" | "email" | "owner-words"
 export type Policy = { rules: Record<RuleName, Action>; ownerWords: string[] }

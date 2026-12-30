@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { join, normalize } from "node:path";
 import sharp from "sharp";
 
-// `icon-<size>` (node step 413): a square PNG cut from the element's own logo for the page head and the manifest
+// `icon-<size>`: a square PNG cut from the element's own logo for the page head and the manifest
 // (`lib/logo-icons.ts`). No logo, or the picture cannot be read → 307 to the shipped icon of that size, so the tab never
 // stays empty. Read per request, like every setting: a new logo shows without a rebuild.
 const SHIPPED: Record<LogoIconSize, (c: ReturnType<typeof getAppConfig>) => string | null | undefined> = {
@@ -58,25 +58,9 @@ async function logoIcon(request: Request, size: LogoIconSize): Promise<Response>
   }
 }
 
-// Картинка слота настроек ПО СТАБИЛЬНОМУ АДРЕСУ.
-//
-// 🔒 ЗАЧЕМ ДВЕРЬ, ЕСЛИ ЕСТЬ `ConfigImage`. Границы ошибок Next — `error.tsx` и
-// `global-error.tsx` — ОБЯЗАНЫ быть клиентскими компонентами, это требование
-// фреймворка, а не наш выбор. Клиентский компонент не может прочитать настройки:
-// они лежат файлом на диске сервера, и `fs` в браузере не существует. Пропсами
-// их тоже не передать — эти компоненты рендерит сам Next, набор их свойств
-// фиксирован (`error`, `reset`), и серверного родителя, который мог бы что-то
-// передать, у них нет.
-//
-// Поэтому адрес делается статическим, а разрешение слота остаётся на сервере:
-// страница пишет `<img src="/api/config-image/error500-light">`, а какой файл за
-// этим стоит — решается здесь, при каждом запросе. Работает с выключенным
-// JavaScript (это обычная картинка) и переживает смену настройки без пересборки.
-//
-// 🔒 ПОЧЕМУ ПЕРЕНАПРАВЛЕНИЕ, А НЕ ОТДАЧА БАЙТОВ. Файл может лежать в `public/`
-// (заглушка) или в хранилище (`/api/media/<id>/file`, картинка владельца).
-// Перенаправление одинаково работает с обоими и оставляет раздачу тому, чья это
-// работа, — иначе пришлось бы вторым кодом читать диск и угадывать тип файла.
+// A settings slot picture at a stable address, for Next's error boundaries: client components that cannot read settings or get props.
+// The server picks the file on each request: a plain `<img>` works with JavaScript off, and a changed setting needs no rebuild.
+// It redirects and does not send bytes: the file is in `public/` (placeholder) or in the store (`/api/media/<id>/file`, the owner's picture).
 
 export const dynamic = "force-dynamic";
 
@@ -107,12 +91,8 @@ export async function GET(
   const { slot, tone } = parsed;
   const pair = configImagePair(slot);
 
-  // Порядок отступления: запрошенный тон → второй тон → умолчание шаблона.
-  //
-  // Последняя ступень существует ради страницы ошибки: она обязана показать
-  // картинку даже когда файл настроек нечитаем — иначе экран «что-то пошло не
-  // так» сам приезжает со сломанным изображением, и посетитель видит уже две
-  // поломки вместо одной.
+  // Fallback order: the asked tone, the other tone, the starter's default.
+  // The last step lets the error page show a picture even when the settings file cannot be read.
   const target =
     pair[tone] ??
     pair[tone === "light" ? "dark" : "light"] ??
@@ -122,26 +102,14 @@ export async function GET(
     return new NextResponse("Slot is empty", { status: 404 });
   }
 
-  // 🔒 АДРЕС ОТНОСИТЕЛЬНЫЙ, И ЭТО НЕ СТИЛЬ (найдено живым запросом 2026-08-15).
-  //
-  // Здесь стоял `NextResponse.redirect(new URL(target, request.url))`, и на
-  // живом домене он выдавал `https://localhost:3000/placeholders/...`:
-  // приложение стоит за nginx, поэтому ВНУТРИ него запрос выглядит пришедшим на
-  // localhost. Сервер такой ответ принимает молча — а браузер посетителя идёт по
-  // названному адресу и не находит ничего. Проверкой изнутри сервера дефект не
-  // ловится вовсе: там localhost:3000 существует.
-  //
-  // Относительный `Location` разрешён (RFC 7231) и снимает вопрос целиком: браузер
-  // достраивает его от адреса, по которому реально пришёл, — домен, схема и порт
-  // всегда те, что видит человек.
+  // 🔒 Keep `Location` relative (RFC 7231 allows it): the browser completes it from the address it really came to.
+  // ⚠ Behind nginx, `new URL(target, request.url)` gave `https://localhost:3000/placeholders/...` on the live domain.
+  // A check from inside the server does not catch this: localhost:3000 exists there.
   return new NextResponse(null, {
     status: 307,
     headers: {
       Location: target,
-      // Настройка меняется без пересборки, поэтому ответ не кэшируется: иначе
-      // владелец загрузил бы новую картинку и продолжал видеть прежнюю, не
-      // понимая почему. Сам файл, на который ведёт перенаправление, кэшируется
-      // своим обработчиком как обычно.
+      // No cache here, so a new picture shows at once. The target file is cached by its own handler as usual.
       "Cache-Control": "no-store",
     },
   });

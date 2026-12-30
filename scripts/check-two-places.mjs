@@ -1,28 +1,28 @@
-// GUARD: THE NODE AND ITS PEOPLE STAND IN TWO PLACES (core step 1036-1; Roma, 2026-12-29, Telegram 5905, 5939: «элементы живут в разных
-// временных пространственных и физических слоях»). The server is in Madrid, the person of an element is in Vladivostok: another hour, another
-// country, another device. A fact has a side, and the machine's answer is always the nearest one, so code takes it and nobody sees: every fault
-// of this class is green on a computer at home. ✗ «Tomorrow at 14:00» of Vladivostok rang at 23:00; the mail's day began in Berlin; the browser
-// was looked for on a server without a screen. The law — CLAUDE.md, section 2; this file is the lock on code, one for the core and byte for
-// byte the same in both templates and every element (written there by `npm run instruction:element`).
+// GUARD: THE NODE AND ITS PEOPLE STAND IN TWO PLACES. The server may be in Madrid, the person in Vladivostok: another hour, country, device.
+// The machine's answer is always the nearest one, so code takes it, and every fault of this class is green on a computer at home.
+// ✗ "Tomorrow at 14:00" of Vladivostok rang at 23:00; the mail's day began in Berlin; the browser was looked for on a server without a screen.
+// The law is in CLAUDE.md, section 2. This file is the same byte for byte in the core's two templates and every element
+// (a command of the core writes it there), and the core has this guard too.
 //
 //   node scripts/check-two-places.mjs [<folder>]     exit 1 with every line that is not in the debt
 //     --list [kind]    every line found, the debt too        --lower   write the debt down to what is left (it never goes up)
-//     --adopt          the first debt of the core or of a template; in an element that takes this guard with code of its own — the lines it had
-//                      before that day become its own debt, once; a kind of a sign that came later is taken in the same way
+//     --adopt          the first debt of the core or of a template; in an element that takes this guard with code of its own, the lines it had
+//                      before the guard came become its own debt, once; a kind of a sign that came later is taken in the same way
 //
-// Nine kinds of a sign (one line each; what to do instead is said with the refusal):
+// Nine kinds of a sign (one line each; the refusal says what to do instead):
 //   hour      a day or an hour of the machine or of Greenwich where the person's is meant
 //   silence   an unknown zone replaced by the machine's, the architect's or UTC without a word
 //   screen    a page that counts or prints by the clock of the device that looks at it
-//   now       the device's own «now» in a page, and any hour of the device in a helper the pages draw with (1036-5): a file named without `.client`
+//   now       the device's own "now" in a page, and any hour of the device in a helper the pages draw with: a file named without `.client`
 //   desktop   the folders and programs of a desktop computer: a server has none, a person's are not here
 //   account   the Claude account of the machine taken for the person's
 //   system    the name of the server's system in a page or a text for a person
-//   words     «this computer», «your computer» said about the server
+//   words     "this computer", "your computer" said about the server
 //   limit     in a test: the time given to a program, written for the machine the test was written on
 // A lawful line says why, on it or on the line above: `// @node — <why it is the machine's>` · `// @utc — <why the day is Greenwich's>`
-// · `// @person — <whose own device it is>`: their laptop is theirs, not the server (`<!-- @node — … -->` in a document). A file that carries no comments (JSON) stands in `lawful` of the debt with its reason.
-// 🔒 THE DEBT (`scripts/two-places-debt.json`, in the core `lib/instructions/two-places-debt.json`): what was there on the day the guard came,
+// · `// @person — <whose own device it is>`: their laptop is theirs, not the server (`<!-- @node — … -->` in a document).
+// A file that carries no comments (JSON) stands in `lawful` of the debt with its reason.
+// 🔒 THE DEBT (`scripts/two-places-debt.json`, in the core `lib/instructions/two-places-debt.json`): what was there when the guard came,
 //    by kind and file. It only falls: a line more than it says is refused, and so is a debt raised by hand (compared with the last commit).
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, writeSync } from 'node:fs'
@@ -38,7 +38,8 @@ const DEBT = CORE ? 'lib/instructions/two-places-debt.json' : 'scripts/two-place
 const OWN = CORE ? null : 'scripts/two-places-own.json'
 
 const git = (...a) => execFileSync('git', a, { cwd: DIR, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
-// The core reads what is in its repository; an element reads its new files too: its agent writes them today. A folder without git is walked by nobody.
+// The core reads what is in its repository; an element reads its new files too: its agent may have just written them.
+// A folder without git is walked by nobody.
 const tracked = git('ls-files', ...(CORE ? ['--cached'] : ['--cached', '--others', '--exclude-standard'])).split('\n').filter(Boolean)
 const known = CORE ? new Set(Object.keys(JSON.parse(readIf('lib/instructions/skill-classes.json') ?? '{"core":{}}').core ?? {})) : null
 const SKIP = new RegExp([
@@ -71,7 +72,7 @@ const NOW = /new Date\(\s*\)/
 const CLOCK_FILES = /^lib\/clock(-here)?\.mjs$|(^|\/)moment\.cjs$|^lib\/node\/person-zone\.cjs$|^lib\/usage-ledger\.cjs$|\/usage-ledger\.cjs$/
 
 const start = readIf('instrumentation.ts')
-const clocked = !CORE && Boolean(start?.includes('setClock()')) // the element's process lives by its person's zone (1034)
+const clocked = !CORE && Boolean(start?.includes('setClock()')) // the element's process lives by its person's zone
 const clientOf = (f, text) => /\.client\.[jt]sx?$/.test(f) || /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*['"]use client['"]/.test(text.slice(0, 4000))
 const personReads = (f) => /^(app|components|_tools|sections|_widgets)\//.test(f) || /\.i18n\./.test(f) || /\/_data\//.test(f)
 
@@ -80,7 +81,7 @@ const HOME = '(?:computer|laptop|mac|macbook|desktop)'
 const POSSESSIVE = new RegExp(`\\b${WHOSE} (?:own |home )?${HOME}\\b|(?:^|[^а-яё])(?:ваш|твой|твоём|твоем|вашем|вашего|твоего|вашему|твоему|вашим|твоим)(?:[а-яё]*) (?:собственн[а-яё]+ |домашн[а-яё]+ )?(?:компьютер|ноутбук|мак(?![а-яё]))|компьютер(?:е|а|у|ом)? (?:человека|владельца|архитектора)`, 'i')
 const THIS = new RegExp(`\\bthis (?:very )?${HOME}\\b|(?:^|[^а-яё])(?:этот|этом|этого|этому|этим)(?: же| самом)? (?:компьютер|ноутбук|мак(?![а-яё]))`, 'i')
 
-/** What a page is made of: every module a client file takes in, through any number of hands. It is drawn on the device that looks, whatever its own name says. */
+/** What a page is made of: every module a client file imports, directly or through others. It runs on the viewer's device, whatever its name says. */
 const TAKES = /^\s*(?:import|export)\s+(?!type\b)([^;'"]*?)\bfrom\s*['"]([^'"]+)['"]/gm
 const inPages = (() => {
   const have = new Set(files), roots = files.filter((f) => CODE.test(f) && !isTest(f) && clientOf(f, readIf(f) ?? '')), out = new Set(roots)
@@ -97,7 +98,7 @@ const inPages = (() => {
   return out
 })()
 
-/** Is this limit an option of a call that runs a program: the call opened here or up to three lines above and is not closed yet. */
+/** Is this limit an option of a call that runs a program: a call opened on this line or up to three lines above and not closed yet. */
 const RUNS = /\b(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\(/g
 const inRun = ({ lines, i }) => {
   const s = [...lines.slice(Math.max(0, i - 3), i), lines[i]].join('\n'), upTo = s.slice(0, s.lastIndexOf('timeout'))
@@ -173,7 +174,7 @@ const scan = (f, whole) => {
   return out
 }
 const found = files.flatMap((f) => { const t = readIf(f); return t === null || t.length > 900_000 ? [] : scan(f, t) })
-// The start of an element: the clock is set before the first module that may read an hour (1034).
+// The start of an element: the clock is set before the first module that may read an hour.
 if (!CORE && start !== null && existsSync(at('lib', 'clock.mjs'))) {
   const set = start.indexOf('setClock()'), first = start.search(/await import\((?!["'][^"']*lib\/clock)/)
   if (set < 0 || (first >= 0 && first < set)) found.push({ kind: 'hour', f: 'instrumentation.ts', n: 1, text: 'setClock() of lib/clock.mjs stands before every other import of the start' })
@@ -214,7 +215,7 @@ for (const [kind, byFile] of Object.entries(seen)) for (const [f, list] of Objec
   const free = owedOf(kind, f) + lawfulOf(kind, f)
   if (list.length > free) over.push({ kind, f, list, free })
 }
-/** A debt raised by hand: every kind's number stands against the last commit's. */
+/** A debt raised by hand: the number of every kind is compared with the number in the last commit. */
 const raised = []
 for (const file of [DEBT, OWN].filter(Boolean)) {
   let before = null
@@ -250,7 +251,7 @@ if (has('--adopt') || has('--lower')) {
     if (rest > 0) (own[kind] ??= {})[f] = rest
   }
   const { owed: _o, total: _t, ...head } = debtFile
-  write(DEBT, left, { about: 'Lines that take the machine for the person (core step 1036-1), by kind and file, as they stood when the guard check:two-places came. The number only falls.', ...head, lawful: debtFile.lawful ?? [] })
+  write(DEBT, left, { about: 'Lines that take the machine for the person, by kind and file, as they stood when the guard check:two-places came. The number only falls.', ...head, lawful: debtFile.lawful ?? [] })
   if (OWN && (ownFile || Object.keys(own).length)) write(OWN, own, { about: 'The same lines in this element’s own code on the day it took the guard. The number only falls.' })
   console.log(`===TWO_PLACES_DEBT=== ${total(left)} lines${OWN && Object.keys(own).length ? ` and ${total(own)} of this element's own` : ''}`)
   process.exit(0)

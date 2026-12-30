@@ -1,12 +1,12 @@
-import { dataUrl as nodeDataUrl, isRemoteData } from "@/lib/microservices/urls"
+import { dataUrl as nodeDataUrl } from "@/lib/node-services"
 import { storeHeaders } from "./store-key.mjs"
 // One place that answers "where is the data layer, and what proves me to it".
 //
 // The same code runs in two places and must not care which:
 //   • On the server, next to the data service — the address is loopback and the
 //     key is the node's DATA_SECRET for a native element preinstalled with the
-//     node, or this element's own ELEMENT_KEY for one born on the node (node step
-//     857: the installer withholds DATA_SECRET from it — store-key.mjs).
+//     node, or this element's own ELEMENT_KEY for one born on the node (the
+//     installer withholds DATA_SECRET from it, see store-key.mjs).
 //   • On a developer's machine — the address and key come from the file the
 //     admin panel generates (Env Variables → download), where they are called
 //     REMOTE_DATA_URL and DATA_API_KEY.
@@ -18,7 +18,7 @@ import { storeHeaders } from "./store-key.mjs"
 
 export type DataService = { url: string; key: string; headers: Record<string, string> };
 
-/** The headers that open the stores for this element — the node's key, else its own (`store-key.mjs`, node step 857). */
+/** The headers that open the stores for this element: the node's key, else its own (`store-key.mjs`). */
 export { storeHeaders };
 
 export function dataService(): DataService {

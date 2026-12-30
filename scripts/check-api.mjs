@@ -1,20 +1,9 @@
 #!/usr/bin/env node
-// check:api — у каждого маршрута есть ИМЯ, по которому его можно найти.
-//
-// 🔒 ЗАЧЕМ. Имя маршрута сегодня — это его адрес: `tap`, `me`, `catalogue`. На
-// двадцати маршрутах так и живут; на сотне модель, которой нужен «тот, что пишет
-// нажатия», перебирает папки и не находит. В навыке `use-code-shape` про имена API
-// не было НИ СЛОВА (проверено 2026-08-17) — то есть правила не существовало.
-//
-// 🔒 ПОЧЕМУ ИМЯ В ЗАГОЛОВКЕ ФАЙЛА, А НЕ В URL (решение владельца 2026-08-17).
-// URL — публичный контракт: он уезжает в браузер, в журналы, в чужие интеграции
-// и в закладки. Переименование ломает всё, что на него ссылается, и делает это
-// молча — ответ 404 приходит не тому, кто переименовал. Имя в заголовке меняется
-// свободно и стоит ноль.
-//
-// 🔒 ПОЧЕМУ ГЕЙТ, А НЕ ПРОСЬБА В ДОКУМЕНТЕ. Правило, которое ничего не роняет,
-// исполняется через раз: `reports/patterns/model-rule-needs-code-check.md`. Здесь
-// та же логика, что у имён шагов, — и границы те же, 6–12 слов.
+// check:api: each route has a NAME to find it by. Among a hundred routes, an address like `tap` or `me` does not say which one is needed.
+// The name lives in the file's header, not in the URL. The URL is a public contract: browsers, logs, integrations and bookmarks use it.
+// Renaming a URL silently breaks them: the 404 reaches someone other than the one who renamed. The name in the header changes freely.
+// It is a build check, not a request in a document: a rule that fails nothing is followed only now and then.
+// The name is 6–12 words.
 
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
@@ -24,7 +13,7 @@ const API_DIR = join(ROOT, "app", "api")
 const MIN = 6
 const MAX = 12
 
-// Строка вида: // @api record every mood button press with its amount and second
+// A line like: `// @api record every mood button press with its amount and second`
 const TAG = /^\s*\/\/\s*@api\s+(.+)$/m
 
 async function routeFiles(dir, out = []) {
@@ -42,7 +31,7 @@ async function routeFiles(dir, out = []) {
   return out
 }
 
-/** Путь файла → адрес маршрута, как его видит браузер. */
+/** File path → the route's address as the browser sees it. */
 export function routeUrl(file) {
   return "/" + file
     .slice(ROOT.length + 1)
@@ -59,8 +48,7 @@ export async function collectRoutes() {
     const m = TAG.exec(src)
     const name = m ? m[1].trim() : ""
     const words = name ? name.split(/\s+/).filter(Boolean).length : 0
-    // Какие методы маршрут отдаёт — это часть его контракта и стоит рядом с
-    // именем: «где писать нажатие» и «где его читать» могут жить в одном файле.
+    // The methods a route exports are part of its contract and stand next to its name: one file may both write and read.
     const methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
       .filter((verb) => new RegExp(`export\\s+(async\\s+)?function\\s+${verb}\\b`).test(src))
     rows.push({ file, url: routeUrl(file), name, words, methods })
@@ -74,34 +62,33 @@ async function main() {
 
   for (const r of rows) {
     if (!r.name) {
-      problems.push(`${r.url} — нет строки \`// @api …\` (${MIN}-${MAX} слов, по-английски, глагол первым)`)
+      problems.push(`${r.url}: no \`// @api …\` line (${MIN}-${MAX} words, in English, verb first)`)
       continue
     }
     if (r.words < MIN || r.words > MAX) {
-      problems.push(`${r.url} — имя из ${r.words} слов, нужно ${MIN}-${MAX}: «${r.name}»`)
+      problems.push(`${r.url}: the name has ${r.words} words, it needs ${MIN}-${MAX}: "${r.name}"`)
     }
   }
 
   if (!rows.length) {
-    console.log("===API_OK=== маршрутов нет")
+    console.log("===API_OK=== no routes")
     return
   }
   if (problems.length) {
-    console.error(`Маршрутов: ${rows.length}. Без имени или с неверным именем: ${problems.length}\n`)
+    console.error(`Routes: ${rows.length}. With no name or a wrong name: ${problems.length}\n`)
     for (const p of problems) console.error("  " + p)
     console.error(
-      "\nИмя маршрута — это то, чем его находят в проекте на сотню маршрутов."
-      + "\nПример: // @api record every mood button press with its amount and second"
+      "\nThe name of a route is how people find it in a project with a hundred routes."
+      + "\nExample: // @api record every mood button press with its amount and second"
       + "\n===API_FAILED===",
     )
     process.exit(1)
   }
-  console.log(`===API_OK=== маршрутов: ${rows.length}, у каждого имя из ${MIN}-${MAX} слов`)
+  console.log(`===API_OK=== routes: ${rows.length}, each has a name of ${MIN}-${MAX} words`)
 }
 
-// Файл и модуль, и команда: реестр импортирует `collectRoutes`, а `npm run
-// check:api` запускает проверку.
+// Both a module and a command: `collectRoutes` can be imported, and `npm run check:api` runs the check.
 if (import.meta.url === `file://${process.argv[1].replace(/\\/g, "/")}`
     || process.argv[1]?.endsWith("check-api.mjs")) {
-  main().catch((e) => { console.error("check:api упал:", e.message); process.exit(1) })
+  main().catch((e) => { console.error("check:api crashed:", e.message); process.exit(1) })
 }

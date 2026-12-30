@@ -2,32 +2,12 @@ import "server-only";
 import { getAppConfig } from "@/config/app-config";
 import { DEFAULT_APP_CONFIG, type RegularImageType } from "@/config/app-config.defaults";
 
-// Картинки страниц-заглушек — ОДНА дверь к слотам `images.*` настроек.
-//
-// 🔒 ЧТО ЭТО ЛЕЧИТ. Механизм был собран наполовину: панель управления предлагала
-// владельцу восемь картинок (404, 500, загрузка, главная), а гостевое приложение
-// не читало ни одной — `getImagePath()` была экспортирована и не вызывалась
-// НИОТКУДА. Владелец грузил файл, панель говорила «сохранено», и картинка не
-// появлялась нигде. Тот же класс дефекта, что уже описан у выключателей
-// возможностей: настройка, которая ничего не настраивает, хуже отсутствующей —
-// человек считает задачу решённой.
-//
-// При этом одна картинка на сайте всё-таки была: знак на странице 404 жил путём
-// `/404-logo.png`, вписанным прямо в компонент. То есть слот `notFound-*`
-// существовал в панели, а страница показывала не его.
-//
-// 🔒 ПОЧЕМУ ПАРА, А НЕ ОДНА КАРТИНКА. Тема переключается классом `.dark` на
-// `<html>`, и тон картинки обязан идти за ней: знак Fractera нарисован белым по
-// непрозрачному чёрному поле — на светлой странице это чёрный квадрат.
-//
-// 🔒 СВЕТЛЫЙ ВАРИАНТ — ОСНОВНОЙ, И ЭТО НЕ ВКУСОВЩИНА. Класс `.dark` ставит
-// инлайн-скрипт (`components/theme-init.tsx`); с ВЫКЛЮЧЕННЫМ JavaScript он не
-// появляется никогда, и страница остаётся светлой. Поэтому светлая картинка
-// показывается по умолчанию, а тёмная — вариантом под `dark:`. Сделай наоборот —
-// и посетитель без JS получит чёрный прямоугольник на белой странице, ровно на
-// том экране, который и так означает «что-то сломалось».
+// The one door to the `images.*` slots of the settings, for the pictures of the stub pages. A setting that no page reads is worse than none.
+// The theme is switched by the `.dark` class on `<html>`, so each slot is a pair: the Fractera mark is white on black, a black square on light.
+// 🔒 The light picture is the default and the dark one goes under `dark:`. An inline theme script sets `.dark`.
+// With JavaScript off the class never appears and the page stays light: a dark default would be a black box on a white page.
 
-/** Слоты, у которых есть тёмный и светлый вариант. */
+/** The slots that have a dark and a light variant. */
 export type ImageSlot = "loading" | "notFound" | "error500" | "homePage";
 
 export type ImagePair = { light: string | null; dark: string | null };
@@ -38,11 +18,9 @@ function slotValue(cfg: ReturnType<typeof getAppConfig>, key: RegularImageType):
 }
 
 /**
- * Пара картинок слота: что показать на светлой теме и что на тёмной.
- *
- * Пустой слот отдаётся как `null`, а не подменяется вторым вариантом: слот,
- * который владелец очистил намеренно, обязан остаться пустым. Пустоту место
- * вызова рисует как отсутствие картинки, а не как дыру в вёрстке.
+ * The pair of pictures of a slot: one for the light theme, one for the dark theme.
+ * An empty slot is returned as `null`, not filled with the other variant: a slot that the owner cleared stays empty.
+ * The caller draws it as no picture, not as a hole in the layout.
  */
 export function configImagePair(slot: ImageSlot): ImagePair {
   const cfg = getAppConfig();
@@ -53,12 +31,9 @@ export function configImagePair(slot: ImageSlot): ImagePair {
 }
 
 /**
- * Один вариант слота — для мест, где выбрать тему нельзя.
- *
- * Такое место в проекте одно: `app/global-error.tsx`. Next заменяет им корневой
- * макет целиком, поэтому глобальный CSS там не гарантирован, а вместе с ним не
- * работают ни `dark:`, ни классы вообще. Страница нарисована инлайн-стилями по
- * белому фону — значит и картинка ей нужна светлая, ровно одна.
+ * One variant of a slot, for places that cannot choose by theme: `app/global-error.tsx`.
+ * Next replaces the whole root layout with it, so global CSS is not guaranteed there, and neither `dark:` nor any class works.
+ * The page has inline styles on white, so it needs one light picture.
  */
 export function configImageSingle(slot: ImageSlot, tone: "light" | "dark" = "light"): string | null {
   const pair = configImagePair(slot);
@@ -66,11 +41,9 @@ export function configImageSingle(slot: ImageSlot, tone: "light" | "dark" = "lig
 }
 
 /**
- * Умолчание слота — то, что показывает проект, которого ещё не настраивали.
- *
- * Нужно двери `/api/config-image/[slot]`: она обязана ответить картинкой даже
- * когда файл настроек нечитаем, иначе страница ошибки сама останется с битым
- * изображением.
+ * The default of a slot: what a project that is not set up yet shows.
+ * The door `/api/config-image/[slot]` needs it: it must answer with a picture even when the settings file cannot be read,
+ * or the error page itself gets a broken image.
  */
 export function defaultSlotImage(slot: ImageSlot, tone: "light" | "dark"): string | null {
   return DEFAULT_APP_CONFIG.images[`${slot}-${tone}` as RegularImageType] ?? null;

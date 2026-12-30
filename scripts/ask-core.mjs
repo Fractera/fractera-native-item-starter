@@ -1,24 +1,10 @@
-// ASK THE CORE (node step 548-18) AND ANSWER IT (548-20).
-//   npm run ask-core -- "<one question in English>"
-//   npm run reply-core -- "<the result of a task the core's main agent gave you, a few lines>"
-//   npm run tell-core -- [--alarm] "<words for the architect, in the person's language>"
-//   npm run reset   — your own context reset (core step 700): the letter to your next session is written and committed first
-//
-// The owner of the node, 2026-10-20: «одним из аналогов должен быть навык спросить ядро … i2i должен всегда оставаться резервным
-// источником данных в случае крайней необходимости именно ядро может рассказать о архитектуре глубже». The question wakes the
-// core's main agent (service `build`) through the core's door POST /api/agents/wake with the node key; it answers from the core's
-// instruction with `npm run task -- <this element> "Answer from the core to «<question>»: …"`, and the answer comes into this
-// agent's input. If the main agent has a Telegram bot, the node first asks the person whether to turn it on.
-// The way back (548-20, the owner: «агент ядра мог управлять включением агентов элементов и их выключением», no taps): a check the
-// main agent gives comes under its lead (supervision) — `--reply` only saves the result into this element's data
-// (`SERVICE_DATA_DIR/core-report.json`); the element's usual «done» wakes the main agent with no question, and it reads the result
-// with `npm run state` and tells the architect.
-// Words for the architect (node step 636; the owner, 2026-11-03: a first contact always goes only through the orchestrator agent — «у
-// меня тут будильник сработал кстати говоря если ты общаешься с кем-то можешь сказать бла-бла-бла»): `tell-core` wakes the core's main
-// agent, and it passes the words to the person, naming this element (its skill answer-element). `--alarm` — your own clock woke you
-// for them: the node does not ask the person first (owner: «Не спрашивать»). Never another agent's bot or door.
-// 🔒 The core is reached on the machine's loopback, its port asked from the node (NODE_DOMAIN_FILE → logs/runtime.json), never
-// remembered: the public address of the core asks for a sign-in.
+// Talk to the core: `npm run ask-core -- "<question>"`, `reply-core -- "<task result>"`, `tell-core -- [--alarm] "<words>"`, and `npm run reset`.
+// A question or words wake the core's main agent (service `build`) through POST /api/agents/wake with the node key. The answer comes into your
+// input.
+// `--reply` only saves the result to `SERVICE_DATA_DIR/core-report.json`: the main agent that leads you reads it after your usual «done».
+// A first contact with a person goes only through the core's agent, never another agent's bot or door.
+// `--alarm`: your clock woke you, so the node does not ask the person first.
+// 🔒 The core is reached on loopback, its port from NODE_DOMAIN_FILE → logs/runtime.json: its public address asks for a sign-in.
 import '../lib/clock-here.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -63,11 +49,10 @@ const reply = process.argv.includes('--reply')
 const tell = process.argv.includes('--tell')
 const alarm = process.argv.includes('--alarm')
 
-// Core step 700 (the owner, 2026-11-08: «самопроизвольно сбросить контекст и с помощью функции пробудить себя прочитать переходной файл
-// … это действие должно жить … у каждого элемента»): the node counts your window and from 55 % tells you so; you decide. `--reset` asks
-// the core's door POST /api/agents/session { action: clear, continue: true } for THIS element: when your turn ends the bridge clears
-// the window and wakes your fresh session with `⟦node · context-reset …⟧` — it reads «## Letter to my next session» in
-// own/development/current-step.md first. Nobody is asked; write and commit the letter before you run it.
+// Reset your own context. The node counts your window and tells you from 55 %; you decide. Nobody is asked.
+// `--reset` calls POST /api/agents/session { action: clear, continue: true } for this element.
+// When your turn ends, the window is cleared and your new session wakes with `⟦node · context-reset …⟧`.
+// It first reads «## Letter to my next session» in own/development/current-step.md: write and commit the letter before you run this.
 if (process.argv.includes('--reset')) {
   const me = ownId()
   const at = coreUrl()
@@ -122,10 +107,9 @@ const key = env.SETTINGS_SECRET?.trim()
 if (!core) fail('the address of the core is unknown here (NODE_DOMAIN_FILE → logs/runtime.json)')
 if (!key) fail('no node key here (SETTINGS_SECRET in .env.local)')
 
-// The answer carries its question (548-20): it may come into a fresh session that never asked.
-// 552-4: the request opens with its process (the core's bridge routes by the first word); asking the core is building work, passing
-// words on is not (636).
-// Core step 699: the head of the node's message protocol (the core's `lib/agent-kit/node-line.cjs`, catalogue `NODE-LINES.md`) —
+// The answer carries its question: it may come into a fresh session that never asked.
+// The request opens with its process (the core's bridge routes by the first word): asking the core is building work, passing words on is not.
+// Then comes the head of the node's message protocol (the core's `lib/agent-kit/node-line.cjs`, catalogue `NODE-LINES.md`):
 // `⟦node · <kind> · <this element> · HH:MM⟧`, right after the process word the bridge reads first.
 const nodeHead = (kind, element) => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `⟦node · ${kind} · ${element} · ${p(d.getHours())}:${p(d.getMinutes())}⟧ ` }
 const text = tell

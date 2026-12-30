@@ -1,27 +1,7 @@
-// Стартовые иконки приложения (шаг 504, заказ владельца 2026-08-13).
-// Запуск: npm run icons:default
-//
-// ЗАЧЕМ. Манифест без иконок означает одно: приложение НЕЛЬЗЯ УСТАНОВИТЬ. Свежий
-// проект приезжал именно таким — вся работа по PWA была сделана, а телефон
-// предложить установку не мог, потому что владелец ещё не загрузил логотип.
-// Замер на живом сайте: `иконок=0`.
-//
-// 🔒 ЗНАК FRACTERA, А НЕ НЕЙТРАЛЬНАЯ ФИГУРА (владелец 2026-08-15; прежнее
-// правило «заглушка, а не логотип» ОТМЕНЕНО — не воскрешать).
-//
-// Здесь рисовался абстрактный геометрический значок в фиолетовом и бирюзовом.
-// Довод был: «поставить проекту чужой логотип хуже пустоты». Для чужого логотипа
-// он верен и остаётся в силе — но знак Fractera не чужой ни нам, ни владельцу
-// шаблона. Абстрактная фигура во вкладке браузера не принадлежала никому, и
-// владелец справедливо назвал её чужеродной.
-//
-// Загрузил владелец своё изображение — панель нарежет из него полный набор, и
-// `iconSet` перекроет эти файлы: они нужны ровно до этого момента.
-//
-// MASKABLE — ОТДЕЛЬНЫЙ ФАЙЛ, А НЕ ТОТ ЖЕ САМЫЙ. Android обрезает значок под форму
-// своей оболочки (круг, скруглённый квадрат, каплю), и по спецификации рисунок
-// обязан умещаться в безопасную зону — центральные 80% полотна. Обычная иконка,
-// объявленная maskable, теряет края.
+// Default icons of the app: npm run icons:default. A manifest with no icons means the app cannot be installed (measured: 0 icons on a live site).
+// 🔒 The icons show the Fractera mark, on purpose: an abstract figure in the browser tab belongs to nobody. Do not bring back a placeholder.
+// They are needed only until the owner uploads an own image: then the set in `iconSet` overrides these files.
+// Maskable is a separate file: Android crops the icon to its shell's shape, so the drawing must fit the safe zone, the central 80% of the canvas.
 
 import fs from 'node:fs'
 import fs2 from 'node:fs/promises'
@@ -31,26 +11,19 @@ import sharp from 'sharp'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const OUT = path.join(ROOT, 'public', 'icons')
 
-// Цвета заставок iOS: поле, на котором показывается знак при запуске приложения.
+// Colours of the drawn mark and its background on the iOS splash screens.
 const BG = '#0b0f19'
 const FG = '#7c6cf0'
 const FG2 = '#22d3ee'
 
-// Знак лежит в `assets/brand/fractera-mark.png` — вне `public/`, потому что это
-// материал для сборки, а не файл для раздачи.
+// The mark is in `assets/brand/fractera-mark.png`, outside `public/`: it is material for the build, not a file to serve.
 const BRAND_MARK = path.join(ROOT, 'assets', 'brand', 'fractera-mark.png')
 
 /**
- * Иконка из знака проекта.
- *
- * 🔒 MASKABLE ПОЛУЧАЕТ ПОЛЕ, А ОБЫЧНАЯ — НЕТ. Android обрезает значок под форму
- * своей оболочки, и по спецификации рисунок обязан умещаться в безопасную зону —
- * центральные 80% полотна. Одна и та же картинка в обеих ролях теряет края там и
- * выглядит мелкой здесь.
- *
- * Подложка берётся из самого знака: он нарисован белым по непрозрачному чёрному,
- * поэтому поле вокруг заливается тем же чёрным — иначе на светлой теме браузера
- * вокруг значка появилась бы белая рамка неизвестного происхождения.
+ * An icon made from the project's mark.
+ * 🔒 Maskable gets a wider margin: Android crops the icon to its shell's shape, so the drawing must fit the central 80% of the canvas.
+ * One picture for both roles loses its edges as maskable and looks small as an ordinary icon.
+ * The background is black like the mark's own (white on opaque black): otherwise a light browser theme shows a white frame around the icon.
  */
 async function markFromBrand(size, inset, rounded) {
   const pad = Math.round(size * inset)
@@ -67,8 +40,7 @@ async function markFromBrand(size, inset, rounded) {
 
   if (!rounded) return canvas.toBuffer()
 
-  // Скругление — маской: прямоугольник со скруглёнными углами поверх готового
-  // полотна. Рисовать его в исходном SVG нельзя, знак уже растровый.
+  // Corners are rounded with a mask over the finished canvas: the mark is already a raster, so they cannot be drawn in a source SVG.
   const mask = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${r}" fill="#fff"/></svg>`,
   )
@@ -78,11 +50,7 @@ async function markFromBrand(size, inset, rounded) {
     .toBuffer()
 }
 
-/**
- * Рисованный знак для ЗАСТАВОК iOS. Иконки его больше не используют — они идут
- * из марки проекта; здесь он остался потому, что на полноэкранной заставке нужна
- * крупная фигура на однотонном поле, и знак в этой роли не пробовался.
- */
+/** A drawn mark for the iOS splash screens only, icons use the project's mark. A full screen needs a large figure on a plain field. */
 function markSvg(size, inset, rounded) {
   const pad = Math.round(size * inset)
   const inner = size - pad * 2
@@ -105,7 +73,7 @@ function markSvg(size, inset, rounded) {
 const TARGETS = [
   { file: 'icon-192.png', size: 192, inset: 0.06, rounded: true },
   { file: 'icon-512.png', size: 512, inset: 0.06, rounded: true },
-  // Безопасная зона: рисунок внутри центральных 80%, подложка на всё полотно.
+  // Safe zone: the drawing stays inside the central 80%, the background fills the whole canvas.
   { file: 'icon-512-maskable.png', size: 512, inset: 0.14, rounded: false },
   { file: 'apple-touch-icon.png', size: 180, inset: 0.06, rounded: true },
   { file: 'favicon-32.png', size: 32, inset: 0.04, rounded: true },
@@ -118,19 +86,13 @@ const made = []
 for (const t of TARGETS) {
   const out = path.join(OUT, t.file)
   await fs2.writeFile(out, await markFromBrand(t.size, t.inset, t.rounded))
-  made.push(`${t.file} (${fs.statSync(out).size} байт)`)
+  made.push(`${t.file} (bytes: ${fs.statSync(out).size})`)
 }
 
-// ── Заставки iOS ────────────────────────────────────────────────────────────
-//
-// ЗАЧЕМ. Приложение, установленное на iPhone, показывает при запуске картинку
-// `apple-touch-startup-image`. Её нет — Safari рисует БЕЛЫЙ ЭКРАН, и на тёмной
-// теме запуск выглядит как вспышка и поломка. Android берёт цвет фона из
-// манифеста и в картинке не нуждается; iOS требует растр под КАЖДОЕ разрешение —
-// именно поэтому этот пункт обычно и не делают.
-//
-// Размеры — устройства, а не абстрактные числа: те, что реально в руках у людей.
-// Для каждого нужны портрет и альбом, поэтому файлов вдвое больше строк.
+// iOS splash screens. An app installed on an iPhone shows `apple-touch-startup-image` at launch.
+// Without it Safari draws a white screen, and on a dark theme the launch looks like a flash and a failure.
+// Android takes the background colour from the manifest. iOS needs a raster for each resolution.
+// The sizes are those of real devices. Each needs portrait and landscape, so there are twice as many files as rows.
 const SPLASH = [
   { w: 1290, h: 2796, name: 'iphone-15-pro-max' },
   { w: 1179, h: 2556, name: 'iphone-15' },
@@ -146,7 +108,7 @@ const SPLASH = [
 const SPLASH_OUT = path.join(ROOT, 'public', 'splash')
 fs.mkdirSync(SPLASH_OUT, { recursive: true })
 
-/** Знак по центру полотна устройства: доля от МЕНЬШЕЙ стороны, иначе на альбомной ориентации он растянется. */
+/** The mark in the centre, sized by the smaller side: otherwise it stretches in landscape. */
 async function splash(w, h, file) {
   const mark = Math.round(Math.min(w, h) * 0.28)
   await sharp({ create: { width: w, height: h, channels: 4, background: BG } })
@@ -165,9 +127,9 @@ const splashes = []
 for (const s of SPLASH) {
   await splash(s.w, s.h, `${s.name}-portrait.png`)
   await splash(s.h, s.w, `${s.name}-landscape.png`)
-  splashes.push(`${s.name} (${s.w}×${s.h} и наоборот)`)
+  splashes.push(`${s.name} (${s.w}×${s.h} and the reverse)`)
 }
 
-console.log(`стартовые иконки записаны в public/icons:\n  ${made.join('\n  ')}`)
-console.log(`\nзаставки iOS записаны в public/splash (${splashes.length * 2} файла):\n  ${splashes.join('\n  ')}`)
+console.log(`start icons written to public/icons:\n  ${made.join('\n  ')}`)
+console.log(`\niOS splash screens written to public/splash (files: ${splashes.length * 2}):\n  ${splashes.join('\n  ')}`)
 console.log('\n===ICONS_OK===')

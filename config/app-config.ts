@@ -7,15 +7,12 @@ import { validateConfig } from "./config-validate";
 import { projectSettingsPatch } from "@/lib/project-settings";
 import { ownSiteUrl } from "@/lib/own-site";
 
-// Server-only loader for the live site config. The config is a REAL JSON file on disk
-// (APP-CONFIG/app-config.json at the project working dir = /opt/fractera/app), edited via
-// Admin -> Site Settings. It is read fresh per request (deduped within one render by React
-// cache()), so a save shows up on the next page load — no rebuild, no NEXT_PUBLIC bake-in.
-// Same source-of-truth-on-disk pattern as glossary-file.ts / crud-docs (steps 107-112).
+// Server-only loader for the live site config. The element's own file is APP-CONFIG/app-config.json in the project working directory.
+// The config is read fresh per request (React cache() reads it once within one render), so a save shows up on the next page load:
+// no rebuild, no NEXT_PUBLIC bake-in.
 //
-// NEVER import this from a client component (it uses fs). Client code receives config
-// values as props from a server component; the pure types/defaults live in
-// app-config.defaults.ts which IS client-safe.
+// Never import this from a client component (it uses fs). Client code receives config values as props from a server component.
+// The pure types and defaults live in app-config.defaults.ts, which is safe for the client.
 
 const CONFIG_PATH =
   process.env.APP_CONFIG_PATH ?? join(process.cwd(), "APP-CONFIG", "app-config.json");
@@ -34,41 +31,12 @@ function deepMerge<T>(base: T, over: unknown): T {
   return out as T;
 }
 
-// 🪦 CANCELLED 2026-08-28 BY THE OWNER'S DECISION — read the law below, it is still
-// worth knowing, but it is no longer in force.
+// 🔒 This module only reads the config and never writes it.
+// A writer of this file must take a patch, not a whole config, read the disk at the moment of writing and rename a temporary file into place.
+// Then a save cannot overwrite a branch that it never sent.
 //
-// The owner moved the application settings out of the control panel and into the
-// project itself ("I want the App CONFIG tab moved into the footer of the site on
-// 3000"), and chose, out of two paths, the one where the slot writes the file
-// ITSELF rather than forwarding the save to the panel. So there are now TWO
-// writers of this file, and the defect the law below was written against is real
-// again.
-//
-// It is paid for by construction, not by hope: the writer lives in exactly one
-// place — `lib/architect/app-config-writer.ts` — it accepts a PATCH rather than a
-// whole config, reads the disk at the moment of writing and renames a temporary
-// file into place. A page cannot overwrite a branch it never sent, so foreign
-// branches are safe even when nobody remembers they exist.
-//
-// 🔒 WHAT SURVIVES THE CANCELLATION: this MODULE still only reads. Nothing here
-// writes the file, and a second writer inside the read path would be the very
-// thing the old law forbade.
-//
-// 🪦 THE CANCELLED LAW, kept verbatim so the next session does not resurrect it
-// from memory as news:
-//
-// 🔒 THIS LAYER ONLY READS THE CONFIG. IT NEVER WRITES IT. (revision 2026-08-09)
-//
-// The single source of truth is the control panel (:3002 → api/config/site). It owns
-// the file; the app renders from it. Before this revision a helper here created the
-// file from the shipped defaults on first read, which meant the product layer could
-// author configuration too — two writers, and the panel would no longer be the one
-// answer to "what is this app called".
-//
-// A missing file is not a problem to fix: it means the owner has not saved settings
-// yet, and the committed defaults are exactly what the app should serve until they do.
-// Creating it here would also turn code defaults into "the owner's saved settings" the
-// moment anyone rendered a page.
+// A missing file is not a problem to fix: the owner has not saved settings yet, and the app serves the defaults from the code.
+// ✗ Do not create the file on read: code defaults would become "the owner's saved settings" the moment anyone renders a page.
 
 // Keep fields that feed `new URL(...)` valid so a blank value can never 500 a render.
 function normalize(cfg: AppConfig): AppConfig {
@@ -79,10 +47,8 @@ function normalize(cfg: AppConfig): AppConfig {
   }
   if (!cfg.lang) cfg.lang = DEFAULT_APP_CONFIG.lang;
 
-  // Валюта приходит из панели свободным текстом, а `Intl.NumberFormat` на коде не
-  // формата ISO-4217 БРОСАЕТ исключение — то есть владелец, напечатавший
-  // «доллары», уронил бы каждую страницу с ценой. Тот же случай, что и с адресом
-  // выше: непригодное значение заменяется рабочим, а не доводится до рендера.
+  // The currency is free text, and `Intl.NumberFormat` throws on a code that is not ISO-4217: the word "dollars" would break every page
+  // with a price. As with the address above, an unusable value is replaced by a working one before the render.
   const cur = cfg.commerce?.currency;
   if (typeof cur !== "string" || !/^[A-Za-z]{3}$/.test(cur)) {
     cfg.commerce = { ...cfg.commerce, currency: DEFAULT_APP_CONFIG.commerce.currency };
@@ -92,22 +58,16 @@ function normalize(cfg: AppConfig): AppConfig {
   return cfg;
 }
 
-// Read + merge the live config. Cached per request render pass; fresh across requests.
-//
-// Порядок трёх шагов значим. `deepMerge` даёт ПОЛНЫЙ объект (файл несёт только
-// изменённые ключи), `validateConfig` лечит значения не того типа их умолчаниями —
-// по одному ключу, не файлом целиком, — и лишь потом `normalize` доводит поля,
-// которые обязаны быть пригодны для `new URL` и `Intl.NumberFormat`.
-//
-// Ветка `i18n` в типе не объявлена и живёт в файле — её сохраняет `loose` у схемы:
-// незнакомый ключ проходит как есть, потому что панель бывает новее слота.
+// The order matters. `deepMerge` gives a full object (the file holds only the changed keys). `validateConfig` replaces each value of a wrong type
+// with its default, key by key. `normalize` then fixes the fields that `new URL` and `Intl.NumberFormat` need.
+// The `i18n` branch is not in the type: `loose` in the schema keeps it, as any unknown key, since the writer of the file may be newer than the slot.
 export const getAppConfig = cache((): AppConfig => {
   try {
-    // 299-6: решения владельца — из последней копии элемента «Настройки проекта»; копии нет — свой файл (посев).
+    // The owner's choices come from the latest copy of the "Project settings" element. With no copy, the element's own file is the seed.
     const own = projectSettingsPatch("app") ?? JSON.parse(readFileSync(CONFIG_PATH, "utf8"));
     const merged = deepMerge(DEFAULT_APP_CONFIG, own);
     const cfg = normalize(validateConfig(appConfigSchema, merged, DEFAULT_APP_CONFIG, "APP-CONFIG"));
-    // 324-5: главный адрес, выданный узлом этому элементу, сильнее `url` проекта — canonical, sitemap, hreflang, og.
+    // The main address that the node gave this element wins over the project's `url`: canonical, sitemap, og.
     const mainAddress = ownSiteUrl();
     return mainAddress ? { ...cfg, url: mainAddress, seo: { ...cfg.seo, canonicalBase: mainAddress } } : cfg;
   } catch {
@@ -119,23 +79,7 @@ export function getConfigPath(): string {
   return CONFIG_PATH;
 }
 
-// ── Значения настроек НА ЯЗЫК (шаг 501, 2026-08-09) ───────────────────────────
-//
-// ДЕФЕКТ, который это лечит: `generateMetadata` строила заголовок и описание из
-// `config.name` / `config.description` и даже не принимала язык. При
-// `NEXT_PUBLIC_SUPPORTED_LANGUAGES=en,es` испанская страница получала АНГЛИЙСКУЮ
-// мету. Для поиска это хуже отсутствия перевода: страница объявляет себя
-// англоязычной, будучи испанской.
-//
-// ФОРМА ХРАНЕНИЯ. Основное значение остаётся тем же ключом, переводы лежат рядом:
-//   { "name": "Fractera", "i18n": { "name": { "es": "Fractera ES" } } }
-// Поэтому старые конфиги читаются без миграции, а код, который берёт `config.name`
-// и про языки не знает, продолжает работать.
-//
-// Языковыми являются ровно пять полей — их правит панель управления: `name`,
-// `description`, `seo.titleTemplate`, `seo.keywords`, `og.siteName`. Остальное от
-// языка не зависит (логотип, цвета, координаты, идентификаторы), и перевод им не
-// нужен.
+// A project setting can also have an English value under `i18n.<path>.en`. `englishValue` takes it first.
 
 type Cells = Record<string, Record<string, string>>;
 

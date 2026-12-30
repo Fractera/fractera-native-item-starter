@@ -1,43 +1,28 @@
-// 🔒 КАТАЛОГ ПЕРЕЕХАЛ ИЗ ПАНЕЛИ В ПРОЕКТ ДОСЛОВНО (39-2, 2026-08-29). Ни одна
-// запись не изменена: это ДАННЫЕ о шрифтах, а не поверхность панели, и переписать
-// их при переносе значило бы завести второй, расходящийся каталог. Оригинал
-// (`bridges/app/lib/design/font-catalogue.ts`) уходит вместе с группой «Дизайн» в
-// подшаге 39-6 — двух копий не останется.
+// The font catalogue: data about the fonts the project can use.
 
-// КАТАЛОГ ШРИФТОВ — откуда они берутся, где живут и как подключаются.
-//
-// 🔒 ПОЧЕМУ СПИСОК, А НЕ ПОЛЕ ВВОДА. Имя шрифта, набранное руками, ломается
-// тремя способами сразу, и все три тихие: опечатка («Playfair Dispaly») даёт
-// молчаливый откат на системный шрифт; шрифт без кириллицы превращает русскую
-// страницу в набор прямоугольников; адрес подключения, забытый рядом с именем,
-// оставляет `font-family` без самого файла. Список снимает все три: у каждой
-// записи есть проверенный адрес и честно указанные алфавиты.
-//
-// 🔒 ОТКУДА ФАЙЛЫ (шаг 315, 2026-09-26). Семейства — с Google Fonts (`fonts.google.com`), все под свободной
-// лицензией OFL или Apache, но файлы отдаёт САМ УЗЕЛ: пакеты `@fontsource*` ставятся вместе со службой, скрипт
-// `scripts/local-fonts.mjs` кладёт их в `public/fonts/` перед сборкой, `import` записи — адрес на своём сервере.
-// Прежде шрифт приезжал с раздачи Google, и без интернета страница рисовалась системным шрифтом — слово
-// владельца: «critical error». Заодно адрес посетителя больше не уходит Google (GDPR, LG München I, 3 O 17493/20).
-// Таблица файлов — `lib/design/local-fonts.json`; семейство здесь и там обязано совпадать буквально.
+// The font catalogue: where the fonts come from, where they live and how they are connected.
+// 🔒 A list, not an input field: a typed name fails silently with a typo, a missing alphabet or a forgotten file address.
+// 🔒 The families come from Google Fonts (OFL or Apache), but the node serves the files itself, so pages keep their fonts without internet.
+// The visitor's address does not go to Google (GDPR, LG München I, 3 O 17493/20). `scripts/local-fonts.mjs` fills `public/fonts/` before a build.
+// The file table is `lib/design/local-fonts.json`: a family name here and there must match letter by letter.
 
 export type FontAlphabet = "latin" | "cyrillic" | "greek" | "arabic" | "cjk";
 
 export type FontEntry = {
-  /** Имя семейства — уезжает в `font-family` как есть. */
+  /** Family name, goes into `font-family` as it is. */
   family: string;
-  /** Адрес таблицы стилей на своём сервере (`/fonts/<slug>.css`). Пусто = системный шрифт, ничего не загружается. */
+  /** Stylesheet address on our own server (`/fonts/<slug>.css`). Empty = system font, nothing is loaded. */
   import?: string;
-  /** Какие алфавиты покрывает. */
+  /** Which alphabets the font covers. */
   alphabets: FontAlphabet[];
-  /** Характер: для чего этот шрифт уместен. */
+  /** Character: what this font suits. */
   kind: "sans" | "serif" | "mono";
 };
 
 /**
- * 🔒 СИСТЕМНЫЙ НАБОР — ПЕРВЫЙ И БЕЗ ЗАГРУЗКИ. Он берёт шрифт, уже стоящий на
- * устройстве: ничего не скачивается, ничего не уходит наружу, текст виден в
- * первый же кадр. Для большинства проектов это лучший выбор, и он обязан стоять
- * первым — иначе список читается как «выберите, чем нагрузить страницу».
+ * 🔒 The system set comes first and loads nothing: it uses the font already on the device, sends nothing outside and shows text in the first
+ * frame.
+ * It is the best choice for most projects. Placed lower, the list would read as "choose what to load the page with".
  */
 export const SYSTEM_STACK: Record<FontEntry["kind"], string> = {
   sans: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -48,30 +33,30 @@ export const SYSTEM_STACK: Record<FontEntry["kind"], string> = {
 const local = (slug: string) => `/fonts/${slug}.css`;
 
 export const FONT_CATALOGUE: FontEntry[] = [
-  // ── Без загрузки ───────────────────────────────────────────────────────────
+  // ── No loading ───────────────────────────────────────────────────────────
   { family: SYSTEM_STACK.sans, alphabets: ["latin", "cyrillic", "greek"], kind: "sans" },
   { family: SYSTEM_STACK.serif, alphabets: ["latin", "cyrillic", "greek"], kind: "serif" },
   { family: SYSTEM_STACK.mono, alphabets: ["latin", "cyrillic"], kind: "mono" },
 
-  // ── Без засечек ────────────────────────────────────────────────────────────
+  // ── Sans serif ───────────────────────────────────────────────────────────
   { family: "Inter", import: local("inter"), alphabets: ["latin", "cyrillic", "greek"], kind: "sans" },
   { family: "Manrope", import: local("manrope"), alphabets: ["latin", "cyrillic", "greek"], kind: "sans" },
   { family: "Montserrat", import: local("montserrat"), alphabets: ["latin", "cyrillic"], kind: "sans" },
   { family: "Rubik", import: local("rubik"), alphabets: ["latin", "cyrillic", "arabic"], kind: "sans" },
   { family: "Noto Sans", import: local("noto-sans"), alphabets: ["latin", "cyrillic", "greek"], kind: "sans" },
 
-  // ── С засечками ────────────────────────────────────────────────────────────
+  // ── Serif ────────────────────────────────────────────────────────────────
   { family: "Playfair Display", import: local("playfair-display"), alphabets: ["latin", "cyrillic"], kind: "serif" },
   { family: "Merriweather", import: local("merriweather"), alphabets: ["latin", "cyrillic"], kind: "serif" },
   { family: "Lora", import: local("lora"), alphabets: ["latin", "cyrillic"], kind: "serif" },
   { family: "Source Serif 4", import: local("source-serif-4"), alphabets: ["latin", "cyrillic", "greek"], kind: "serif" },
 
-  // ── Моноширинные ───────────────────────────────────────────────────────────
+  // ── Monospace ────────────────────────────────────────────────────────────
   { family: "JetBrains Mono", import: local("jetbrains-mono"), alphabets: ["latin", "cyrillic", "greek"], kind: "mono" },
   { family: "IBM Plex Mono", import: local("ibm-plex-mono"), alphabets: ["latin", "cyrillic"], kind: "mono" },
 ];
 
-/** Системный ли это вариант — то есть без загрузки и без обращения наружу. */
+/** Is it a system option, with no loading and no requests outside? */
 export function isSystemFont(family: string): boolean {
   return Object.values(SYSTEM_STACK).includes(family);
 }

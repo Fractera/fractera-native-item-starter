@@ -1,7 +1,7 @@
-import { authUrl as nodeAuthUrl } from "@/lib/microservices/urls"
+import { authUrl as nodeAuthUrl } from "@/lib/node-services"
 
-// БИЛЕТ ЕДИНОГО ВХОДА (узел, шаг 328-3). Кука элемента на его собственном адресе; кто за ней — знает только центр входа
-// узла, и спрашивается он по петле машины на каждый запрос (выход в центре гасит билет на всех доменах сразу).
+// The single sign-on ticket: the element's cookie on its own address. Only the node's login center knows who is behind it.
+// It is asked over the machine's loopback on every request: a logout at the center kills the ticket on all domains at once.
 export const TICKET_COOKIE = "fractera-ticket"
 
 export type TicketWho = { userId: string; email: string | null; roles: string[] }

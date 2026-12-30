@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// СООБЩЕНИЕ В TELEGRAM БОТА ЭЛЕМЕНТА (шаг 465; владелец 2026-10-12 на вопрос о почте: «to telegram»).
-// Бот элемента — `SERVICE_DATA_DIR/channel/telegram`: `.env` с `TELEGRAM_BOT_TOKEN`, `access.json` с `allowFrom` (ту же папку
-// читает визитка `app/.well-known/agent-card.json` и ядро). Отправка `sendMessage` опросу плагина каналов (`getUpdates`) не
-// мешает (закон 408-5). Токен никуда не выходит, кроме api.telegram.org.
+// A message from the element's Telegram bot, kept in `SERVICE_DATA_DIR/channel/telegram`: `.env` with `TELEGRAM_BOT_TOKEN`,
+// `access.json` with `allowFrom`. The element's agent card and the core read the same folder.
+// `sendMessage` does not disturb the `getUpdates` polling of the channels plugin. The token goes nowhere except api.telegram.org.
 
 const dir = () => {
   const d = process.env.SERVICE_DATA_DIR?.trim()
@@ -33,14 +32,14 @@ function allowed(): string[] {
   }
 }
 
-/** Язык человека бота — как у ядра (411): `person.json`, иначе кириллица системных текстов → ru, иначе en. */
+/** The language of the bot's person: `person.json` in the bot's folder, else Cyrillic in its `messages.json` means ru, else en. */
 export function personLang(): "ru" | "en" {
   const d = dir()
   if (!d) return "en"
   try {
     const p = JSON.parse(readFileSync(join(d, "person.json"), "utf8")) as { lang?: unknown }
     if (typeof p.lang === "string") return p.lang.startsWith("ru") ? "ru" : "en"
-  } catch { /* нет файла */ }
+  } catch { /* no file */ }
   try {
     return /[а-яё]/i.test(readFileSync(join(d, "messages.json"), "utf8")) ? "ru" : "en"
   } catch {
@@ -48,7 +47,7 @@ export function personLang(): "ru" | "en" {
   }
 }
 
-/** Отправить текст каждому допущенному. Ответ — для журнала запусков. */
+/** Send the text to every allowed chat. The answer goes to the run log. */
 export async function sendToOwner(text: string): Promise<{ ok: boolean; detail: string }> {
   const t = token()
   const to = allowed()

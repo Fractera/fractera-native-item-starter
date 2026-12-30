@@ -1,6 +1,6 @@
-// THIS ELEMENT SENDS ITS OWN FOLDER TO ITS GITHUB REPOSITORY (core step 861-6; lidt5 via Roma 2026-11-27: the push after a Telegram task
-// waited for the main agent at the boundary and timed out). The core's door `/api/node/github-push` with this element's OWN key
-// (SETTINGS_SECRET, sent as X-Node-Key): its own repository only. The node commits what is left uncommitted, as the «Push» button does.
+// THIS ELEMENT SENDS ITS OWN FOLDER TO ITS GITHUB REPOSITORY, without waiting for the main agent of the node.
+// It calls the core's door `/api/node/github-push` with this element's own key (SETTINGS_SECRET, sent as X-Node-Key).
+// The key reaches its own repository only. The node commits what is left uncommitted, as the «Push» button does.
 //
 //   npm run github:self      prints ===GITHUB_PUSH_OK=== or ===GITHUB_PUSH_FAILED=== <reason>
 import { readFileSync } from 'node:fs'

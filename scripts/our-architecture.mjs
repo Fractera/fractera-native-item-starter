@@ -1,12 +1,11 @@
-// THE RULE «OUR ARCHITECTURE, NEVER THEIRS» — its one source (node steps 590-2, 590-3). The owner of the node, 2026-10-23: «это должно быть
-// прописано на уровне каждого документа как правило которые нельзя отменить». The words are the same in every template and in root;
-// a study happens in the study pass of a custom element (node step 594); `scripts/check-architecture-rule.mjs` refuses a build when a document of the path from a study to
-// code lost it or changed it — each document carries it word for word under the line <!-- RULE: our-architecture -->. Change the words
-// here only by the owner's decision, and every document with them.
+// The one source of the rule "our architecture, never theirs". Every template and root use the same words. The owner made it non-cancellable.
+// Each document on the path from a study to code carries it word for word under the line <!-- RULE: our-architecture -->.
+// A study happens in the study pass of a custom element. `scripts/check-architecture-rule.mjs` refuses a build if a document lost or changed it.
+// 🔒 Change the words here only by the owner's decision, and change every document with them.
 export const OUR_ARCHITECTURE =
-  '🔒 Our architecture, never theirs — non-cancellable (owner of the node, 2026-10-23: «категорически запрещено в процессе проектирования ' +
-  'переносить не оптимизированную механику в наш проект … элементы интерфейса и бизнес логики мы пере используем а техническую ' +
-  'архитектуру сохраняем собственную»). From a product studied by reverse engineering, screenshots or knowledge we take its interface ' +
+  '🔒 Our architecture, never theirs — non-cancellable (owner of the node: “it is strictly forbidden, during design, ' +
+  'to carry mechanics that are not optimized into our project … we reuse the interface elements and the business logic, and the technical ' +
+  'architecture stays our own”). From a product studied by reverse engineering, screenshots or knowledge we take its interface ' +
   'elements and its business logic — never its technical architecture. Pages stay static and readable without JavaScript, with the least ' +
   'load on the server and the database; an endless feed becomes pages with server search. Whatever the studied product does without ' +
   'search optimization, without static pages or with heavy load, we solve our own native way. Everything a study holds about a studied ' +

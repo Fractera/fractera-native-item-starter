@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/ (core step 1038). Run by the prebuild and by hand after any change of a tool, an engine or a version:
+// WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/. Run by the prebuild and by hand after a change of a tool, engine or version:
 //   npm run own                                 own/index.mjs (the static map of the server), the two registries, the tools and the keys in the element's card
 //   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md with today's versions of the tools: what, why, the proof, the way back are written by you
 //                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
-// 🔒 A changed tool keeps no old version: its folder is held against the last page of versions, where its number was frozen.
+// 🔒 A changed tool cannot keep its old number: its folder is compared with what own/versions/registry.json froze for the last version.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -79,7 +79,7 @@ function version(number, title) {
   if (last && !draft && newer(number, last) <= 0) throw new Error(`the last version is ${last}: the next one is larger`)
   const tools = own.groups.flatMap((g) => g.tools.map((t) => [`${g.name}/${t.name}`, { version: t.sheet.version, hash: t.hash }])), before = frozen()[(draft ? own.versions[1] : own.versions[0])?.version] ?? {}
   const fresh = tools.filter(([full, t]) => before[full]?.version !== t.version).map(([full, t]) => `${full} ${t.version}`)
-  // @node — the day a version was written, no person's hour
+  // @node — the day a version is written, as a UTC date: no person's time zone is involved
   const page = `---\nversion: ${number}\ndate: ${new Date().toISOString().slice(0, 10)}\ntitle: ${title}\ntools: ${fresh.join(', ')}\n---\n\n## What\n\n\n## Why\n\n\n## Proof\n\n\n## The way back\n\n`
   const file = `own/versions/${number}.md`
   if (existsSync(join(ROOT, file))) put(file, read(file).replace(/\r\n/g, '\n').replace(/^title: .*$/m, `title: ${title}`).replace(/^tools: .*$/m, `tools: ${fresh.join(', ')}`))

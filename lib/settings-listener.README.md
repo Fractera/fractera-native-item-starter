@@ -1,7 +1,6 @@
 # Settings listener — a CONFIG change reaches this site without a restart
 
-Step 306 of the node (owner, 2026-09-26: «строим уведомление от CONFIG»). Portable: any service of the node that lives by
-the project settings takes the same three pieces.
+Any element that lives by the settings of the project takes the same three pieces.
 
 ## What it gives
 

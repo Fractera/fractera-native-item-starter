@@ -1,5 +1,5 @@
 {
-  "_": "Node contract of this element (step 417): what the node needs to install, run and manage it. Read by the node core only; never served to the outside. The public description is OWN-SERVICE-PROPS/.",
+  "_": "What the node needs to install, run and manage this element. Only the core reads it, it is never served outside. What the element tells about itself is in OWN-SERVICE-PROPS/.",
   "kind": "microservice",
   "entry": "global",
   "port": {
@@ -46,8 +46,8 @@
     "Reads its own name from this passport at start (lib/own-id.ts); no name of the element is written in its code."
   ],
   "languages": {
-    "count": 2,
-    "note": "en is the base, ru the translation; the set is this site's own setting (NEXT_PUBLIC_SUPPORTED_LANGUAGES, kind own)."
+    "count": 1,
+    "note": "English alone. A person reads this element through the elements that ask it, and they speak their language."
   },
   "license": "MIT"
 }

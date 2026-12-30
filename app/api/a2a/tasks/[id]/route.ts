@@ -8,10 +8,10 @@ import { logCall } from "@/lib/a2a/log"
 import { blockedReason, checkOutbound, checkOutboundData, loadPolicy, logGuard } from "@/lib/a2a/guard.mjs"
 import { elementRoot } from "@/lib/element-root"
 
-// ОТВЕТ АГЕНТА В ЗАДАЧУ A2A (шаг узла 409-2). Агент этого элемента, разбуженный задачей «только текст», кладёт сюда ответ:
-// POST `{ text, data?, failed? }` с ключом узла → задача `TASK_STATE_COMPLETED` (или `FAILED`), вызывающий забирает её
-// `GetTask`. Ответ уходит в журнал узла записью `TaskResult` — лента и Telegram показывают его ответом в той же беседе.
-// Только с этой машины: граница узла и ключ — как у конечной точки A2A.
+// The agent's answer to an A2A task. The agent of this element, woken by a "text only" task, puts its answer here:
+// POST `{ text, data?, failed? }` with the node key → the task becomes `TASK_STATE_COMPLETED` (or `FAILED`), the caller reads it by `GetTask`.
+// The answer goes to the node log as a `TaskResult` record: the feed and Telegram show it as a reply in the same conversation.
+// Only from this machine: the node boundary and the key, as at the A2A endpoint.
 export const dynamic = "force-dynamic"
 
 const HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" }
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
   let body: { text?: unknown; data?: unknown; failed?: unknown; state?: unknown }
   try { body = await req.json() } catch { return NextResponse.json({ ok: false, error: "invalid JSON" }, { status: 400, headers: HEADERS }) }
-  // 418-4: the node core watches the agent's terminal — a permission question on screen → INPUT_REQUIRED (the agent waits for its
+  // The node core watches the agent's terminal: a permission question on screen → INPUT_REQUIRED (the agent waits for its
   // person, not working), the question gone → WORKING. Only for a task still in progress; the answer below stays the only way to end it.
   if (body.state === "input-required" || body.state === "working") {
     if (task.status.state === "TASK_STATE_FAILED") return NextResponse.json({ ok: false, error: "task is already TASK_STATE_FAILED" }, { status: 409, headers: HEADERS })
@@ -46,8 +46,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       message: {
         messageId: newA2aId(), role: "ROLE_AGENT",
         parts: waiting
-          ? [{ text: "The agent is waiting for its person to allow an action in its terminal.", mediaType: "text/plain", metadata: { lang: "en" } }, { text: "Агент ждёт, пока человек разрешит действие в его терминале.", mediaType: "text/plain", metadata: { lang: "ru" } }]
-          : [{ text: "The agent is working on the task.", mediaType: "text/plain", metadata: { lang: "en" } }, { text: "Агент работает над задачей.", mediaType: "text/plain", metadata: { lang: "ru" } }],
+          ? [{ text: "The agent is waiting for its person to allow an action in its terminal.", mediaType: "text/plain", metadata: { lang: "en" } }, { text: "The agent is waiting for its person to allow an action in its terminal.", mediaType: "text/plain", metadata: { lang: "ru" } }]
+          : [{ text: "The agent is working on the task.", mediaType: "text/plain", metadata: { lang: "en" } }, { text: "The agent is working on the task.", mediaType: "text/plain", metadata: { lang: "ru" } }],
       },
     }
     saveTask(task)
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
   const text = typeof body.text === "string" ? body.text.trim().slice(0, 6000) : ""
   if (!text) return NextResponse.json({ ok: false, error: "text (the answer for the human) is required" }, { status: 400, headers: HEADERS })
-  // Outbound guard (step 419-2): the answer goes to another agent — a denied answer changes nothing in the task and the agent
+  // Outbound guard: the answer goes to another agent. A denied answer changes nothing in the task, and the agent
   // gets the rules by name to answer otherwise; masked parts go out as [hidden]. The log line carries no text.
   const policy = loadPolicy(elementRoot())
   const checkedText = checkOutbound(text, policy)

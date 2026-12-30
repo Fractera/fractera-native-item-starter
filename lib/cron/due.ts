@@ -3,42 +3,36 @@ import { join } from "node:path"
 import { zoneHere, zoneNow } from "../clock.mjs"
 import moment from "./moment.cjs"
 
-// РАСПИСАНИЕ ЭЛЕМЕНТА — ЧТЕНИЕ И «ПОРА ЛИ» (шаг 465). Час стоит в записи со своим поясом (`tz`, 1036-8), и когда она звонит, считает одно правило
-// на весь узел (`moment.cjs`) — то же, по которому этот календарь читает ядро.
-//
-// 🔒 465-4 (владелец 2026-10-12: «автоматизация рабочего процесса не должна приводить к сборке проекта … Только строительный
-// процесс должен приводить к сборке»). Два файла разной природы:
-// - `OWN-SERVICE-PROPS/CRON.json` (git) — что элемент УМЕЕТ: каталог событий (код) и `seed` — пример расписания для нового элемента.
-//   Меняется только строительным процессом.
-// - `data/cron.json` (вне git) — РАСПИСАНИЕ человека: `schedules`, `repeatsPaused`. Рабочий процесс: агент правит этот файл, и всё —
-//   ни кода, ни коммита, ни сборки; сервер читает его раз в минуту.
-// ✗ Оплачено: расписание лежало в git, а текст напоминания нельзя было вписать — агент на «напомни про день рождения» написал код,
-// коммит и попросил пересобрать элемент.
+// The element's schedule: reading it and "is it time". An entry keeps its zone (`tz`), and `moment.cjs` counts the moment, as in the core.
+// 🔒 A person's work with the schedule never leads to a build. Only construction work does.
+// `OWN-SERVICE-PROPS/CRON.json` (git): what the element can do, the event catalogue and `seed`, the example schedule of a new element.
+// `data/cron.json` (outside git): the person's `schedules` and `repeatsPaused`. The agent edits only this file, the server reads it every minute.
+// ✗ With the schedule in git, an agent asked for a birthday reminder wrote code, made a commit and asked for a rebuild of the element.
 
 export type CronRepeat = "once" | "daily" | "weekdays" | "weekly" | "monthly" | "yearly"
 export type CronEvent = { id: string; name: string; description: string }
-// `saidAt` — когда человек это сказал (ISO): третье время прежнего календаря (Telegram Desk, шаг 148-1), его видно в календаре ядра.
+// `saidAt`: when the person said it (ISO). It is seen in the core's calendar.
 export type CronSchedule = {
   id: string; event: string; name?: string; message?: string; saidAt?: string
   time: string; repeat: CronRepeat; start: string; until?: string; enabled: boolean
-  /** 1036-8 (`moment.cjs`): the zone the hour was said in; `at` — the moment itself, when it was said as a distance; `of` — the place whose clock it goes by. */
+  /** For `moment.cjs`. `tz`: the zone the hour was said in. `at`: the moment itself, if said as a distance. `of`: the place whose clock it goes by. */
   tz?: string; at?: string; of?: string
 }
 export type CronPlan = { repeatsPaused: boolean; events: CronEvent[]; schedules: CronSchedule[] }
 
-/** What an entry says in its minute: its words, or its name when it was kept with a name alone. What was taken into the calendar is never silent there (core step 1036-5). */
+/** What an entry says in its minute: its words, or its name when it was kept with a name alone. What is in the calendar is never silent. */
 export const wordsOf = (s: Pick<CronSchedule, "message" | "name">): string => s.message?.trim() || s.name?.trim() || ""
-/** Встроенное событие: отправить человеку текст `message` записи. Новое напоминание = запись, а не код. */
+/** Built-in event: send the person the `message` text of the entry. A new reminder is an entry, not code. */
 export const TELEGRAM_MESSAGE = "telegram-message"
-/** Встроенное событие (шаг узла 636): разбудить СВОЕГО агента с текстом `message` записи — `lib/cron/wake.ts`. */
+/** Built-in event: wake the element's own agent with the `message` text of the entry, see `lib/cron/wake.ts`. */
 export const AGENT_TASK = "agent-task"
-/** Встроенное событие (шаг узла 636-8): слова записи — в главный чат узла дверью ядра, без модели — `lib/cron/notice.ts`. */
+/** Built-in event: the entry's words go to the node's main chat by the core's door, no model, `lib/cron/notice.ts`. */
 export const NODE_NOTICE = "node-notice"
 
-// 636 (владелец узла 2026-11-03, «напомни мне через неделю про день рождения мамы»): `yearly` — день и месяц `start`.
+// `yearly` means the day and month of `start`.
 const REPEATS = new Set(["once", "daily", "weekdays", "weekly", "monthly", "yearly"])
 
-/** Папка элемента: собранный сервер делает chdir в свою сборку, поэтому сначала ELEMENT_DIR. */
+/** The element's folder: the built server does chdir into its build, so ELEMENT_DIR comes first. */
 export const elementDir = () => process.env.ELEMENT_DIR?.trim() || process.cwd()
 export const scheduleFile = () => join(elementDir(), "data", "cron.json")
 
@@ -47,9 +41,8 @@ const readJson = (file: string): Record<string, unknown> | null => {
 }
 
 /**
- * Нет расписания человека — создать его один раз из `seed` (первый старт элемента = «регистрация»). Зовётся при старте сервера.
- * 465-5 (владелец 2026-10-12: «Новому пользователю … одной автоматической задачей через 24 часа после регистрации»): запись засева
- * с `afterHours` становится разовой на «сейчас + N часов» — это сам момент (1036-8): часов на стене для него знать не нужно.
+ * If the person has no schedule, create it once from `seed` (the first start of the element is its "registration"). Called at server start.
+ * A seed entry with `afterHours` becomes a one-time entry at "now + N hours": that is the moment itself, so it needs no wall clock.
  */
 export function seedSchedule(now = new Date()): boolean {
   if (existsSync(scheduleFile())) return false
@@ -80,11 +73,14 @@ const pad = (n: number) => String(n).padStart(2, "0")
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 export const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
 
-/** Выключено ли: своё `enabled:false` или «все повторяющиеся выключены» (разовые всё равно срабатывают). */
+/** Is it off: its own `enabled:false`, or all repeats are paused (one-time entries still fire). */
 export const isOff = (plan: CronPlan, s: CronSchedule) => !s.enabled || (plan.repeatsPaused && s.repeat !== "once")
 
-/** Расписания, которым пора в эту минуту. An hour rings by the zone it was said in; what repeats — by the clock of the person once they have told it, until then by the zone it was made in; an hour with no zone beside it was
- *  written by the node's machine and stays by it. */
+/**
+ * The schedules that are due in this minute. An hour rings by the zone it was said in. What repeats goes by the person's clock once they have
+ * told it,
+ * and until then by the zone it was made in. An hour with no zone beside it was written by the node's machine and stays by it.
+ */
 export function dueAt(plan: CronPlan, minute: Date): CronSchedule[] {
   const { tz, from } = zoneHere(), clock = { zone: from === "person" ? tz : null, bare: process.env.TZ_GIVEN || tz }
   return plan.schedules.filter((s) => !isOff(plan, s) && moment.dueNow(moment.pin(s, clock), minute, tz))

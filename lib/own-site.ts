@@ -1,16 +1,13 @@
 import { readFileSync } from "fs"
 import { basename, join } from "path"
 
-// СВОЙ АДРЕС ЭЛЕМЕНТА (шаг 324-5, решение владельца 2026-09-28: «с каким доменом по умолчанию работать: … третьего уровня
-// либо … двух уровневый»). У проекта один `url` — адрес корня, и настройки проекта (CONFIG) раздают его всем; у элемента,
-// которому узел выдал свой главный адрес, он свой. Узел пишет его в папку данных элемента (`SERVICE_DATA_DIR/domain.json`,
-// поле `url`) при «Подключить» и при выборе главного адреса; элемент читает на каждый запрос — без пересборки, страницы
-// перерисовывает `revalidate`, которую узел зовёт в ответ на то же нажатие.
-// Нет файла или поля — элемент живёт настройками проекта, как раньше.
+// The element's own address. The node writes it to `SERVICE_DATA_DIR/domain.json`, field `url`, when the element gets its own main address.
+// The element reads it on every request, with no rebuild. No file or field: the address comes from `subdomainUrl`, else the project settings.
 
-/** Источник ядра своего узла (`https://architect.<зона>`) из файла домена узла, или `null` — узел без своего домена.
- *  324-6: элемент с собственным главным адресом живёт в чужой для ядра зоне; доверие к ядру — по этому точному адресу,
- *  а не по зоне. */
+/**
+ * The origin of the core of this node (`https://architect.<zone>`) from the node's domain file, or `null` for a node without its own domain.
+ * An element with its own main address lives in a zone foreign to the core, so it trusts the core by this exact address, not by the zone.
+ */
 export function nodeCoreOrigin(): string | null {
   const file = process.env.NODE_DOMAIN_FILE?.trim()
   if (!file) return null
@@ -22,11 +19,8 @@ export function nodeCoreOrigin(): string | null {
   }
 }
 
-// СВЯЗИ ЭЛЕМЕНТА С УЗЛОМ (шаг 324-7, решение владельца 2026-09-28: «новый раздел который отрубает синхронизацию проекта от
-// CONFIG, от блоков, от дизайна и позволяет проекту продолжить своё развитие абсолютно самостоятельно»). Переключатели — в
-// «Настройках» элемента у ядра; состояние узел пишет в `SERVICE_DATA_DIR/links.json` (`{ config }`).
-// Нет файла или ключа — связь включена, как было всегда. Выключенная: CONFIG — копия настроек проекта не ложится поверх
-// своих файлов и не забирается; Дизайн — оформление не забирается. «Блоки» узел выключает в `components.json` сам.
+// The element's links with the node. The core's "Settings" of the element switch them, the node writes `SERVICE_DATA_DIR/links.json` (`{ config }`).
+// No file or key: the link is on. CONFIG off: the copy of the project settings is not applied over the element's own files and is not fetched.
 export type LinkKind = "config"
 
 export function linkOn(kind: LinkKind): boolean {
@@ -39,11 +33,10 @@ export function linkOn(kind: LinkKind): boolean {
   }
 }
 
-// 🔒 394 (владелец 2026-10-05: «почини sitemap элемента roman, и не только этого, а потенциально каждого AGI ITEM»). Без
-// своего домена адресом элемента был `url` проекта — адрес КОРНЯ: карта сайта, robots, canonical и hreflang элемента на
-// `roman.<зона>` вели на `<зона>`. Теперь без `domain.json` адрес — поддомен элемента в зоне узла, то же правило, что у
-// узла (`app/api/node/preview-url`, 393): `<адрес>.<зона>`, адрес — `address.json` (переименование), иначе id = имя папки
-// данных. У узла нет своего домена — `null`, остаётся `url` проекта.
+// 🔒 Without `domain.json` the address is the element's subdomain in the node's zone, not the project `url`, which is the root's address.
+// ⚠ With the root's address, the sitemap, robots and canonical of an element on `shop.<zone>` point to `<zone>`.
+// The rule is the node's (`app/api/node/preview-url`): `<address>.<zone>`, where the address is from `address.json` (a rename), else the id.
+// The id is the name of the data folder. A node without its own domain gives `null`, and the project `url` stays.
 function subdomainUrl(dir: string): string | null {
   const file = process.env.NODE_DOMAIN_FILE?.trim()
   if (!file) return null
@@ -54,7 +47,7 @@ function subdomainUrl(dir: string): string | null {
   try {
     const a = (JSON.parse(readFileSync(join(dir, "address.json"), "utf8")) as { address?: unknown }).address
     if (typeof a === "string") address = a
-  } catch { /* адрес не менялся — id */ }
+  } catch { /* the address was not changed: the id */ }
   return typeof address === "string" && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(address) ? `https://${address}.${zone}` : null
 }
 
@@ -64,6 +57,6 @@ export function ownSiteUrl(): string | null {
   try {
     const url = (JSON.parse(readFileSync(join(dir, "domain.json"), "utf8")) as { url?: unknown }).url
     if (typeof url === "string" && /^https:\/\/[a-z0-9.-]+$/.test(url)) return url
-  } catch { /* своего домена нет */ }
+  } catch { /* no own domain */ }
   return subdomainUrl(dir)
 }

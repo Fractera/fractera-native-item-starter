@@ -63,6 +63,8 @@ test('the starter writes the seal, so its own change is not red; what no native 
   assert.deepEqual(judge({ 'proxy.ts': 'export const gate = 0\n', 'lib/new.ts': 'export {}\n' }, { starter: true }), [])
   assert.equal(judge({ 'app/api/network/[agent]/deal/route.ts': 'export function GET() { return Response.json({}) }\n' }, { starter: true }).length, 1)
   assert.equal(judge({ 'guide/index.md': '# Привет\n' }, { starter: true }).length, 1)
+  assert.equal(judge({ 'scripts/new.mjs': '// Проверка\n' }, { starter: true }).length, 1)
+  assert.deepEqual(judge({ 'lib/new.test.mjs': '// Проверка\n' }, { starter: true }), [])
 })
 
 test('without git the seal alone is held; without the seal nothing is green', () => {

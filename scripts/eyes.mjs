@@ -1,14 +1,9 @@
-// npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [--top] [--width 390] [--dark] [--full] — the eyes of this
-// element's agent (node step 648): a browser with no window opens a page, clicks, takes a screenshot and tells what lies on top of what.
-//
-// The node keeps ONE browser for all its elements, like REA and the study browser (`npm run study`). Two ways to it, the same answer:
-// - the core's `scripts/eyes.mjs` is readable from here (a home node, no wall) — it is run directly and may open any address;
-// - it is not (a dedicated server: this element runs as its own user behind the wall — core step 963, fractera.ai's report 2026-12-13) —
-//   the core's door `POST /api/node/eyes` with this element's own key looks at a page of THIS element's own server only: give a path
-//   («/en», «/ru/tg») or `http://localhost:<your port>/…`. No model, no agent woken, nobody's tokens.
-// The screenshot lands in THIS element's `logs/eyes/` (outside git) — open the PNG and look at it. How to use it — skill `use-eyes`.
-// The owner, 2026-11-04: «Давай добавим возможность play Wing для рут и стартового кастомного шаблона» — after an interface was shown to
-// him broken because it was proven by its classes in the build, not seen.
+// npm run eyes -- <address> [--click "<text or css>"]… [--measure "<css>"]… [--top] [--width 390] [--dark] [--full]
+// A browser with no window opens a page, clicks, takes a screenshot and tells what lies on top of what. The node has one for all elements.
+// If the core's `scripts/eyes.mjs` is readable here, it runs directly and may open any address. No model, no agent woken, no tokens spent.
+// Behind the wall, the core's door `POST /api/node/eyes` takes this element's key and opens only its own pages: `/en` or
+// `http://localhost:<port>/…`.
+// The screenshot lands in `logs/eyes/` (outside git): open the PNG and look, classes in a build do not prove the interface. Skill `use-eyes`.
 import { spawnSync } from 'node:child_process'
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -26,7 +21,7 @@ if (!args.includes('--out')) {
 }
 
 let readable = false
-try { accessSync(file, constants.R_OK); readable = true } catch { /* behind the wall, or no such file — the door below */ }
+try { accessSync(file, constants.R_OK); readable = true } catch { /* behind the wall, or no such file: the door below */ }
 
 if (readable) {
   const env = {}
@@ -44,7 +39,7 @@ function envFile() {
       const m = line.match(/^([A-Z_][A-Z0-9_]*)=(.*)$/)
       if (m) out[m[1]] = m[2].trim()
     }
-  } catch { /* no file — the process environment only */ }
+  } catch { /* no file: the process environment only */ }
   return out
 }
 const env = { ...envFile(), ...process.env }
@@ -98,5 +93,5 @@ if (r.status === 404) fail(`this node's core has no eyes door yet (${existsSync(
 const b = await r.json().catch(() => ({}))
 if (!b || typeof b !== 'object') fail(`the core answered ${r.status} with no body`)
 if (b.png) { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, Buffer.from(b.png, 'base64')) }
-for (const line of Array.isArray(b.lines) ? b.lines : []) console.log(line === 'скриншот: <file>' ? `скриншот: ${out}` : line)
+for (const line of Array.isArray(b.lines) ? b.lines : []) console.log(line === 'screenshot: <file>' ? `screenshot: ${out}` : line)
 if (!b.ok) fail(b.reason ? `the door refused: ${b.reason}` : 'the page was not seen — the lines above say why', 1)

@@ -1,6 +1,7 @@
-// THE KEYS' TEST VECTORS (node step 818-7): `lib/element-key.mjs` must give the same keys as the core's `lib/element-key.cjs` and the
-// stores' copies — the vectors below are the core's `scripts/check-element-key.mjs`, word for word. A copy that drifts would refuse every
-// element of the node, or let a wrong key in: this guard stops the build first. Part of `prebuild`; the same file in both templates.
+// THE KEYS' TEST VECTORS: `lib/element-key.mjs` must give the same keys as the core's `lib/element-key.cjs` and the stores' copies.
+// The vectors below are the ones in the core's `scripts/check-element-key.mjs`, word for word.
+// A copy that drifts would refuse every element of the node, or let a wrong key in: this guard stops the build first.
+// Part of `prebuild`. It is the same file in both templates.
 import { elementKeyOf, elementOf, isElementId, pairCallerOf, pairKeyOf, sameKey } from '../lib/element-key.mjs'
 
 const SECRET = 'fractera-test-secret'

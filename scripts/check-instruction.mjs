@@ -1,14 +1,6 @@
-// INSTRUCTION GUARD OF THE ELEMENT (federal step 613, 2026-10-30): `npm run check:instruction`, part of `prebuild`.
-//
-// The same rule as the core's instruction (federal step 612), owner's words: «запретить какие-либо изменения … чтобы нормальные нашей
-// инструкции никогда не превратилась бы в мусорку в процессе работы … ниже мы можем добавить дополнительную область который должно быть
-// ограничена в 150 строк … по принципу if else maximum 25 слов».
-// What it checks:
-//   · the seal: sections 1–10 of `CLAUDE.md` (everything before «## 11. This element») and the rules of section 12 (up to `Entries:`)
-//     match `scripts/instruction.seal` — they come from the template and change only with its new release;
-//   · section 11 «This element» is the element's own and is not sealed;
-//   · section 12 «Evolution» — at most 150 lines; each entry is one line `- If …` of at most 25 words;
-//   · no tombstones (🪦) and no strike-through (~~) anywhere in the file.
+// INSTRUCTION GUARD OF THE ELEMENT: `npm run check:instruction`, part of `prebuild`.
+// 🔒 `scripts/instruction.seal` seals sections 1–10 of `CLAUDE.md` and the rules of section 12 (up to `Entries:`). Section 11 is not sealed.
+// Section 12 «Evolution»: at most 150 lines, each entry is one line `- If …` of at most 25 words. No 🪦 and no ~~ anywhere in the file.
 // `--seal` rewrites the seal: only in the template, for a release, after the owner's word. `--file <path>` checks another file.
 
 import { createHash } from 'node:crypto'

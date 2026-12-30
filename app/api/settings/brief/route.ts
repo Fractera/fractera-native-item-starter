@@ -5,11 +5,10 @@ import { readBrief, writeBrief } from "@/lib/design-brief"
 import { BRIEF_SCHEMA, mergeBrief } from "@/lib/design-brief-shape"
 import { bodyOf, keyDenied, reply } from "@/lib/architect/node-settings-door"
 
-// БРИФ ДИЗАЙНА ЭЛЕМЕНТА ДЛЯ ЯДРА (шаг узла 712-1): вкладка ядра «Дизайн» начинается с брифа — для кого сайт, характер, чего избегать,
-// референсы. Та же часть `design` паспорта, что правит своя страница элемента (`admin/api/settings/brief`).
-// 🔒 ЗАПЛАТА, А НЕ ЗАМЕНА: ядро присылает только изменённые поля, неприсланные остаются (запись о закреплении прототипа — прежде
-// всего), `null` стирает поле; итог проверяет та же форма брифа (`normalizeBrief`). Страницы не перерисовываются: бриф читают агент
-// элемента и ядро, а не посетитель.
+// The element's design brief for the core's design tab: who the site is for, its character, what to avoid, references.
+// 🔒 A patch, not a replacement: the core sends only changed fields, the others stay (first of all the record of the pinned prototype).
+// `null` erases a field, and `normalizeBrief` checks the result.
+// Pages are not redrawn: the brief is read by the element's agent and the core, not by a visitor.
 export const dynamic = "force-dynamic"
 
 export async function GET(req: NextRequest) {

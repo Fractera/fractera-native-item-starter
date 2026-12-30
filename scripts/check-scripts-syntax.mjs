@@ -1,6 +1,6 @@
-// Every script of this template must parse — `node --check` on each file in scripts/ (federal step 618).
-// ✗ 2026-10-21 (template v0.1.16): an apostrophe inside a single-quoted string in scripts/passport.mjs broke `npm run passport` in every
-// element for nine days, and no prebuild guard saw it — nothing imports that script, it only runs when an agent calls it.
+// Every script of this template must parse: `node --check` runs on each file in scripts/.
+// ✗ An apostrophe inside a single-quoted string in scripts/passport.mjs broke `npm run passport` in every element for nine days.
+// No prebuild guard saw it: nothing imports that script, it only runs when an agent calls it.
 import { spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'

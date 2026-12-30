@@ -1,13 +1,11 @@
 import { randomBytes } from "node:crypto"
 import { ownId } from "@/lib/own-id"
 
-// A2A NUMBERS OF THIS ELEMENT (node step 412-3). The person, 2026-10-06: «идентификаторы сообщений разработать таким образом
-// чтобы они включали в себя префикс агента» — message ids carry the agent's prefix, so an order summary can point at a
-// conversation and anyone can tell who started it.
-// 🔒 Prefix = the element's permanent id from the passport (`mzjce`), never its address: the address changes on rename.
+// The A2A numbers of this element. A message id carries the agent's prefix, so anyone can tell who started a conversation.
+// 🔒 The prefix is the permanent id from the passport (`mzjce`), never the address: the address changes on rename.
 // 🔒 The rest is a UUIDv7 (RFC 9562): the first 48 bits are milliseconds, so numbers sort in time order.
-// A number the client sent (contextId, messageId) is never rewritten — the A2A spec lets the client choose it.
-// Format `<id>-<uuidv7>`: letters, digits and dashes only, ≤ 64 characters (the task store accepts exactly that).
+// A number the client sent (contextId, messageId) is never rewritten: the A2A spec lets the client choose it.
+// Format `<id>-<uuidv7>`: only letters, digits and dashes, ≤ 64 characters (the task store accepts exactly that).
 
 function uuidv7(): string {
   const b = randomBytes(16)

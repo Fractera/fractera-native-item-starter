@@ -1,11 +1,7 @@
-// Guard of the rule «our architecture, never theirs» (node step 590-3). Run: node scripts/check-architecture-rule.mjs (part of prebuild).
-//
-// The owner of the node, 2026-10-23: «элементы интерфейса и бизнес логики мы пере используем а техническую архитектуру сохраняем
-// собственную и это должно быть прописано на уровне каждого документа как правило которые нельзя отменить». «Cannot be cancelled» is
-// kept by code, not by memory: every document of the path from a study to code that this element has carries the rule word for word,
-// in the paragraph right under the line <!-- RULE: our-architecture -->, and the build fails when one lost it or changed it. The words
-// live once — scripts/our-architecture.mjs; `.claude/modes/build.md` must exist, the other documents are checked where they exist (a
-// removed skill folder is what check-tree sees).
+// Guard of the rule "our architecture, never theirs". Run: node scripts/check-architecture-rule.mjs (part of prebuild).
+// We reuse interface elements and business logic, and keep our own technical architecture. The rule cannot be cancelled.
+// Each listed document carries it word for word in the paragraph right under the line <!-- RULE: our-architecture -->, or the build fails.
+// The words live once, in scripts/our-architecture.mjs. `.claude/modes/build.md` must exist, the other documents are checked where they exist.
 import fs from 'node:fs'
 import path from 'node:path'
 import { OUR_ARCHITECTURE, flat } from './our-architecture.mjs'

@@ -4,24 +4,20 @@ import { coreUrl } from "../a2a/log"
 import { ownId } from "../own-id"
 import { elementDir, type CronSchedule, wordsOf } from "./due"
 
-// БУДИЛЬНИК: ЧАСЫ БУДЯТ СВОЕГО АГЕНТА (шаг узла 636). Владелец узла 2026-11-03: «Нашей архитектуре никто не может взаимодействовать
-// с какими-либо агентами кроме самих агентов … Если тебе что-то нужно сделать внутри элемента то это взаимодействие где это что-то
-// общается с агентом этого элемента а уже агент элемента вызывает процессы для взаимодействия с другими агентами».
-// 🔒 Код часов говорит только со СВОИМ агентом: дверь ядра `/api/agents/wake` с ключом узла, `service` = `from` = id этого элемента,
-// `reason: "alarm"` — без вопроса человеку (владелец: «Не спрашивать»). Ядро отказывает будильнику для чужого агента. Слова для
-// человека агент передаёт оркестратору сам — `npm run tell-core -- --alarm "…"`; ни чужого бота, ни чужой двери у часов нет.
-// Первое слово — «Working process:»: будильник — это работа (меняются только данные). 910-2: у каждого элемента одна сессия, слово
-// только говорит, что это за запрос.
+// The alarm clock wakes the element's own agent through the core's door `/api/agents/wake` with the node's key.
+// 🔒 The clock's code talks only to its own agent: `service` = `from` = this element's id. The core refuses an alarm for another agent.
+// `reason: "alarm"` asks the person nothing. The agent itself passes words for the person on: `npm run tell-core -- --alarm "…"`.
+// The text starts with "Working process:", because an alarm is work (only data changes). Each element has one session.
 
 export function elementId(): string | null {
   try {
     const p = JSON.parse(readFileSync(join(elementDir(), "OWN-SERVICE-PROPS", "OWN-SERVICE-PROPS.json"), "utf8")) as { id?: unknown }
     if (typeof p.id === "string" && p.id.trim()) return p.id.trim()
-  } catch { /* паспорта нет в папке элемента — имя из окружения */ }
+  } catch { /* no passport in the element's folder: the name comes from the environment */ }
   return ownId()
 }
 
-/** Текст пробуждения: что сработало и что с этим делать. Английский — слой для агента; слова человека — как он их сказал. */
+/** The wake text: what fired and what to do. It is in English for the agent; the person's words stay as said. */
 export function alarmText(s: CronSchedule): string {
   const word = "Working process:"
   const said = s.saidAt ? `, set ${s.saidAt}` : ""
@@ -31,7 +27,7 @@ export function alarmText(s: CronSchedule): string {
     "Nothing else: no plan, no build. Then finish as usual."
 }
 
-/** Разбудить своего агента. Ответ — для журнала запусков (`data/cron-runs.jsonl`): календарь ядра покажет его. */
+/** Wake the own agent. The answer goes to `data/cron-runs.jsonl`, and the core's calendar shows it. */
 export async function wakeOwnAgent(s: CronSchedule): Promise<{ ok: boolean; detail: string }> {
   if (!wordsOf(s)) return { ok: false, detail: "no message text" }
   const me = elementId()

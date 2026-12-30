@@ -1,23 +1,9 @@
-// Оформление проекта — ТИПЫ И УМОЛЧАНИЯ (чистые данные, без `fs` и без env).
-//
-// Этот файл безопасно импортировать откуда угодно: он несёт форму настроек и те
-// значения, с которыми живёт ненастроенный проект. Живой выбор владельца лежит
-// файлом на диске (`DESIGN-CONFIG/design-config.json`) и читается сервером —
-// `config/design-config.ts`, тот же контракт, что у `APP-CONFIG` и
-// `PLATFORM-CONFIG`: панель пишет, приложение читает, применяется БЕЗ пересборки.
-//
-// 🔒 ПОЧЕМУ ВСЕ ЗНАЧЕНИЯ ЗДЕСЬ — ПУСТЫЕ, А НЕ КОПИЯ ПАЛИТРЫ. Умолчания
-// оформления уже существуют, и живут они в теме проекта
-// (`config/design/design-minimal-001.css`) вместе с тёмным вариантом каждого
-// цвета. Продублируй мы их сюда — получится вторая палитра, которая разойдётся
-// с первой на первой же правке темы, причём молча: страница выглядит нормально,
-// просто не так, как написано в CSS.
-//
-// Поэтому здесь пусто, и пустое значение означает буквально «владелец не
-// высказался — берётся то, что в теме». Настройка перекрывает тему только там,
-// где владелец её задал.
+// The design of the project: TYPES AND DEFAULTS, pure data without `fs` and env, safe to import anywhere.
+// The owner's live choice is in `DESIGN-CONFIG/design-config.json`, read by `config/design-config.ts` and applied without a rebuild.
+// 🔒 All values here are empty. The real defaults live in the CSS of the project theme, with a dark variant of each color.
+// A copy here would silently drift from the theme. Empty means the theme's value is used; a setting replaces it only where the owner set one.
 
-/** Роли цвета. Те же имена, что у токенов темы, — чтобы перекрытие было прямым. */
+/** Color roles. The names match the theme tokens, so a replacement is direct. */
 export type ColorRole =
   | "primary"
   | "secondary"
@@ -27,90 +13,72 @@ export type ColorRole =
   | "muted"
   | "border"
   | "destructive"
-  // Пять цветов рядов диаграммы (шаг 58, решение владельца: «цвета диаграмм —
-  // часть палитры дизайна»).
-  //
-  // 🔒 ИМЯ РОЛИ СОВПАДАЕТ С ИМЕНЕМ ТОКЕНА, И ДЕФИС ЗДЕСЬ ОБЯЗАТЕЛЕН.
-  // `lib/design-css.ts` печатает переменную склейкой `--${role}`, а образцы
-  // диаграмм читают `var(--chart-1)`. Роль `chart1` дала бы `--chart1` —
-  // переменную, которую никто не читает, и цвет владельца просто не появился
-  // бы, ничего не сломав по дороге.
-  //
-  // 🔒 ПАРНОГО `-foreground` У НИХ НЕТ: множество `PAIRED` в `lib/design-css.ts`
-  // намеренно не трогается — поверх ряда диаграммы текст не пишут.
+  // Five colors of the chart series.
+  // 🔒 The role name matches the token name, the hyphen is required: `lib/design-css.ts` prints `--${role}` and the charts read `var(--chart-1)`.
+  // A role `chart1` would give `--chart1`, which nobody reads, and the owner's color would silently not appear.
+  // 🔒 They have no `-foreground` pair, so `PAIRED` in `lib/design-css.ts` does not list them: no text is written on top of a chart series.
   | "chart-1"
   | "chart-2"
   | "chart-3"
   | "chart-4"
   | "chart-5"
-  // Два состояния (шаг 64): «не получилось» и «идёт запись». До него оба цвета
-  // были написаны буквой внутри одного компонента и в палитру не входили —
-  // владелец не мог их изменить, не открыв код.
-  //
-  // 🔒 ЭТО НЕ ЗАМЕНА `destructive`. Отказ, предупреждение и запись — три разных
-  // сообщения человеку; покрасив предупреждение цветом удаления, мы сказали бы,
-  // что случилось непоправимое.
-  // 🔒 ПАРЫ `-foreground` НЕТ, как и у диаграмм: этими цветами пишут текст, а не
-  // заливают поверхность под ним.
+  // Two states: "it failed" and "recording is on".
+  // 🔒 They do not replace `destructive`: a warning in the delete color would say that something cannot be undone.
+  // 🔒 They have no `-foreground` pair: these colors write text, they do not fill a surface under it.
   | "warning"
   | "recording"
-  // 711-7 (the owner 2026-11-09: «шрифты и отступа воздух свет Background цвет рамок»): surfaces and the focus ring — the theme already
-  // declares them, a design skill's prototype could not set them until now.
+  // Surfaces and the focus ring: the theme declares them, and a design skill's prototype can set them.
   | "card"
   | "popover"
   | "input"
   | "ring"
 
-/** Роли шрифта: заголовки, текст, моноширинный. */
+/** Font roles: headings, body text, monospace. */
 export type FontRole = "heading" | "body" | "mono"
 
 export type DesignConfig = {
   /**
-   * Цвета по ролям. Значение — любая запись, понятная CSS (`#0b0f19`,
-   * `oklch(0.2 0 0)`), и она подставляется в переменную как есть: проверять
-   * цвет разбором строки значит запретить половину допустимых форм.
+   * Colors by role. A value is any CSS notation (`#0b0f19`, `oklch(0.2 0 0)`) and goes into the variable as is:
+   * a check by parsing the string would forbid many valid forms.
    *
-   * `light` и `dark` — РАЗНЫЕ значения одной роли. Тема переключается классом
-   * `.dark`, и цвет, заданный один раз, на второй теме почти всегда неверен:
-   * тёмный текст на тёмном фоне исчезает целиком.
+   * `light` and `dark` are different values of one role. The theme switches by the class `.dark`,
+   * and a color set once is almost always wrong on the other theme: dark text on a dark background disappears.
    */
   colors: { light: Partial<Record<ColorRole, string>>; dark: Partial<Record<ColorRole, string>> }
 
   /**
-   * Шрифты. `family` — то, что уедет в `font-family`; `import` — адрес
-   * подключения, если шрифт внешний.
+   * Fonts. `family` goes into `font-family`; `import` is the address to load an external font.
    *
-   * 🔒 АДРЕС ХРАНИТСЯ ОТДЕЛЬНО ОТ ИМЕНИ. Внешний шрифт требует и того и другого,
-   * и склеенная строка `@import url(…); font-family: …` однажды приедет в
-   * `font-family` целиком — вместе с адресом.
+   * 🔒 The address is stored apart from the name: a joined string `@import url(…); font-family: …`
+   * would go into `font-family` as a whole, with the address.
    */
   fonts: Partial<Record<FontRole, { family: string; import?: string }>>
 
-  /** Шкала текста: множитель на весь набор и межстрочный интервал. */
+  /** Text scale: a multiplier for the whole set, and the line height. */
   type: {
     scale?: number
     leading?: number
-    /** 711-7: weight of the page headings (H1, hero, content H2), 300…900 in hundreds; the theme's is 700. */
+    /** Weight of the page headings (H1, hero, content H2), 300…900 in hundreds. The theme's weight is 700. */
     headingWeight?: number
   }
 
-  /** Формы и отступы: скругление, рамка, плотность, ширина ленты и первого экрана. */
+  /** Shapes and spacing: rounding, border, density, width of the content column and of the first screen. */
   shape: {
     radius?: string
     borderWidth?: string
-    /** Множитель воздуха страниц. 1 — плотность проекта. */
+    /** A multiplier of the air on pages. 1 is the project's density. */
     spaceScale?: number
     appWidth?: string
     heroWidth?: string
-    /** 711-7: elevation of cards — a preset, not a free shadow string (a free one is a way to break the page). */
+    /** Elevation of cards: a preset, not a free shadow string (a free one is a way to break the page). */
     shadow?: "none" | "soft" | "medium" | "strong"
   }
 
-  /** 711-7: how fast the interface moves — every Tailwind `transition` without its own duration follows it. */
+  /** How fast the interface moves: every Tailwind `transition` without its own duration follows it. */
   motion?: { speed?: "none" | "fast" | "normal" | "slow" }
   /**
-   * Первый экран по центру (шаг 308-1, владелец 2026-09-26): наибольшая ширина и размер заголовка на телефоне, планшете и
-   * компьютере, в пикселях. Приходят из CONFIG и применяются на лету (сигнал 306).
+   * The centered first screen: the largest width, and the heading size on a phone, a tablet and a computer,
+   * in pixels. The values are read from the design file and apply without a rebuild.
    */
   blocks?: { heroOneWidth?: number; heroOneSize?: { mobile?: number; tablet?: number; desktop?: number } }
 
@@ -123,7 +91,7 @@ export const DEFAULT_DESIGN_CONFIG: DesignConfig = {
   shape: {},
 }
 
-/** Пустая ли настройка целиком — то есть «оформление не трогали». */
+/** Whether the whole setting is empty, that is, the design was not touched. */
 export function isDesignConfigEmpty(cfg: DesignConfig): boolean {
   return (
     Object.keys(cfg.colors?.light ?? {}).length === 0 &&

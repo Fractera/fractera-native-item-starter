@@ -1,6 +1,6 @@
-// Samples of the native element's store key (node step 857, lib/fractera/store-key.mjs): exit code 1 on any miss.
-// A native element preinstalled with the node opens the stores with the node's key; one BORN on a node (kind `user`, DATA_SECRET withheld
-// by the installer) with its own ELEMENT_KEY. Before 857 it read only DATA_SECRET and had no key at all — the negative control below.
+// Samples of the native element's store key (lib/fractera/store-key.mjs): exit code 1 on any miss.
+// A native element preinstalled with the node opens the stores with the node's key. One created on a node (kind `user`, the installer
+// withholds DATA_SECRET) opens them with its own ELEMENT_KEY. Reading only DATA_SECRET leaves it with no key: see the negative control below.
 import assert from 'node:assert/strict'
 import { storeHeaders, storeScope } from '../lib/fractera/store-key.mjs'
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// THE COMMON PART IS THE SAME IN EVERY NATIVE ELEMENT (core step 1038). What makes an element itself lies in own/; everything else is held, file by file, against the seal of the starter.
+// THE COMMON PART IS THE SAME IN EVERY NATIVE ELEMENT. What makes an element itself lies in own/.
+// Everything else is held, file by file, against the seal of the starter.
 //   node scripts/check-tree.mjs           judges this folder and names what is wrong (a check of the prebuild)
 //   node scripts/check-tree.mjs --seal    writes the seal anew: in the starter alone, by the last writer of the prebuild. An element gets its seal with an update, together with the files.
-// An exception is a line of own/tree-exceptions.json: { "file", "why", "words": the owner's own, "day" }.
+// An exception is a line of own/tree-exceptions.json, a file made only when one is needed: { "file", "why", "words": the owner's own, "day" }.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -31,8 +32,8 @@ const CLOSED = /^export (const dynamic = "force-dynamic"|function (GET|POST|PUT|
 const MODEL = /\b(?:gpt-(?:\d|image|realtime|oss)[\w.-]*|o[134]-(?:mini|pro|preview)[\w.-]*|claude-(?:opus|sonnet|haiku|fable|instant|\d)[\w.-]*|gemini-\d[\w.-]*|whisper-\d[\w.-]*|dall-e-\d|imagen-\d[\w.-]*|veo-\d[\w.-]*|sora-\d[\w.-]*|eleven_[a-z0-9_]+|text-embedding-[\w.-]+|deepseek-[a-z][\w.-]*|mistral-[a-z]+[\w.-]*|llama-?\d[\w.-]*|flux[.-][\w.-]+|grok-\d[\w.-]*)\b/i
 const OTHER_LETTERS = /[\p{L}--[\p{Script=Latin}\p{Script=Greek}]]/v
 const DICTIONARY = /(^|\/)(\[(lang|locale)\]|i18n|locales?|translations?|dictionar(y|ies))(\/|\.|$)|\/(ar|bg|cs|da|de|el|en|es|fa|fi|fr|he|hi|hu|id|it|ja|ko|nl|no|pl|pt|ro|ru|sv|th|tr|uk|vi|zh)\.(json|tsx?|m?js|md)$/i
-/** Where the words of a person, or the trigger words of a skill, are lawful in their own language. */
-const ANY_LANGUAGE = /^own\/(development|skills)\/|^own\/INSTRUCTION\.md$|^own\/tree-exceptions\.json$/
+/** Where another language is lawful: the words of a person, the trigger words of a skill, a check or a sample that reads a person's language. */
+const ANY_LANGUAGE = /^own\/(development|skills)\/|^own\/(INSTRUCTION\.md|tree-exceptions\.json)$|^\.(claude|github)\/|\.test\.mjs$|^(CLAUDE\.md|scripts\/(calendar|check-two-places)\.mjs|lib\/a2a\/guard\.mjs|lib\/cron\/telegram\.ts)$/
 /** The documents of the work, the history of versions and what is written by `npm run own` may name a model. */
 const ANY_MODEL = /^own\/(engines|development|versions)\/|^own\/index\.mjs$/
 const PUBLIC = /^(app|components|guide|own|lib\/site)\//
@@ -93,10 +94,10 @@ export function treeWrong({ files, read, seal, starter = false, whole = true }) 
       const code = String(read(f)).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//'))
       if (!code.every((l) => l === 'import { refuse } from "@/lib/requests/door"' || CLOSED.test(l))) say(f, 'the branch for agents of other nodes is closed from birth: every door of it answers refuse("closed") and nothing else')
     }
-    if (PICTURE.test(f) || !PUBLIC.test(f)) continue
+    if (PICTURE.test(f)) continue
     const text = String(read(f)), lines = text.split('\n')
     if (!ANY_LANGUAGE.test(f)) { const i = lines.findIndex((l) => OTHER_LETTERS.test(l)); if (i >= 0) say(`${f}:${i + 1}`, `is not in English: “${lines[i].trim().slice(0, 60)}”`) }
-    if (!ANY_MODEL.test(f)) { const i = lines.findIndex((l) => MODEL.test(l)); if (i >= 0) say(`${f}:${i + 1}`, `names the model ${lines[i].match(MODEL)?.[0]}: a model is named in own/engines/<engine>/engine.json alone, so that changing it changes one line`) }
+    if (PUBLIC.test(f) && !ANY_MODEL.test(f)) { const i = lines.findIndex((l) => MODEL.test(l)); if (i >= 0) say(`${f}:${i + 1}`, `names the model ${lines[i].match(MODEL)?.[0]}: a model is named in own/engines/<engine>/engine.json alone, so that changing it changes one line`) }
   }
   for (const [at, dirs] of forks) if (dirs.size > 1 && !has.has(at ? `${at}/README.md` : 'README.md')) say(at || '.', `forks into ${dirs.size} folders and has no README.md: whoever comes here must see where each road leads`)
 

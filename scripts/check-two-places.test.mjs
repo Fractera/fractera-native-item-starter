@@ -1,6 +1,6 @@
-// The lock on the two places, tried by spoiling (core step 1036-1; Roma, 2026-12-29, Telegram 5905, 5939). One file for the core and every
-// element, byte for byte (`npm run instruction:element`). A small repository stands in a temporary folder: a line of every kind is refused by
-// name, the same thing done rightly is silent, the debt never grows and old lines are taken in once. No network, no model, a few seconds.
+// The guard of the two places, tested by breaking its rules on purpose. This file is byte for byte the same in the core and every element.
+// A small repository stands in a temporary folder: a line of every kind is refused by name, the same thing done rightly is silent,
+// the debt never grows and old lines are taken in once. No network, no model, a few seconds.
 //   node scripts/check-two-places.test.mjs
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -68,7 +68,7 @@ const SPOILED = [
   ok('the zone given to the process holds in it, and not in a command', r.rc === 1 && r.text.includes('scripts/says.mjs:1') && !r.text.includes('lib/late.mjs'), r.text)
 }
 
-// ── what a page is made of: a helper with a plain name is drawn on the device that looks too (1036-5) ────────────────────────────────────────
+// ── what a page is made of: a helper with a plain name is drawn on the device that looks too ────────────────────────────────────────────────
 {
   const d = repo(), HOURS = "export const when = (at, lang) => new Intl.DateTimeFormat(lang, { hour: '2-digit' }).format(at)\nexport const start = () => new Date()\n"
   put(d, 'lib/clock.mjs', 'export const setClock = () => {}\n')
@@ -172,7 +172,7 @@ const LINE = 'const today = new Date().toISOString().slice(0, 10)\n'
   ok('the core writes its debt once', run(d, '--adopt').rc === 0 && json(d, DEBT).total === 2 && run(d).rc === 0 && run(d, '--adopt').rc === 1)
 }
 
-// the eighth kind (1036-2): the time a test gives to a program; a limit of the running code, and a number that is only data, are not it
+// the eighth kind: the time a test gives to a program; a limit of the running code, and a number that is only data, are not it
 {
   const d = repo()
   const LIMITS = [

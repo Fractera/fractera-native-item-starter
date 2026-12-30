@@ -1,11 +1,8 @@
-// СТОРОЖ ВИЗИТКИ A2A ЭЛЕМЕНТА — то, чего не проверяет сторож паспорта ядра (`npm run check:passport`: поля a2a.proto, двери ↔ навыки).
-// Узел, шаг 433 (владелец 2026-10-07: «1 и 2 делай» — HTTP-двери остаются в skills с пометкой). Правила:
-//   1. каждый id из `a2aSkills` расширения есть в `skills`;
-//   2. навык вне `a2aSkills` — HTTP-дверь: тег `http-door`, описание с «Not over A2A», хотя бы одна дверь в `doors`;
-//   3. навык из `a2aSkills` тега `http-door` не несёт;
-//   4. у каждой связи `consumes` — протокол (`i2i` | `a2a`) и API `via` (`http` с путём, `mcp` с инструментом, `a2a-skill` с навыком)
-//      и откуда адрес (`base`): по ним агент отвечает «с кем и как я связан», не читая код (шаг 548).
-// Без этого чужой агент шлёт A2A-сообщение туда, где ждут HTTP, и наоборот. Навык — describe-element.
+// Guard of the element's A2A card, for what the core's passport guard (`npm run check:passport`) does not check. Skill: describe-element.
+// Each id in the extension's `a2aSkills` exists in `skills` and has no `http-door` tag.
+// A skill outside `a2aSkills` is an HTTP door: tag `http-door`, "Not over A2A" in its description, at least one door in `doors`.
+// Each `consumes` link has a protocol (`i2i` | `a2a`), an API `via` (`http` path, `mcp` tool, `a2a-skill` skill) and, except A2A, a `base`.
+// Without this a stranger's agent sends an A2A message where HTTP is expected, or the reverse.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
@@ -14,8 +11,8 @@ const file = join(process.cwd(), 'OWN-SERVICE-PROPS', 'A2A-CARD.json')
 const errors = []
 let card
 try { card = JSON.parse(readFileSync(file, 'utf8')) } catch (e) {
-  console.log(`  ОШИБКА: OWN-SERVICE-PROPS/A2A-CARD.json не читается — ${e.message}`)
-  console.log('\n===A2A_CARD_FAILED=== ошибок: 1')
+  console.log(`  ERROR: cannot read OWN-SERVICE-PROPS/A2A-CARD.json, ${e.message}`)
+  console.log('\n===A2A_CARD_FAILED=== errors: 1')
   process.exit(1)
 }
 const skills = Array.isArray(card.skills) ? card.skills : []
@@ -24,33 +21,33 @@ const a2a = new Set(Array.isArray(ext.a2aSkills) ? ext.a2aSkills : [])
 const doors = Array.isArray(ext.doors) ? ext.doors : []
 const ids = new Set(skills.map((s) => s?.id))
 
-for (const id of a2a) if (!ids.has(id)) errors.push(`a2aSkills называет «${id}», а в skills его нет`)
+for (const id of a2a) if (!ids.has(id)) errors.push(`a2aSkills names «${id}», but skills does not have it`)
 for (const s of skills) {
   const tags = Array.isArray(s?.tags) ? s.tags : []
   if (a2a.has(s.id)) {
-    if (tags.includes('http-door')) errors.push(`навык «${s.id}» идёт по A2A, а помечен http-door`)
+    if (tags.includes('http-door')) errors.push(`skill «${s.id}» goes over A2A but is tagged http-door`)
     continue
   }
-  if (!tags.includes('http-door')) errors.push(`навык «${s.id}» не идёт по A2A (нет в a2aSkills) — нужен тег http-door`)
-  if (!/Not over A2A/.test(String(s?.description ?? ''))) errors.push(`навык «${s.id}»: описание не говорит «Not over A2A: an HTTP door — …»`)
-  if (!doors.some((d) => d?.skill === s.id)) errors.push(`навык «${s.id}» помечен как HTTP-дверь, но в doors расширения его двери нет`)
+  if (!tags.includes('http-door')) errors.push(`skill «${s.id}» does not go over A2A (not in a2aSkills): add the tag http-door`)
+  if (!/Not over A2A/.test(String(s?.description ?? ''))) errors.push(`skill «${s.id}»: the description does not say “Not over A2A: an HTTP door — …”`)
+  if (!doors.some((d) => d?.skill === s.id)) errors.push(`skill «${s.id}» is tagged as an HTTP door, but the extension's doors has no door for it`)
 }
 
 const consumes = Array.isArray(ext.consumes) ? ext.consumes : []
 for (const c of consumes) {
   const who = `consumes «${c?.from ?? '?'}/${c?.skill ?? '?'}»`
-  if (!['i2i', 'a2a'].includes(c?.protocol)) errors.push(`${who}: protocol — i2i или a2a`)
+  if (!['i2i', 'a2a'].includes(c?.protocol)) errors.push(`${who}: protocol must be i2i or a2a`)
   const v = c?.via
-  if (!v || !['http', 'mcp', 'a2a-skill'].includes(v.kind)) { errors.push(`${who}: via.kind — http, mcp или a2a-skill`); continue }
-  if (v.kind === 'http' && !v.path) errors.push(`${who}: via.path для http`)
-  if (v.kind === 'mcp' && !v.tool) errors.push(`${who}: via.tool для mcp`)
-  if (v.kind === 'a2a-skill' && !v.skill) errors.push(`${who}: via.skill для a2a-skill`)
-  if (v.kind !== 'a2a-skill' && !v.base) errors.push(`${who}: via.base — откуда адрес`)
+  if (!v || !['http', 'mcp', 'a2a-skill'].includes(v.kind)) { errors.push(`${who}: via.kind must be http, mcp or a2a-skill`); continue }
+  if (v.kind === 'http' && !v.path) errors.push(`${who}: add via.path for http`)
+  if (v.kind === 'mcp' && !v.tool) errors.push(`${who}: add via.tool for mcp`)
+  if (v.kind === 'a2a-skill' && !v.skill) errors.push(`${who}: add via.skill for a2a-skill`)
+  if (v.kind !== 'a2a-skill' && !v.base) errors.push(`${who}: add via.base, where the address comes from`)
 }
 
-// 5 (узел, шаг 589-1): КАЖДАЯ дверь элемента названа в визитке — в `doors` или под префиксом `private`. Узел узнаёт, что элемент умеет,
-// только из визитки: дверь, которой в ней нет, для соседей не существует, и на запрос возможности узел ответит «такого нет» о том, что
-// есть. Адрес папки: группы `(…)` в адрес не входят, `[x]`, `[...x]` и `:x` — один и тот же параметр; `/api/a2a` — сама конечная точка A2A.
+// Each door of the element is named in the card, in `doors` or under a `private` prefix.
+// The node learns what the element can do only from the card: a door missing there does not exist for neighbours.
+// Folder to address: `(…)` groups are not part of it; `[x]`, `[...x]` and `:x` are one parameter; `/api/a2a` is the A2A endpoint itself.
 const norm = (p) => p.replace(/\/\([^/]+\)/g, '').replace(/\[\.\.\.[^\]]+\]|\[[^\]]+\]|:[A-Za-z0-9_]+/g, '*').replace(/\/+$/, '')
 const APP = join(process.cwd(), 'app')
 const routeFiles = []
@@ -60,7 +57,7 @@ const walk = (dir) => {
     if (statSync(p).isDirectory()) { if (name !== 'node_modules' && !name.startsWith('_')) walk(p) } else if (/^route\.(ts|tsx|js|mjs)$/.test(name)) routeFiles.push(p)
   }
 }
-try { walk(APP) } catch { /* без app/ — дверей нет */ }
+try { walk(APP) } catch { /* no app/ folder means no doors */ }
 const named = doors.map((d) => norm(String(d?.path ?? '')))
 const hidden = (Array.isArray(ext.private) ? ext.private : []).map((p) => norm(String(p)))
 let checked = 0
@@ -69,14 +66,14 @@ for (const f of routeFiles) {
   if (!/(^|\/)api(\/|$)/.test(url)) continue
   checked++
   if (url === '/api/a2a' || named.includes(url) || hidden.some((h) => url === h || url.startsWith(`${h}/`))) continue
-  errors.push(`дверь ${url} (${relative(process.cwd(), f).split(sep).join('/')}) не названа в визитке: npm run door:add — или строка в private, если она не для соседей`)
+  errors.push(`door ${url} (${relative(process.cwd(), f).split(sep).join('/')}) is not named in the card: run npm run door:add, or add a line to private if it is not for neighbours`)
 }
-console.log(`дверей в app: ${checked}`)
+console.log(`doors in app: ${checked}`)
 
-console.log(`связей: ${consumes.length} · навыков: ${skills.length} · по A2A: ${a2a.size} · HTTP-дверей: ${skills.length - [...ids].filter((i) => a2a.has(i)).length}`)
-for (const e of errors) console.log(`  ОШИБКА: ${e}`)
+console.log(`links: ${consumes.length} · skills: ${skills.length} · over A2A: ${a2a.size} · HTTP doors: ${skills.length - [...ids].filter((i) => a2a.has(i)).length}`)
+for (const e of errors) console.log(`  ERROR: ${e}`)
 if (errors.length) {
-  console.log(`\n===A2A_CARD_FAILED=== ошибок: ${errors.length}`)
+  console.log(`\n===A2A_CARD_FAILED=== errors: ${errors.length}`)
   process.exit(1)
 }
-console.log('\n===A2A_CARD_OK=== ошибок нет')
+console.log('\n===A2A_CARD_OK=== no errors')

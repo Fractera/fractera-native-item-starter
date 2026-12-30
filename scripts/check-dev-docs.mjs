@@ -1,13 +1,8 @@
-// Guard of the DEVELOPMENT DOCUMENTS (node step 412-1). Run: npm run check:dev-docs (also in prebuild).
-//
-// Two rules, both from the person (2026-10-06):
-// 1. Every entry of `own/development/` is named in its README — a document nobody lists is never opened.
-//    Folders count as one entry (`steps-new/`); dot files (`.gitkeep`) are ignored.
-// 2. English only: «категорически требовать записи всех документов только на английском языке». Search here is literal,
-//    and one Russian word has six case forms. Cyrillic is allowed only inside quotes «…», "…", “…” — the person's own words.
-//    Checked in `own/development/**/*.md`, in `CLAUDE.md` and in `.claude/modes/*.md` (node step 552-5).
-//
-// What it does not see: a Latin-script text in another language, and quoted Russian used instead of an English sentence.
+// Guard of the development documents. Run: npm run check:dev-docs (also in prebuild).
+// Each entry of `own/development/` is named in its README, as a document nobody lists is never opened. A folder is one entry, dot files are skipped.
+// English only, as search is literal and one Russian word has six case forms. Cyrillic is allowed only inside quotes «…», "…", “…”.
+// The language is checked in `own/development/**/*.md`, `CLAUDE.md` and `.claude/modes/build.md`.
+// Not seen: another language in Latin script, and quoted Russian used instead of an English sentence.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -32,9 +27,8 @@ else {
   }
 }
 
-// Rule 3 (step 435-5, the person 2026-10-08: «Глоссари это неотъемлемая часть архитектуры документов которые должна существовать
-// в каждом элементе»): every document of the set exists from birth. Without this rule a document vanished silently — the menu of
-// the core shows only existing files, and the glossary, backlog and cancelled list were gone for days with every check green.
+// Rule 3: each document of the required set exists from the element's birth.
+// Without this check a document can vanish silently: the core's menu shows only existing files, and every other check stays green.
 const REQUIRED = [
   "current-step.md", "steps-new/", "steps-done/", "pre-steps/", "glossary.md", "anti-patterns.md", "backlog.md", "cancelled.md",
   "reports/", "proofs/", "owner-decisions-on-skill-changes.md",
@@ -44,7 +38,7 @@ for (const name of REQUIRED) {
 }
 
 // Rule 2: no Cyrillic outside quotes.
-const CYRILLIC = /[Ѐ-ӿ]/;
+const CYRILLIC = /[\u0400-\u04FF]/;
 const QUOTED = /«[^»]*»|"[^"]*"|“[^”]*”/g;
 const files = [path.join(ROOT, "CLAUDE.md"), path.join(ROOT, ".claude", "modes", "build.md")];
 const walk = (dir) => {
@@ -55,8 +49,8 @@ const walk = (dir) => {
   }
 };
 walk(DOCS);
-// 910-2 (✗ found 2026-12-04: the owner's words wrapped over two lines — 909's law in CLAUDE.md — failed every line of the quote): a
-// «…» or “…” quote may span lines, so it is lifted from the whole text first, keeping the line breaks; then each line is read.
+// A «…» or “…” quote may span lines, so it is lifted from the whole text first, keeping the line breaks, and then each line is read.
+// ✗ When read only line by line, a quote wrapped over two lines in CLAUDE.md failed on every line of the quote.
 const QUOTED_ML = /«[^»]*»|“[^”]*”/g;
 for (const file of files) {
   if (!fs.existsSync(file)) continue;

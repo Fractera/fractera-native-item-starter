@@ -2,40 +2,20 @@
 import { NextRequest, NextResponse } from "next/server";
 
 
-// `ok`/`ts` говорят, что процесс жив СЕЙЧАС. Остальные поля говорят, КАКАЯ
-// сборка отвечает и кто именно, — без них живой ответ не отличить от ответа
-// сироты на порту, поднятой прошлой сессией.
-//
-// 🔒 ХЭШ БЕРЁТСЯ ИЗ ДВУХ ИСТОЧНИКОВ ПО ПОРЯДКУ, И ПОРЯДОК ВАЖЕН. `WEB4_COMMIT`
-// кладёт `server.js` при старте — он читает живой `git rev-parse` и потому знает
-// правду в режиме разработки. `NEXT_PUBLIC_GIT_COMMIT` задаёт сборка — он
-// остаётся единственным источником там, где `.git` не доехал (человек скачал
-// zip, установщик клонировал с `--depth 1`). Нет ни того ни другого — `null`,
-// а не пустая строка: отсутствие сведения и сведение «пусто» — разные вещи.
-// ✗ оплачено 232-2: маршрут читал только второй источник и отвечал
-// `commit: null` на живом сервере, хотя хэш был известен процессу.
-//
-// `builtAt` — момент сборки, подставленный `next.config.ts` (см. `env` там).
-// `langs` — включённый набор языков; источник тот же, из которого строятся
-// маршруты, поэтому здесь читается `SUPPORTED_LANGUAGES`, а не env повторно:
-// два разбора одной переменной разойдутся.
-//
-// 🔒 `force-dynamic` здесь ЗАКОНЕН и обязателен: это маршрут данных, а не
-// страница публичного слоя. Застывший ответ о здоровье — прибор, который всегда
-// показывает «жив»: `ts` и `pid` в нём остались бы от момента сборки.
+// `ok`/`ts` say the process is alive now. The other fields say which build answers: without them an orphan server on the port looks the same.
+// 🔒 The hash: `WEB4_COMMIT` first (`server.js` reads the live `git rev-parse` at start), then `NEXT_PUBLIC_GIT_COMMIT` from the build.
+// The second one is the only source where `.git` is missing (zip download, `--depth 1` clone). With neither it is `null`, not an empty string.
+// `builtAt` is the time of the build, set by `next.config.ts` (see `env` there).
+// 🔒 `force-dynamic` is required: a frozen health answer always shows "alive", with `ts` and `pid` from build time.
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  // 🛑 НАВЕДЁННЫЙ ОТКАЗ — ЕДИНСТВЕННЫЙ СПОСОБ ДОКАЗАТЬ, ЧТО СТОРОЖ РАБОТАЕТ.
-  // Сторож (`scripts/health-watch.mjs`) ловит состояние «процесс жив, а страницы
-  // не отдаются» — то самое, которое владелец видел 2026-09-18 и которого не
-  // видит ни pm2, ни контейнер. Дождаться его случайно нельзя, поэтому он
-  // наводится переменной. Читается она ВНУТРИ обработчика, а не при загрузке
-  // модуля: иначе значение запеклось бы один раз, и снять отказ можно было бы
-  // только перезапуском — то есть тем самым действием, которое мы проверяем.
+  // 🛑 A forced failure, to prove that the health watcher works.
+  // It catches "the process is alive but pages are not served", which neither pm2 nor a container sees.
+  // The variable is read inside the handler: read at module load, the value would be fixed, and only a restart could clear the failure.
   if (process.env.FRACTERA_HEALTH_FAIL === "1") {
     return NextResponse.json(
-      { ok: false, reason: "FRACTERA_HEALTH_FAIL=1 — наведённый отказ для проверки сторожа" },
+      { ok: false, reason: "FRACTERA_HEALTH_FAIL=1: a forced failure to test the guard" },
       { status: 500 },
     );
   }
@@ -46,9 +26,7 @@ export async function GET(req: NextRequest) {
     commit: process.env.WEB4_COMMIT || process.env.NEXT_PUBLIC_GIT_COMMIT || null,
     builtAt: process.env.NEXT_PUBLIC_BUILT_AT ?? null,
     startedAt: process.env.WEB4_STARTED_AT ?? null,
-    // Порт и pid нужны не человеку, а разбору: по ним видно, ТОТ ли процесс
-    // отвечает, который считает себя сервером, — и на том ли порту он стоит,
-    // на котором его ищут.
+    // Port and pid are for debugging: they show whether the right process answers, and on the port where it is looked for.
     port: Number(process.env.PORT) || null,
     pid: process.pid,
     mode: process.env.NODE_ENV === "production" ? "production" : "dev",

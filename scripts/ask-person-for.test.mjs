@@ -1,4 +1,4 @@
-// Samples of `npm run ask-person -- … --secret <NAME> --for <native>` (core step 920-6): the key of this element for a native it calls
+// Samples of `npm run ask-person -- … --secret <NAME> --for <native>`: the key of this element for a native it calls
 // travels to the core as `secret.for`; a plain key keeps no `for`; `--for` without `--secret` is refused. A stub core on the loopback.
 // `npm run test:ask-person-for`; exit code 1 on any miss.
 import { spawn } from 'node:child_process'

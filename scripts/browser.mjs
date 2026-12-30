@@ -1,4 +1,4 @@
-// YOUR PERSON'S BROWSER FROM TELEGRAM (core step 767). A wish inside your field: do it in the browser yourself (the Claude extension),
+// YOUR PERSON'S BROWSER FROM TELEGRAM. A wish inside your field: do it in the browser yourself (the Claude extension),
 // then bring the tab before their eyes — only macOS can, so the core does it for every element, with no model:
 //   npm run browser -- focus <https://… or a host>                     the tab with that address comes onto their screen
 //   npm run browser -- open <https://…> [--profile <Chrome profile name>]  open a page before their eyes

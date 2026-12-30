@@ -1,12 +1,12 @@
-// THE KEY OF A DOOR (node step 548-16; who calls — 818-7, the red team's H6). One check for every door that the other elements of the
-// node call: the header `X-Node-Key`, compared in constant time. A native element opens it to two keys:
-// - the node key (`SETTINGS_SECRET`) — the core and the other native elements → `{ kind: "node" }`;
-// - a custom element's own key `<id>.<mac>` — what a custom element holds since 818-7c instead of the node key, checked offline with the
+// THE KEY OF A DOOR. One check for every door that the other elements of the
+// node call: the header `X-Node-Key`, compared in constant time. A native element opens it to three kinds of key:
+// - the node key (`SETTINGS_SECRET`): the core and the other native elements → `{ kind: "node" }`;
+// - a custom element's own key `<id>.<mac>`, which a custom element holds instead of the node key, checked offline with the
 //   node's data key (`DATA_SECRET`, `lib/element-key.mjs`) → `{ kind: "element", id }`;
 // - a pair key `<id>.<mac>` the core gives a neighbour for this element (`/api/node/pair-key?to=<this id>`), checked with this element's
 //   own key (`SETTINGS_SECRET`) → `{ kind: "element", id }`. A native born on a node from a bought starter holds no DATA_SECRET (its
-//   installer treats it like a custom element), so without this it could tell no neighbour (found live 2026-12-01: zkya7 → 401 bad_key).
-// A door made by `npm run door:add` imports it and hands `nodeCaller` to its work: an element's call is answered with that element's own
+//   installer treats it like a custom element), so without this it can tell no neighbour (measured: zkya7 → 401 bad_key).
+// A door of this element imports this file and hands `nodeCaller` to its work: an element's call is answered with that element's own
 // data only — the id comes from the key, never from the body. `nodeOnly` — a door that changes this element itself (its settings, its
 // agent) answers the node alone.
 //
@@ -29,7 +29,7 @@ export function nodeCaller(given: string | null): NodeCaller | null {
   return id ? { kind: "element", id } : null
 }
 
-/** A caller of this node — the node key or a custom element's own key. */
+/** A caller of this node: the node key, a custom element's own key or a pair key for this element. */
 export function nodeKeyOk(given: string | null): boolean {
   return nodeCaller(given) !== null
 }

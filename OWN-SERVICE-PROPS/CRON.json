@@ -1,20 +1,20 @@
 {
-  "why": "Node step 636 (owner 2026-11-03, «Да, оба (Рекомендую)»: a clock and a calendar for every native element): what this element CAN run on a schedule — the catalog of events (handlers written in advance, build process). The schedule of this element's OWN jobs — a copy, a refresh, a check — is NOT here: it is data, `data/cron.json` (outside git), no code, no commit, no rebuild. A person's reminder is not kept here: the core's main agent keeps it in the node's memory. The core draws events + schedule as this element's calendar «Cron events» (data, storage, vectors and graph: «Backup → Cron events»); the element's server checks the clock once a minute (lib/cron/). Times are the local time of the computer. A missed run (computer off) is not caught up. The clock speaks only to this element's own agent (owner 2026-11-03: «Нашей архитектуре никто не может взаимодействовать с какими-либо агентами кроме самих агентов»). Skill: schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks. Never published in /.well-known/agent-card.json.",
+  "why": "What this element CAN run by a clock: the list of events, their handlers are written in advance (lib/cron/). When they ring is not here: the calendar is data, `data/cron.json`, with no commit and no build. Every entry keeps the hour as it was said and whose hour it is, and is read by that clock, never by the clock of the node's machine. The element's own server looks at its calendar once a minute and rings; the core only reads it and shows it with the calendars of the others. A ring missed while the machine was off is not made up for. The clock speaks only to this element's own agent. Skill: schedule-cron-automations-calendar-reminders-recurring-and-one-time-tasks. This file is not published in /.well-known/agent-card.json.",
   "events": [
     {
       "id": "node-notice",
       "name": "Notice in the main chat",
-      "description": "Puts a line of this element's own job (field «message») into the node's main chat through the core's notice door: «⏰ Reminder · <this element>» and the words as a quote — no model, no agent woken (node step 636-8)."
+      "description": "Puts a line of this element's own job (field «message») into the node's main chat through the core's notice door: «⏰ Reminder · <this element>» and the words as a quote: no model, no agent woken."
     },
     {
       "id": "agent-task",
       "name": "Wake this element's agent",
-      "description": "Wakes this element's own agent with the entry's own text (field «message») for work that needs it at that time — a check, a copy, a report; the session costs the subscription. A line that needs no work is `node-notice`. No other agent is reached (node step 636)."
+      "description": "Wakes this element's own agent with the entry's own text (field «message») for work that needs it at that time (a check, a copy, a report): the session costs the subscription. A line that needs no work is `node-notice`. No other agent is reached."
     },
     {
       "id": "telegram-message",
       "name": "Message in Telegram",
-      "description": "Sends the entry's own text (field «message») to this element's OWN Telegram bot — a line for whoever builds this element there; a line for the node is `node-notice` (the main chat)."
+      "description": "Sends the entry's own text (field «message») to this element's OWN Telegram bot: a line for whoever builds this element there; a line for the node is `node-notice` (the main chat)."
     }
   ]
 }

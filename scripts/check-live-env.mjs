@@ -1,5 +1,5 @@
-// GUARD: a variable of the environment is read at CALL time (node step 869, lib/live-env.mjs). The element's .env.local is applied to the
-// live process when a screen changes it — but a value copied into a module-scope constant at load stays the old one until a deploy.
+// GUARD: a variable of the environment is read at CALL time (lib/live-env.mjs). The element's .env.local is applied to the
+// live process when a screen changes it, but a value copied into a module-scope constant at load stays the old one until a deploy.
 // Refused: a top-level `const|let|var … = … process.env.NAME …` that is not inside an arrow function. Allowed at module scope: NEXT_PUBLIC_*
 // (baked by the build anyway), NODE_ENV, NEXT_RUNTIME, NEXT_PHASE, and paths fixed by the element's folder (*_PATH, *_DIR, *_FILE).
 // Fix: wrap it — `const secret = () => process.env.NAME ?? ""` — and call it where it is used.
@@ -47,7 +47,7 @@ for (const file of files) {
 if (bad.length) {
   console.error('===CHECK_LIVE_ENV_FAILED=== a module-scope constant keeps a variable from its load — a key saved on a screen would not be seen until a deploy:')
   for (const b of bad) console.error(`  ${b}`)
-  console.error('Fix: read it inside the function that uses it, or wrap it: const value = () => process.env.NAME ?? "" (lib/live-env.mjs, node step 869).')
+  console.error('Fix: read it inside the function that uses it, or wrap it: const value = () => process.env.NAME ?? "" (lib/live-env.mjs).')
   process.exit(1)
 }
 console.log(`===CHECK_LIVE_ENV_OK=== ${files.length} files: every variable is read at call time`)

@@ -2,9 +2,10 @@
 import { NextResponse } from "next/server"
 import { nodeCoreOrigin } from "@/lib/own-site"
 
-// АДРЕС ЯДРА СВОЕГО УЗЛА (шаг 324-6). Островок подсветки принимает команды Preview только от своих: на поддомене ядро в той
-// же зоне, а на собственном домене элемента — в чужой. Точный адрес ядра знает сервер элемента (файл домена узла);
-// браузер спрашивает его здесь — это число о машине, и в сборку оно не запекается. Адрес ядра публичен: секрета здесь нет.
+// The origin of this node's core. The highlight island takes Preview commands only from its own side.
+// On a subdomain the core is in the same zone, but on the element's own domain it is in another one.
+// The server knows the exact address (the node's domain file), so the browser asks here and the build does not bake it in.
+// The core's address is public: there is no secret here.
 export const dynamic = "force-dynamic"
 
 export async function GET() {

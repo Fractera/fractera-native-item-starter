@@ -1,13 +1,13 @@
 // @api take a sign-in code from the node centre and set a ticket
 import { NextRequest, NextResponse } from "next/server"
-import { authUrl as nodeAuthUrl } from "@/lib/microservices/urls"
+import { authUrl as nodeAuthUrl } from "@/lib/node-services"
 import { TICKET_COOKIE } from "@/lib/auth/ticket"
 
-// ВОЗВРАТ ИЗ ЦЕНТРА ЕДИНОГО ВХОДА (узел, шаг 328-3). На собственном домене элемента кука службы входа узла не живёт, поэтому
-// центр присылает сюда одноразовый код (`?code=`, `?next=` — путь, куда вернуть человека). Сервер элемента меняет код на
-// билет у центра ПО ПЕТЛЕ МАШИНЫ (`/api/auth/exchange`, снаружи центр его не принимает) и ставит билет своей кукой на свой
-// адрес. Дальше `getSession` узнаёт человека по билету; выход в центре гасит билет.
-// 🔒 `next` — только путь этого же сайта (начинается с одного `/`): иначе дверь стала бы открытой переадресацией.
+// The return from the single sign-in centre. The cookie of the node sign-in service does not work on the element's own domain,
+// so the centre sends a one-time code here (`?code=`, `?next=` is the path to send the person back to).
+// The element's server exchanges the code for a ticket over the machine's loopback (`/api/auth/exchange`, the centre refuses it from outside)
+// and sets the ticket as its own cookie. `getSession` then knows the person by the ticket; sign-out at the centre cancels the ticket.
+// 🔒 `next` is only a path of this same site (it starts with a single `/`), or the door would become an open redirect.
 
 const MONTH = 30 * 24 * 60 * 60
 
@@ -34,6 +34,6 @@ export async function GET(req: NextRequest) {
     if (typeof ticket === "string" && ticket) {
       back.cookies.set(TICKET_COOKIE, ticket, { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: MONTH })
     }
-  } catch { /* центр не ответил — человек вернётся гостем и сможет нажать «Войти» снова */ }
+  } catch { /* the centre did not answer: the person returns as a guest and can press "Sign in" again */ }
   return back
 }

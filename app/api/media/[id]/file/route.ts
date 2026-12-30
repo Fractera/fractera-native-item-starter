@@ -1,18 +1,13 @@
-import { dataUrl as nodeDataUrl, isRemoteData } from "@/lib/microservices/urls"
+import { dataUrl as nodeDataUrl } from "@/lib/node-services"
 // @api stream one stored media file to the visitor
 import { storeHeaders } from "@/lib/fractera/data-service"
 import { NextRequest, NextResponse } from "next/server"
 
 const DATA_URL    = nodeDataUrl() ?? ""
-// 🔒 ИМЯ КЛЮЧА — DATA_SECRET (найдено на живом сайте 2026-08-13). Здесь стояло
-// DATA_API_KEY: такой переменной в окружении сервера нет, ключ получался пустым,
-// и прокси пересылал в слой данных COOKIE ПОСЕТИТЕЛЯ. У анонимного гостя сессии
-// нет — картинка отвечала 401, а оптимизатор поверх неё 400. То есть ни одно
-// изображение из хранилища никогда не было видно публике; не всплывало это лишь
-// потому, что показывали статические файлы из public/.
-// Оба имени приняты: старое могло попасть в чьё-то окружение.
-// 857: the store key is the node's DATA_SECRET, or ELEMENT_KEY for a native born on the node (`storeHeaders`, store-key.mjs); the storage gives it its own
-// files and the node's public ones, never a private file through a page; a visitor's cookie is never passed to a store.
+// 🔒 The store key is the node's `DATA_SECRET`, or `ELEMENT_KEY` for a native born on the node (`storeHeaders`, store-key.mjs).
+// The storage gives this key the element's own files and the node's public ones, never a private file through a page.
+// 🔒 A visitor's cookie is never passed to a store.
+// ⚠ With an empty key and the cookie sent instead, a guest's picture got 401, and the image optimizer on top of it gave 400.
 
 export async function GET(
   req: NextRequest,

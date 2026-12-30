@@ -1,18 +1,14 @@
-// NEED A CAPABILITY THIS NODE MAY NOT HAVE YET (node step 589-2).
+// Need a capability this node may not have yet.
 //   npm run need -- "<what you need, in English, one sentence>" [--use "<what you will do with it>"]
 //   npm run need -- status
-//
-// The owner of the node, 2026-10-24: «Получив на уровне узла такой запрос сразу определяешь … есть у него это или нет. Если нет то
-// сообщить элементу который запросил … мы приступаем к её разработке по факту готовности можно будет реализовать вашу задачу».
-// The core records the need (its door POST /api/node/needs, the node key, no model) and wakes its main agent — the same way as
-// `npm run ask-core`. The main agent finds who does it by the A2A cards; nobody does — it asks the architect to build it. The answer
-// comes into your input as «Answer from the core to «<need>»: …» — continue your work with it, do not guess meanwhile.
+// The core records the need (`POST /api/node/needs`, node key, no model) and wakes its main agent: it finds who does it or asks the architect.
+// The answer comes into your input as «Answer from the core to «<need>»: …». Continue your work with it, do not guess meanwhile.
 import '../lib/clock-here.mjs'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ROOT, env, coreUrl, coreGet } from './core-door.mjs'
 
-// Core step 699: the head of the node's message protocol (the core's `lib/agent-kit/node-line.cjs`, catalogue `NODE-LINES.md`) —
+// The head of the node's message protocol (the core's `lib/agent-kit/node-line.cjs`, catalogue `NODE-LINES.md`):
 // `⟦node · <kind> · <this element> · HH:MM⟧`, right after the process word the bridge reads first.
 const nodeHead = (kind, element) => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `⟦node · ${kind} · ${element} · ${p(d.getHours())}:${p(d.getMinutes())}⟧ ` }
 const fail = (msg) => { console.log(`===NEED_FAIL=== ${msg}`); process.exit(1) }
@@ -46,7 +42,7 @@ try {
   const b = await r.json().catch(() => ({}))
   if (!b.ok) fail(`the core answered ${r.status}: ${b.error ?? 'no reason'}`)
   const n = b.need
-  // The process word opens the request (552-4): finding or building a capability is building work of the node.
+  // The process word opens the request: finding or building a capability is building work of the node.
   const text = `Build process: ${nodeHead('need', id)}Element ${id} needs a capability: «${need}»${use ? ` (what for: «${use}»)` : ''} — need ${n.id}. Find who does it, or ask the architect to build it (npm run needs -- show ${n.id}).`
   const w = await fetch(`${core}/api/agents/wake`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-node-key': key },

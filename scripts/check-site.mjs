@@ -1,4 +1,4 @@
-// THE PAGES OF THE SITE ARE WHOLE AND TRUE (core step 1038): node scripts/check-site.mjs
+// THE PAGES OF THE SITE ARE WHOLE AND TRUE: node scripts/check-site.mjs
 //   the head    name, title (60 letters at most), heading, answer (160 at most), order, the day in «changed»
 //   the text    no mark is left unfilled, every drawing can be drawn, «In short» and three to five questions on every page but the legal ones
 //   the links   an address of the site is a living page, a picture is there and is described in words
@@ -92,7 +92,7 @@ export function siteWrong(root) {
       else if (/^[a-z]+(?:_[a-z]+)+$/.test(code)) say(REFUSALS[code], `there is no refusal ${code}`)
     }
     // the words
-    say(!/[Ѐ-ӿ]/.test(p.body + p.title + p.answer + p.heading), 'the guide speaks English alone')
+    say(!/[\u0400-\u04FF]/.test(p.body + p.title + p.answer + p.heading), 'the guide speaks English alone')
     say(!/[—–]/.test(p.body + p.title + p.answer + p.heading), 'a dash stands where a full stop, a comma or a colon belongs')
     const later = LATER.exec(p.body)?.[0] ?? /\bTODO\b/.exec(p.body)?.[0]
     say(!later, `something is promised for later: ${later}`)

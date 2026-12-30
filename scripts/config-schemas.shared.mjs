@@ -1,5 +1,6 @@
 // THE TWO SETTINGS OF AN ELEMENT AS FILES FOR A READER THAT KNOWS NO TYPESCRIPT: schema.json (what may stand in it) and defaults.json (what
-// stands there when nothing is said), written from config/*.schema.ts and config/*.defaults.ts. The types are the source, the files are born.
+// stands there when nothing is said), written from config/*.schema.ts and config/*.defaults.ts.
+// The TypeScript files are the source, the JSON files are generated.
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"

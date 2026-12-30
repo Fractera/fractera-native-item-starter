@@ -58,7 +58,7 @@ function addresses(id: string) {
 }
 
 /**
- * Only this element's own WORK skills — the job it was made for (owner 2026-10-06). Builder skills and every-element skills are
+ * Only this element's own WORK skills: the job it was made for. Builder skills and every-element skills are
  * innate to every element born from the starter: they tell a stranger nothing. A skill counts when its description starts with
  * «Work skill».
  */
@@ -119,8 +119,8 @@ type Row = { id: string; custom: boolean; service: string; title: string | null;
 async function project(core: string | null, zone: string): Promise<Record<string, unknown>> {
   const key = process.env.SETTINGS_SECRET ?? ""
   let elements: unknown[] = []
-  // 553: the node type — project (one owner, every element under the core's CONFIG) or factory (hosting of projects of
-  // different owners). Unknown or no answer — project, the default.
+  // The node type is project (one owner, every element under the core's CONFIG) or factory (hosting of projects of
+  // different owners). Unknown or no answer means project, the default.
   let nodeType = "project"
   if (core && key) {
     try {
@@ -132,7 +132,7 @@ async function project(core: string | null, zone: string): Promise<Record<string
         name: x.service,
         kind: x.custom ? "custom" : "native",
         description: x.description ?? x.title ?? "",
-        // 548-10: the role the node gives this element in one sentence (the core's roles) — what it does for the others.
+        // The role the node gives this element in one sentence (the core's roles): what it does for the others.
         role: x.role ?? null,
         url: x.link ?? "",
         status: x.status,
@@ -234,11 +234,11 @@ export async function GET(req: NextRequest) {
     returns,
     // The design skill this element is built with (the design pass): its name, or "" when none.
     designSkill: typeof designSkill === "string" ? designSkill : "",
-    // Built on the Fractera architecture (a Fractera starter) or not (a custom template, plain React …) — owner 2026-10-07.
+    // Built on the Fractera architecture (a Fractera starter) or not (a custom template, plain React …).
     isFracteraArchitecture: isFracteraArchitecture === true,
     // The framework inside (`next`, `react`, `express` …): an agent decides whether this element fits its project.
     framework: typeof framework === "string" ? framework : "",
-    // 544 (owner 2026-10-19): native — a root element of every node, only from the Fractera repository; custom — born by «Create WEB4 ITEM».
+    // native: a root element of every node, only from the Fractera repository; custom: born by «Create WEB4 ITEM».
     elementType: elementType === "native" ? "native" : "custom",
     skills: skills(root),
     tools: tools(root),
@@ -263,7 +263,7 @@ export async function GET(req: NextRequest) {
     author: { name: author.name ?? "", ...(node ? { email: author.email ?? "" } : {}) },
     ...(node
       ? {
-          // 417: on this machine (as the element's indicator) and the project around — node-only: machine facts.
+          // On this machine (as in the element's indicator) and the project around it: machine facts, only for the node.
           machine: { port: Number(port) || null, localUrl: port ? `http://localhost:${port}` : "", folder: root, status: "running" },
           calls: calls ?? [],
           calledBy: known.size ? (await calledBy(own.id)).filter((n) => known.has(n)) : await calledBy(own.id),

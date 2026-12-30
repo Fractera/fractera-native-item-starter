@@ -1,13 +1,8 @@
-// npm run pass -- <main|design|texts> "<the request>" — move the build work of this element to another pass (node step 590-5).
-//
-// The owner of the node, 2026-10-23: «работа с дизайном, и работа с текстами не должна происходить одновременно с Обще стадией
-// разработки … Если есть задача переработать тексты значит это отдельное окно где в контекст приходит только задача по обновлению
-// текстов»; 2026-10-25: «Да, командой агента (Рекомендую)». A pass is a session of its own: the node starts it with the request and a
-// fresh context, its heavy skills turned on and the others off (.claude/modes/build.md, «Passes»).
-// Before you run it: write current-step.md — the new session reads it first, nothing else of this conversation reaches it.
-// The command wakes this element through the core's door with the word of the pass — while this session lives the core keeps that pass
-// waiting — and then reports done with close: this session ends, and a few seconds later the node starts the waiting pass with the
-// request. The session knows its own pass from FRACTERA_PASS (the node sets it); the same pass is refused — do the work here.
+// `npm run pass -- <main|design|texts> "<the request>"` moves the build work to another pass: a new session with a fresh context and its own skills.
+// See .claude/modes/build.md, "Passes". Write current-step.md first: the new session reads it first and gets nothing else of this conversation.
+// The command wakes this element through the core's door, and the core keeps the pass waiting while this session lives.
+// Then the command reports done with close: this session ends, and a few seconds later the node starts the waiting pass with the request.
+// The session knows its pass from FRACTERA_PASS (the node sets it). The same pass is refused: do the work here.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { coreUrl, env, ROOT } from './core-door.mjs'

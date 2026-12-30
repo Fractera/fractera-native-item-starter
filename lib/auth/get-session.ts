@@ -3,7 +3,7 @@ import { shouldBypassAuth } from "@/lib/auth/auth-bypass"
 import { isOwnerAtMachine } from "@/lib/auth/owner-at-machine"
 import { isTemporaryPublicAddress } from "@/lib/auth/temporary-address"
 import { ticketFrom, whoByTicket } from "@/lib/auth/ticket"
-import { authUrl } from "@/lib/microservices/urls"
+import { authUrl } from "@/lib/node-services"
 
 export type AppSession = { userId: string; email: string; roles: string[]; viaMachine?: true }
 

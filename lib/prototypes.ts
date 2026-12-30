@@ -6,9 +6,10 @@ import { DEFAULT_DESIGN_CONFIG, type DesignConfig } from "@/config/design-config
 import { designConfigSchema } from "@/config/design-config.schema"
 import { buildDesignCss, prototypeScope } from "@/lib/design-css"
 
-// THE DESIGNS ON TRIAL. `own/prototypes/<id>/` holds two files: `prototype.json`, which skill drew it, after what and how it stands, and
-// `tokens.json`, the design in the form of DESIGN-CONFIG. The page `/prototypes/<id>` shows the home of the site in it; the design the
-// person accepts is written into DESIGN-CONFIG (`npm run design:pin`).
+// THE DESIGNS ON TRIAL. Each design drawn gets a folder `own/prototypes/<id>/` with two files made for it:
+// `prototype.json` (which skill drew it, after which references, its status) and `tokens.json` (the design in the form of DESIGN-CONFIG).
+// The page `/prototypes/<id>` shows the home of the site in this design.
+// The design the person accepts is written into DESIGN-CONFIG (`npm run design:pin`).
 export const PROTOTYPE_ID = /^[a-z0-9][a-z0-9-]{0,47}$/
 export type PrototypeStatus = "draft" | "ready" | "pinned" | "archived"
 export type PrototypeRef = { url: string; caption?: string }

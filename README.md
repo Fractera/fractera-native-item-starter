@@ -161,7 +161,7 @@ You install Fractera, not this repository alone. Nine steps take you from Claude
    message — into the window.
 8. **Open your new bot by the link the window gives, press «Start» and confirm the start of the install.**
 9. **In 15–25 minutes the node is installed.** The install agent tells every stage in that chat; then the same bot becomes your
-   node's main agent, which writes first, and its «Пульт» button opens your own Telegram Mini App for managing the agents.
+   node's main agent, which writes first, and its “Pult” button opens your own Telegram Mini App for managing the agents.
 
 > [!IMPORTANT]
 > **A computer with 8 GB of memory: the first install may take about 30 minutes.** Building the node's core needs about 14–15 GB of

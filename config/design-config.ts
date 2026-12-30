@@ -6,35 +6,23 @@ import { DEFAULT_DESIGN_CONFIG, type DesignConfig } from "./design-config.defaul
 import { designConfigSchema } from "./design-config.schema"
 import { validateConfig } from "./config-validate"
 
-// Читатель живого оформления. Приёмы намеренно те же, что у соседей
-// (`app-config.ts`, `platform-config.ts`): чтение с диска, `cache()` на один
-// проход рендера, отсутствующий файл — норма.
-//
-// 🔒 НИКОГДА НЕ ИМПОРТИРОВАТЬ ИЗ КЛИЕНТСКОГО КОМПОНЕНТА — здесь `fs`.
-//
-// 🔒 ПРИМЕНЯЕТСЯ БЕЗ ПЕРЕСБОРКИ. Файл читается на рендере, `[lang]`-макет живёт
-// под ISR, панель после сохранения зовёт `/api/revalidate`. Страницы при этом
-// остаются статическими: динамическими их делает `force-dynamic`, а не чтение
-// файла.
+// The reader of the live design: it reads the file from disk, `cache()` holds it for one render pass, and a missing file is normal.
+// 🔒 Never import it from a client component: it uses `fs`.
+// 🔒 A change applies without a build: the file is read at render, the layout lives under ISR, and `/api/revalidate` is called after a save.
+// Pages stay static: `force-dynamic` makes a page dynamic, reading a file does not.
 
 const CONFIG_PATH =
   process.env.DESIGN_CONFIG_PATH ?? join(process.cwd(), "DESIGN-CONFIG", "design-config.json")
 
 /**
- * Живое оформление.
- *
- * Отсутствующий или нечитаемый файл — НОРМА: значит владелец ничего не менял, и
- * действует тема проекта. Показать сайт темой честнее, чем уронить страницу
- * из-за одной сломанной скобки в настройках.
- *
- * 🔒 СЛИЯНИЕ ПОВЕРХНОСТНОЕ, И ЭТОГО ДОСТАТОЧНО. У настройки шесть веток (пятая — движение, 711-7; шестая — первый экран из CONFIG, 308-1 — в нативном элементе)
- * известной формы; глубокое слияние здесь дало бы лишь возможность прислать
- * половину ветки и получить смесь двух решений владельца.
+ * The live design.
+ * A missing or unreadable file is normal: the owner changed nothing, and the project theme applies. One broken bracket must not crash the page.
+ * 🔒 The merge is shallow, and that is enough: the six branches have a known shape.
+ * A deep merge would let someone send half a branch and get a mix of two decisions of the owner.
  */
 export const getDesignConfig = cache((): DesignConfig => {
   try {
-    // 299-6: решения владельца — из последней копии элемента «Настройки проекта»; копии нет — свой файл (посев).
-    // Оформление — собственный DESIGN-CONFIG элемента, его пишет сам элемент. Копия CONFIG оформления не несёт.
+    // The design is the element's own DESIGN-CONFIG, written by the element itself. The CONFIG copy carries no design.
     const raw = JSON.parse(readFileSync(CONFIG_PATH, "utf8")) as Partial<DesignConfig>
     const merged: DesignConfig = {
       colors: {
@@ -44,15 +32,14 @@ export const getDesignConfig = cache((): DesignConfig => {
       fonts: raw.fonts ?? {},
       type: raw.type ?? {},
       shape: raw.shape ?? {},
-      // 308-1 (ушла в 711-7): настройки первого экрана были пятой веткой; без неё правка из CONFIG доходила до копии и терялась здесь (замерено прибором).
+      // The motion settings.
       motion: raw.motion ?? {},
-      // 308-1: первый экран по центру из CONFIG — нативный элемент берёт его из общих настроек проекта.
+      // The `blocks` branch: the settings of the centred first screen.
       blocks: raw.blocks ?? {},
     }
-    // Проверка по схеме — после слияния: до него объект заведомо неполон, и каждая
-    // отсутствующая ветка выглядела бы нарушением. Неверный ТИП значения (число
-    // вместо строки в `radius`) лечится умолчанием этой ветки; цвет строкой не
-    // проверяется вовсе — см. комментарий схемы.
+    // The schema check runs after the merge: before it, every missing branch would look like a violation.
+    // A wrong type of value (a number instead of a string in `radius`) gets the default of that branch.
+    // A colour string is not checked at all: see the comment of the schema.
     return validateConfig(designConfigSchema, merged, DEFAULT_DESIGN_CONFIG, "DESIGN-CONFIG")
   } catch {
     return DEFAULT_DESIGN_CONFIG

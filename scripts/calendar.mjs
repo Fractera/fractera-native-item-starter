@@ -1,18 +1,16 @@
-// THIS ELEMENT'S CALENDAR — every change of `data/cron.json` goes through here (core step 699).
+// THIS ELEMENT'S CALENDAR: every change of `data/cron.json` goes through here.
 //   npm run calendar -- list                                                     by the clock of the person as it is today
 //   npm run calendar -- add --event <id> --name "<name>" [--message "<words>"] --time HH:MM --repeat once|daily|weekdays|weekly|monthly|yearly
 //                          --start YYYY-MM-DD [--until YYYY-MM-DD] [--id <id>]
-//   npm run calendar -- add --event <id> --name "<name>" --in 2h|90m|1h30m       «in two hours»: the moment itself, up to three days on
-//   npm run calendar -- add … --time HH:MM … --tz Europe/London [--of "<the place>"]     an hour by another clock: «at 10:00 in London»
+//   npm run calendar -- add --event <id> --name "<name>" --in 2h|90m|1h30m       "in two hours": the moment itself, up to three days on
+//   npm run calendar -- add … --time HH:MM … --tz Europe/London [--of "<the place>"]     an hour by another clock: "at 10:00 in London"
 //   npm run calendar -- pause <id> · resume <id> · cancel <id> · repeats off|on
 //
-// Why a command and not a hand edit (the owner of the node, 2026-11-08, after an entry «Сделать зарядку» was written by hand with
-// `saidAt` at midnight and the core's canvas called its 07:30 of that day «missed» before the entry even existed): the pen is code —
-// `saidAt` is the moment of the change, stamped here; the event must be one of this element's catalog (`OWN-SERVICE-PROPS/CRON.json`);
-// the times and repeats are checked; the file is written whole through a temporary file, every other entry and key kept. The model names
-// what and when; it never edits `data/cron.json` by hand. The server reads the file every minute — a change is live within a minute.
-// 🔒 Whose hour it is (core step 1036-8): an entry keeps the hour as it was said and the zone it was said in (`tz`), and `lib/cron/moment.cjs` counts the moment. The node's machine may stand nine hours away from the
-// person, so its hour is never taken for theirs: nobody has told the clock → the hour is refused, and the refusal says what to do.
+// The model names what and when, and never edits `data/cron.json` by hand: a hand-written `saidAt` can make a new entry look "missed".
+// This code stamps `saidAt` with the moment of the change and checks the times and repeats. The event must be in `OWN-SERVICE-PROPS/CRON.json`.
+// The file is written whole through a temporary file, every other entry and key kept. The server reads it every minute.
+// 🔒 Whose hour it is: an entry keeps the hour as it was said and its zone (`tz`), `lib/cron/moment.cjs` counts the moment.
+// The node's machine may be nine hours away from the person: when nobody told their clock, the hour is refused, and the refusal says what to do.
 import '../lib/clock-here.mjs'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,7 +34,7 @@ const save = () => {
 }
 /** The clock this element goes by, and whether its person told it; how its calendar is read — as its server does (`lib/cron/due.ts`). */
 const { tz: wall, from } = zoneHere(), told = from === 'person', clock = { zone: told ? wall : null, bare: process.env.TZ_GIVEN || wall }
-/** An entry on the wall of today, with the hour that was said by another clock beside it. */
+/** An entry by the date and hour that `wall`, the zone of today, shows; an hour said by another clock stands beside them. */
 const line = (s) => {
   const e = moment.onWall(s.repeat !== 'once' && !s.of && s.tz ? s : moment.pin(s, clock), wall)
   const by = e.said ? ` (${s.of ?? s.tz ?? clock.bare}: ${e.said.start} ${e.said.time})` : !told && s.tz && s.tz !== wall ? ` (${s.tz})` : ''
@@ -49,7 +47,7 @@ if (cmd === 'list' || !cmd) {
   process.exit(0)
 }
 
-/** «2h», «90m», «1h30m» from now: the moment itself, and its wall beside it. */
+/** «2h», «90m», «1h30m» from now: the exact moment, with its date and hour in the zone `wall`. */
 function distance(raw, now) {
   const m = raw.trim().match(/^(?:(\d{1,2})h)?\s*(?:(\d{1,4})m)?$/i), ms = m?.[0] ? (Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * moment.MINUTE : 0
   if (ms < moment.MINUTE || ms > 72 * 60 * moment.MINUTE) fail('--in 2h · 90m · 1h30m — from a minute to 72 hours; a farther day is named: --start with --time')

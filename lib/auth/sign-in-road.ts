@@ -3,7 +3,7 @@ import { authBaseFromHost, connectedDomainAuthBase, publicAuthBaseFor } from "@/
 import { isOwnerAtMachine } from "@/lib/auth/owner-at-machine"
 import { isTemporaryPublicAddress } from "@/lib/auth/temporary-address"
 import { TICKET_COOKIE } from "@/lib/auth/ticket"
-import { authUrl } from "@/lib/microservices/urls"
+import { authUrl } from "@/lib/node-services"
 
 // THE ROAD TO THE SIGN-IN. A native element has no form of its own: `/login`, `/register` and `/logout` lead to the sign-in element of the
 // node and back. That form speaks the language of the person's browser; this element speaks English alone.
@@ -60,5 +60,6 @@ export function signInRoad(request: NextRequest): NextResponse | null {
     if (!query.has("requireRole")) query.set("requireRole", "user")
   }
   const tail = query.toString()
-  return NextResponse.redirect(`${authBaseFromHost(host || null, proto)}${pathname}${tail ? `?${tail}` : ""}`)
+  const base = authBaseFromHost(host || null)
+  return base ? NextResponse.redirect(`${base}${pathname}${tail ? `?${tail}` : ""}`) : new NextResponse(null, { status: 404 })
 }

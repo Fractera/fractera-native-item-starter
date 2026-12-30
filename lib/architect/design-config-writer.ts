@@ -4,36 +4,11 @@ import { designConfigSchema } from "@/config/design-config.schema"
 import { DEFAULT_DESIGN_CONFIG } from "@/config/design-config.defaults"
 import { validateConfig } from "@/config/config-validate"
 
-// 280-6: перенесено из fractera-next-starter. Пишет ТОЛЬКО дверь настроек сайта (app/api/settings/design).
-//
-// ЕДИНСТВЕННОЕ МЕСТО, ГДЕ ЭТОТ СЛОЙ ПИШЕТ `DESIGN-CONFIG/design-config.json`
-// (шаг 39-2, 2026-08-29).
-//
-// 🔒 ТРЕТИЙ ПИСАТЕЛЬ, И ОН НАМЕРЕННО ЗЕРКАЛО ДВУХ СОСЕДНИХ. Приёмы те же, что в
-// `app-config-writer.ts` и `platform-config-writer.ts`: заплата вместо снимка,
-// диск читается в момент записи, запись атомарна через временный файл. Писатель,
-// ведущий себя иначе, породил бы вопрос «почему здесь сохранилось, а там нет» —
-// и ответ на него пришлось бы искать в трёх файлах вместо одного правила.
-//
-// 🔒 ЗАПЛАТА ЗАЩИЩАЕТ ЧЕТЫРЕ НЕЗАВИСИМЫЕ ВЕТКИ КОНСТРУКЦИЕЙ. В конфиге живут
-// `fonts`, `type`, `shape`, `colors` — и правит их человек ПО ОДНОЙ, в разное
-// время: шрифты выбирают в начале, цвет крутят месяцами. Снимок целиком означал
-// бы, что сохранение цвета возвращает шрифты к тому, что было отрисовано на
-// экране в момент открытия страницы.
-//
-// 🔒 ГЛУБИНА ЗАПЛАТЫ ЗДЕСЬ БОЛЬШЕ, ЧЕМ У СОСЕДЕЙ, И ЭТО НЕ УКРАШЕНИЕ. `colors`
-// содержит две карты — `light` и `dark`, — которые человек настраивает порознь и
-// почти никогда не смотрит обе сразу. Слияние обязано спускаться внутрь них,
-// иначе правка одного цвета светлой темы стирала бы всю тёмную.
-//
-// 🔒 `null` СТИРАЕТ КЛЮЧ — единственный способ вернуть значение к умолчанию
-// шаблона. «Владелец выбрал чёрный» и «владелец не выбирал» — разные состояния:
-// второе обязано следовать за темой проекта, когда та изменится.
-//
-// 🔒 ЭТОТ ФАЙЛ ОТСЛЕЖИВАЕТСЯ GIT, как и `PLATFORM-CONFIG`: он приезжает с кодом,
-// и слияние может привезти чужую версию поверх решений владельца. Известная
-// несогласованность двух родов конфигов (`ARCHITECTURE.md` §3.5) — здесь она не
-// решается, но знать о ней обязан каждый, кто сюда пишет.
+// The only place in this layer that writes `DESIGN-CONFIG/design-config.json`, called by the settings door `app/api/settings/design`.
+// It writes a patch, never a snapshot: `fonts`, `type`, `shape`, `colors` change one at a time. The disk is read at the moment of writing.
+// The merge goes deep, or a change of one `light` colour would erase all of `dark`. The write is atomic, through a temporary file.
+// `null` erases a key, the only way back to the starter's default: a value the owner never chose must follow the project theme.
+// ⚠ git tracks this file: it comes with the code, and a merge can bring another version over the owner's decisions.
 
 export type WriteResult =
   | { ok: true; config: Record<string, unknown> }
@@ -55,18 +30,15 @@ function mergePatch(base: unknown, patch: Record<string, unknown>): Record<strin
   return out
 }
 
-/** Путь к файлу — тот же, что у читателя, включая переопределение окружением. */
+/** The path of the file, the same as the reader's, with the same override from the environment. */
 export function getDesignConfigPath(): string {
   return process.env.DESIGN_CONFIG_PATH ?? join(process.cwd(), "DESIGN-CONFIG", "design-config.json")
 }
 
 /**
- * Сырое содержимое файла — БЕЗ умолчаний.
- *
- * 🔒 РАЗНИЦА С ЧИТАТЕЛЕМ РЕШАЮЩАЯ. `getDesignConfig()` отдаёт полную палитру, где
- * невыбранные значения заполнены темой проекта. Записать такую палитру в файл
- * значило бы объявить решением владельца каждый цвет, который он никогда не
- * трогал, — и следующая версия шаблона уже не смогла бы поменять ни одного.
+ * The raw content of the file, without defaults.
+ * 🔒 `getDesignConfig()` fills values nobody chose from the project theme. Writing that to the file would make each one the owner's decision,
+ * and the next version of the starter could not change any of them.
  */
 export function readRawDesignConfig(): Record<string, unknown> {
   try {
@@ -74,12 +46,12 @@ export function readRawDesignConfig(): Record<string, unknown> {
     const parsed: unknown = JSON.parse(raw)
     return isPlainObject(parsed) ? parsed : {}
   } catch {
-    // Файла нет — законное состояние «владелец ещё ничего не настраивал».
+    // No file is a lawful state: the owner has not set anything yet.
     return {}
   }
 }
 
-/** Записать заплату поверх диска. Возвращает то, что теперь лежит в файле. */
+/** Write the patch over what is on disk. Returns what the file now holds. */
 export function writeDesignPatch(patch: unknown): WriteResult {
   if (!isPlainObject(patch)) {
     return { ok: false, reason: "bad-body", detail: "patch must be a JSON object" }
@@ -88,15 +60,9 @@ export function writeDesignPatch(patch: unknown): WriteResult {
   const path = getDesignConfigPath()
   const next = mergePatch(readRawDesignConfig(), patch)
 
-  // Проверка щадящая — та же, что на чтении: неверное значение падает на
-  // умолчание, незнакомый ключ проходит. Строгая означала бы отказ целого файла
-  // из-за одного ключа, который знает панель и ещё не знает этот шаблон.
-  // 🔒 ПРОВЕРЯЕТСЯ КОНФИГ, СЛИТЫЙ С УМОЛЧАНИЯМИ, А ЗАПИСЫВАЕТСЯ ЗАПЛАТА. Разница
-  // не косметическая: у конфига четыре ветки, и на диске лежат только те, что
-  // владелец трогал. Отдай схеме голый файл — и отсутствие ветки `type` она
-  // прочитает как нарушение, напечатав «значения не по схеме заменены
-  // умолчаниями» при КАЖДОЙ записи. Предупреждение было бы ложным: ненастроенная
-  // ветка — законное состояние, а не ошибка. ✗ поймано зондом 39-2, до сборки.
+  // The check is mild, as on read: a wrong value falls to the default, an unknown key passes. A strict one would refuse the whole file.
+  // 🔒 The config merged with the defaults is checked, and the merge without defaults is written: the disk holds only what the owner touched.
+  // ✗ A bare file without the `type` branch would raise a false warning about values replaced by defaults at every write.
   validateConfig(designConfigSchema, { ...DEFAULT_DESIGN_CONFIG, ...next }, DEFAULT_DESIGN_CONFIG, "DESIGN-CONFIG")
 
   const tmp = join(dirname(path), `.design-config.${process.pid}.${Date.now()}.tmp`)
@@ -107,7 +73,7 @@ export function writeDesignPatch(patch: unknown): WriteResult {
     return { ok: true, config: next }
   } catch (e) {
     if (existsSync(tmp)) {
-      try { unlinkSync(tmp) } catch { /* уже нет — тем лучше */ }
+      try { unlinkSync(tmp) } catch { /* already gone, all the better */ }
     }
     return { ok: false, reason: "write-failed", detail: String(e) }
   }

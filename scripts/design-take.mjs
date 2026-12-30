@@ -1,14 +1,8 @@
-// npm run design:take -- <own/development/pre-steps/<…>.look-from-<id>.json> — take a sibling element's look (node step 717-5).
-//
-// The owner 2026-11-10: the working pages of a family of elements «выполнены с использованием одного и того же навыка». The core's main
-// agent, on the person's word, puts the look the sibling took into the core into this element's intake (`npm run look -- <this> --like
-// <sibling>` in the core): a request and this data file. This command applies it — a COPY, never a live link (no single point of
-// failure: the sibling changing later changes nothing here):
-//   OWN-SERVICE-PROPS.json  `design` ← the sibling's brief (`inheritedFrom` names it), `designSkill` ← its skill when it has one
-//   DESIGN-CONFIG/design-config.json  each branch the sibling has (colors, fonts, type, shape, motion) replaces this element's branch;
-//                                      a branch it lacks stays as it was — written as a patch, never the whole file
-// The sibling's pictures never travel (each store opens only to its own element): its references keep their links and notes only.
-// After it: `npm run eyes` on the pages, commit, the person approves; nothing is rebuilt — a saved token redraws the pages.
+// `npm run design:take -- <own/development/pre-steps/<…>.look-from-<id>.json>`: applies a neighbour's look that the core put into the intake.
+// The core makes that file and a request when it is told to give this element a sibling's look. It is a copy: later changes there stay there.
+// `design` in OWN-SERVICE-PROPS.json takes the brief (`inheritedFrom` names the source), `designSkill` its skill. References lose their pictures.
+// In DESIGN-CONFIG/design-config.json each branch that came (colors, fonts, type, shape, motion) replaces this one. The other branches stay.
+// Next: `npm run eyes` on the pages, commit, the person approves. No build is needed: a saved token redraws the pages.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

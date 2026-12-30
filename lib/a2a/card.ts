@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { elementRoot } from "@/lib/element-root"
 
-// THE ELEMENT'S A2A CARD AS JSON (step 417/418): the body of the Google A2A card (OWN-SERVICE-PROPS/A2A-CARD.json) plus name,
+// THE ELEMENT'S A2A CARD AS JSON: the body of the Google A2A card (OWN-SERVICE-PROPS/A2A-CARD.json) plus name,
 // description and version from the passport — one truth, no second copy. Read on every call: an edit is visible without a rebuild.
 // Two readers: the published card (`/.well-known/agent-card.json`) and the SDK request handler (`lib/a2a/sdk-server.ts`).
 

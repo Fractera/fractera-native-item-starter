@@ -1,11 +1,11 @@
-// npm run a2a -- <command> — this element's agent talks to its neighbours through the official A2A SDK client (step 418-2).
+// npm run a2a -- <command>: this element's agent talks to its neighbours through the official A2A SDK client.
 // The SDK builds and reads every message (A2A v1.0.0), so the agent never hand-writes JSON-RPC or curl. This element's own key and
-// port come from .env.local, a neighbour's key from the core (lib/neighbour.mjs, 818-7d); keys are sent as a header and never printed.
+// port come from .env.local, a neighbour's key from the core (lib/neighbour.mjs); keys are sent as a header and never printed.
 // Body text travels as UTF-8 by itself.
 //
 //   find <words…>                         who in the node can do it (the core's A2A registry), best first
 //   card <address>                        a neighbour's card: what it does, its skills
-//   send <address> "<text>"               a task for the neighbour's agent (it answers later — use status)
+//   send <address> "<text>"               a task for the neighbour's agent (it answers later, use status)
 //        [--skill <id> --input '<json>']  …or call a code skill of the neighbour (answers at once)
 //        [--context <id>] [--title "<topic>"] [--task <taskId>]   continue a conversation / a task
 //   status <address> <taskId>             where a task you sent stands, and its answer
@@ -36,7 +36,7 @@ function coreUrl() {
   } catch { return null }
 }
 
-/** Who is calling: the element's address; a never-renamed element has no address file — its address is its passport id. */
+/** Who is calling: the element's address; a never-renamed element has no address file, so its address is its passport id. */
 function ownAddress() {
   try { return JSON.parse(readFileSync(join(env.SERVICE_DATA_DIR, 'address.json'), 'utf8')).address } catch { /* not renamed */ }
   for (const p of [join('OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'OWN-SERVICE-PROPS.json']) {
@@ -56,13 +56,13 @@ async function registry(query) {
 async function entryOf(address) {
   const b = await registry(`address=${encodeURIComponent(address)}`)
   if (!b.ok || !b.entry?.url) fail(`«${address}» is not in the node's A2A registry (no card yet, or no such element)`)
-  // Core step 671-3: a neighbour its person turned off never answers — say so at once, with its reason.
+  // A neighbour its person turned off never answers: say so at once, with its reason.
   if (b.entry.sleep === 'off') fail(`«${address}» is turned off by its person${b.entry.reason ? ` (${b.entry.reason})` : ''} — it does not answer; ask the core's main agent: npm run need -- "<what you need>"`)
   return b.entry
 }
 
-// Core step 671-3 (670-8, «the caller waits»): a neighbour asleep by the node's load rule is woken by the core's gatekeeper on the first
-// call, and a call that meets its cold start is refused (670-1: 1 s into a 2.9 s start — ECONNREFUSED). The first request — the card —
+// The caller waits: a neighbour asleep by the node's load rule is woken by the core's gatekeeper on the first call,
+// and a call that meets its cold start is refused (measured: 1 s into a 2.9 s start gives ECONNREFUSED). The first request, for the card,
 // waits it out with a short backoff: up to 30 s for a neighbour asleep by the rule, 6 s for one the registry calls awake (someone else
 // may have just woken it); every later call meets an awake neighbour.
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -81,8 +81,8 @@ async function patientFetch(url, init, { asleep, address }) {
   }
 }
 
-// 818-7d (the red team's H6): the key for THIS neighbour comes from the core (lib/neighbour.mjs) — a pair key that names this element to
-// it, its own key, or this element's own key for a native; never one key for every door.
+// The key for this neighbour comes from the core (lib/neighbour.mjs): a pair key that names this element to it,
+// the neighbour's own key, or this element's own key for a native; never one key for every door.
 async function clientFor(address) {
   const entry = await entryOf(address)
   const { key } = await neighbourDoor(entry.id, { env })
@@ -101,7 +101,7 @@ const VALUE_FLAGS = new Set(['--skill', '--input', '--context', '--title', '--ta
 const args = process.argv.slice(2)
 const [cmd, ...rest] = args.filter((a, i) => !a.startsWith('--') && !VALUE_FLAGS.has(args[i - 1]))
 const show = (x) => console.log(JSON.stringify(x, null, 2))
-/** One sentence of a neighbour's description — never cut mid-word. */
+/** One sentence of a neighbour's description, never cut mid-word. */
 const firstSentence = (t, n = 200) => {
   const s = String(t ?? '').replace(/\s+/g, ' ').trim()
   const cut = s.match(/^.{20,}?[.!?](?=\s|$)/)?.[0] ?? s
@@ -120,13 +120,13 @@ try {
   if (cmd === 'find') {
     const words = rest.join(' ').trim()
     if (!words) fail('find <words> — what you need, in plain words')
-    // 548-14 (owner 2026-10-20: the cost of an agent must not grow with the node): at most five candidates, one sentence each;
-    // the full card of the one you pick — npm run a2a -- card <address>.
+    // The cost of an agent must not grow with the node: at most five candidates, one sentence each.
+    // For the full card of the one you pick: npm run a2a -- card <address>.
     const b = await registry(`q=${encodeURIComponent(words)}&limit=5`)
     const entries = (b.entries ?? []).slice(0, 5)
-    // role — what the node made the element for (the core's main agent gives it); description and skills — what its card says is
-    // built today. A just-born element still carries the template's card, so its role is the only word about its job (548-14:
-    // measured live, the role was not printed and a neighbour made for slugs was read as «no slug skill»).
+    // role: what the node made the element for (the core's main agent gives it); description and skills: what its card says is
+    // built today. A just-born element still carries the template's card, so its role is the only word about its job
+    // (measured live: with the role not printed, a neighbour made for slugs was read as «no slug skill»).
     if (entries.length) show(entries.map((e) => ({ address: e.address, role: e.role || undefined, description: firstSentence(e.description), skills: e.skills?.map((s) => s.id), state: e.state })))
     else console.log(/[a-z]/i.test(words)
       ? `Nobody in this node does «${words}» — go on with the order «Before you build a new capability» (\`.claude/modes/build.md\`, «Steps», 1b).`
@@ -146,7 +146,7 @@ try {
       metadata: { from: ownAddress() ?? 'unknown', ...(flag('title') ? { title: flag('title') } : {}) },
       ...(flag('task') ? { taskId: flag('task') } : {}),
     }
-    // Outbound guard (step 419-2): checked before any network call — a denied message never leaves this machine.
+    // Outbound guard: checked before any network call, so a denied message never leaves this machine.
     const checked = checkOutboundData(parts, loadPolicy(process.cwd()))
     if (checked.rules.length) logGuard(env.SERVICE_DATA_DIR, { channel: 'send', verdict: checked.verdict, rules: checked.rules, to: address })
     if (checked.verdict === 'deny') fail(blockedReason(checked.rules))

@@ -1,9 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-// ЗАДАЧИ A2A — В ПАПКЕ ДАННЫХ ЭЛЕМЕНТА, А НЕ В ПАМЯТИ ПРОЦЕССА (шаг узла 409-2). Задача для агента живёт минуты и часы: агент
-// просыпается, работает, отвечает — а элемент за это время могут развернуть заново. Память процесса этого не переживает, файл
-// переживает. `SERVICE_DATA_DIR/a2a/tasks/<id>.json`; хранятся последние 200.
+// A2A tasks live in the element's data folder. A task for an agent takes minutes or hours, and the element may be deployed again meanwhile.
+// Process memory does not survive that, a file does. `SERVICE_DATA_DIR/a2a/tasks/<id>.json`, the last 200 are kept.
 
 export type Json = Record<string, unknown>
 export type Part = { text?: string; data?: unknown; mediaType?: string; metadata?: Json }
@@ -56,7 +55,7 @@ export function getTask(id: string): Task | null {
   try { return JSON.parse(readFileSync(file, "utf8")) as Task } catch { return null }
 }
 
-/** Новые сверху. */
+/** Newest first. */
 export function listTasks(contextId?: string): Task[] {
   const d = dir()
   const all = d

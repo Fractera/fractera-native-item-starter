@@ -5,11 +5,10 @@ import { join } from "node:path"
 import { getSession } from "@/lib/auth/get-session"
 import { prototypeDir } from "@/lib/prototypes"
 
-// СНИМОК ПРОТОТИПА ДИЗАЙНА (узел, шаг 715; владелец 2026-11-10: «справа как раз поставь маленькое превью»). Снимки лежат в папке
-// прототипа `prototypes/_pages/<id>/shots/{desktop,mobile}.png` — их кладёт агент элемента после генерации, ядро читает их с диска для
-// карусели. Эта дверь отдаёт тот же файл списку прототипов элемента.
-// 🔒 ТОЛЬКО АРХИТЕКТОРУ — тот же замок, что у ветки «Прототипы дизайна»: снимок показывает облик до его выбора.
-// 🔒 ИМЯ ПРОВЕРЯЕТСЯ ДО ПУТИ (`prototypeDir`), вид — из двух слов; иначе 404.
+// A design prototype screenshot: `prototypes/_pages/<id>/shots/{desktop,mobile}.png`.
+// The element's agent puts the files there after generation. The core reads them from disk, and this door gives them to the prototype list.
+// 🔒 Architect only: a screenshot shows the look before the architect has chosen it.
+// 🔒 The id is checked before it becomes a path (`prototypeDir`), and the kind is one of two words. Otherwise 404.
 export const dynamic = "force-dynamic"
 const KINDS = new Set(["desktop", "mobile"])
 

@@ -1,39 +1,24 @@
-// Без `import "server-only"`: модуль зовёт и `instrumentation.ts`, где условия react-server нет. В браузер его не
-// пустит `fs` — клиентская сборка упадёт на импорте.
+// No `import "server-only"`: `instrumentation.ts` also calls this module, and the react-server condition is not set there.
+// `fs` keeps the module out of the browser: a client build that imports it fails.
 import { readFileSync, writeFileSync, renameSync, mkdirSync, unlinkSync, existsSync } from "fs"
 import { join, dirname } from "path"
 import { linkOn } from "./own-site"
 
-// САЙТ — ДОБРОВОЛЬНЫЙ ПОТРЕБИТЕЛЬ ЭЛЕМЕНТА «НАСТРОЙКИ ПРОЕКТА» (шаг 299-6, 2026-09-25).
-//
-// 🔒 НАСТРОЙКИ САЙТА — ЕГО СОБСТВЕННЫЕ, И ОН ЖИВЁТ БЕЗ ЭЛЕМЕНТА. Слово владельца: «все микро service проекта они могут
-// внутри себя просто нарисовать свой заголовок описание создать свою сеу структуру … мы не против … А хочет их
-// забирать микро service или не хочет нам вообще неважно». Элемент `config` хранит решения владельца и отдаёт их
-// ПО MCP («мы делаем у него MCP также как мы делаем MCP у блоков»); он никого не зовёт. Этот сайт РЕШИЛ их забирать —
-// это его выбор, а не обязанность: нет элемента (`CONFIG_SERVICE_URL` пуст) — сайт живёт своими файлами.
-//
-// Как забирает: при запуске сервера (`instrumentation.ts`) — MCP-команда `settings_version` (отпечаток); отпечаток
-// сменился — `get_project_settings` и запись копии. И по сигналу CONFIG после сохранения архитектором (шаг 306, слово
-// владельца 2026-09-26): сайт подписан, CONFIG шлёт «версия сменилась» на `/api/settings/changed` — `lib/settings-listener.ts`.
-// Таймеров и опроса нет (отменены 2026-09-25): без сигнала правка доходит при следующем запуске.
-//
-// 🔒 ПОСЛЕДНЯЯ ПОЛУЧЕННАЯ КОПИЯ — ФАЙЛ, А НЕ ПАМЯТЬ ПРОЦЕССА. Элемент недоступен — сайт работает по копии и не теряет
-// шапку; перезапуск копию не стирает. Копия лежит в папке данных элемента у узла (`SERVICE_DATA_DIR`), а не рядом с
-// кодом: собранный сервер работает из папки сборки, и относительный путь ушёл бы внутрь неё — следующая сборка стёрла
-// бы копию (тот же класс, что база входа 260-1 и DESIGN-CONFIG 280-6).
-//
-// 🔒 ЧИТАТЕЛИ ОСТАЮТСЯ СИНХРОННЫМИ: `getAppConfig` / `getPlatformConfig` / `getDesignConfig` зовут десятки мест; они
-// читают копию с диска так же, как раньше читали свой файл.
-//
-// 🔒 В КОПИИ — ТОЛЬКО РЕШЕНИЯ ВЛАДЕЛЬЦА (`patches`), БЕЗ УМОЛЧАНИЙ ЭЛЕМЕНТА: они ложатся поверх умолчаний САЙТА, и
-// «владелец не высказывался» остаётся отличимым от «выбрал то же, что по умолчанию» (`featureDecided`).
-// Нет копии — действуют собственные файлы сайта (`APP-CONFIG/…`).
+// The site takes the project settings from the "config" element by its own choice.
+// 🔒 Without it (`CONFIG_SERVICE_URL` is empty) the site uses its own files.
+// It pulls over MCP at start (`instrumentation.ts`) and on the signal to `/api/settings/changed` (`lib/settings-listener.ts`).
+// No timers, no polling.
+// 🔒 The last copy is a file in `SERVICE_DATA_DIR`: it survives a restart and an unreachable element.
+// Next to the code, the next build would erase it.
+// 🔒 Readers stay synchronous. The copy holds only the owner's decisions (`patches`), so "not said" differs from "chose the default"
+// (`featureDecided`).
+// No copy: the site's own files apply (`APP-CONFIG/…`).
 
 export type SettingsKind = "app" | "platform" | "design"
 const KINDS: SettingsKind[] = ["app", "platform", "design"]
 
-/** 553: запись каталога узла — главная страница элемента для вкладки «Все проекты» (считает ядро, раздаёт CONFIG). */
-/** 662-1: `off` — элемент выключен узлом, его сайта нет: `href` ведёт в его раздел ядра (путь от корня ядра), `mark` — слово метки. */
+/** A record of the node's catalogue: an element's main page for the "All projects" tab. */
+/** `off`: the node turned the element off; `href` leads to its core section (path from the core root), `mark` labels it. */
 export type CatalogEntry = { id: string; title: string; description: string; href: string | null; local: string | null; kind: "custom" | "native"; off?: boolean; mark?: string }
 type Catalog = { updatedAt?: string; byLang: Record<string, CatalogEntry[]> }
 
@@ -62,11 +47,11 @@ function readCopy(): Copy | null {
 }
 
 /**
- * Решения владельца одного вида из последней копии, или `null` — копии нет (элемент ещё ни разу не ответил).
- * `null` значит «читай свой файл», а пустой объект — «владелец ничего не менял»: это разные ответы.
+ * The owner's decisions of one kind from the last copy, or `null` when there is no copy (the element never answered).
+ * `null` means "read your own file", an empty object means "the owner changed nothing".
  */
 export function projectSettingsPatch(kind: SettingsKind): Record<string, unknown> | null {
-  // 324-7: связь с CONFIG выключена — элемент живёт своими файлами.
+  // The link with CONFIG is off: the element lives by its own files.
   if (!linkOn("config")) return null
   const copy = readCopy()
   if (!copy) return null
@@ -75,12 +60,9 @@ export function projectSettingsPatch(kind: SettingsKind): Record<string, unknown
 }
 
 /**
- * 553: карточки вкладки «Все проекты» на языке страницы (нет языка — английские). Связь с CONFIG выключена или каталога нет —
- * пусто, и вкладки нет: у самостоятельного элемента своя шапка.
- * 662-1 (владелец 2026-11-06: «верхнее меню должно существовать всегда … когда пользователи добавляют элементы они автоматически
- * появляются в меню»): ✗ замерено на узле без своего домена — у каждой карточки `href: null`, и вкладки не было ни у одного элемента.
- * Нет публичного адреса — карточка ведёт на `local` (хозяин за этим компьютером: на временном адресе сайты элементов наружу не
- * видны). Выключенный элемент ведёт в свой раздел ядра (`ARCHITECT_URL`); без этого адреса его карточки нет.
+ * The cards of the "All projects" tab for `lang` (else English). Empty when the link with CONFIG is off or there is no catalogue.
+ * ⚠ A node without its own domain gives `href: null` on every card: then the card leads to `local`, which works for the owner on this computer.
+ * An element that is off leads to its section of the core (`ARCHITECT_URL`). Without that address it has no card.
  */
 export function projectCatalog(lang: string): CatalogEntry[] {
   if (!linkOn("config")) return []
@@ -101,10 +83,8 @@ export function projectCatalog(lang: string): CatalogEntry[] {
   return out
 }
 
-// ── MCP-клиент в одну функцию ─────────────────────────────────────────────────
-// Сервер элемента — MCP Streamable HTTP без сессий: каждый запрос самостоятелен, `tools/call` идёт без рукопожатия.
-// Ответ приходит либо JSON, либо потоком событий (`data: {…}`) — читаются оба вида. Команда, вернувшая `isError`,
-// — отказ с её текстом (например, неверный ключ).
+// An MCP client in one function. The server is MCP Streamable HTTP without sessions: `tools/call` needs no handshake.
+// The answer is JSON or an event stream (`data: {…}`), both are read. An `isError` answer is thrown with its text (for example, a wrong key).
 export async function callTool(base: string, key: string, name: string, args: Record<string, unknown> = {}): Promise<unknown> {
   const res = await fetch(`${base}/mcp`, {
     method: "POST",
@@ -128,13 +108,13 @@ export type PullResult =
   | { ok: false; reason: string; detail?: string }
 
 /**
- * Спросить элемент по MCP и, если решения изменились, записать копию. Отказ ничего не стирает: прежняя копия остаётся.
- * `changed` — сменился ли отпечаток (дверь обновления не сбрасывает кэш зря).
+ * Ask the element over MCP and write the copy if the decisions changed. A refusal erases nothing: the old copy stays.
+ * `changed` says whether the fingerprint changed, so the update door does not reset the cache for nothing.
  */
 export async function pullProjectSettings(): Promise<PullResult> {
   const base = process.env.CONFIG_SERVICE_URL?.trim().replace(/\/+$/, "")
   const key = process.env.SETTINGS_SECRET?.trim()
-  // Элемента нет у этого узла — честный ответ, а не сбой: сайт живёт своими файлами.
+  // This node has no config element: that is a normal answer, not a failure. The site lives by its own files.
   if (!base) return { ok: false, reason: "no-config-element" }
   if (!linkOn("config")) return { ok: false, reason: "config-disconnected" }
   if (!key) return { ok: false, reason: "no-settings-key" }
@@ -153,7 +133,7 @@ export async function pullProjectSettings(): Promise<PullResult> {
     }
     patches = got.patches
     version = got.version
-    // 553: каталог узла едет в той же копии; CONFIG без каталога (до v1.1.0) — `null`.
+    // The node's catalogue travels in the same copy. A CONFIG without a catalogue (before v1.1.0) gives `null`.
     if (isObj(got.catalog) && isObj(got.catalog.byLang)) catalog = got.catalog as Catalog
   } catch (err) {
     return { ok: false, reason: "unreachable", detail: err instanceof Error ? err.message : String(err) }
@@ -165,9 +145,9 @@ export async function pullProjectSettings(): Promise<PullResult> {
   try {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(tmp, JSON.stringify(copy, null, 2) + "\n", "utf8")
-    renameSync(tmp, file) // читатель никогда не видит полузаписанный файл
+    renameSync(tmp, file) // a reader never sees a half-written file
   } catch (err) {
-    if (existsSync(tmp)) try { unlinkSync(tmp) } catch { /* уже нет */ }
+    if (existsSync(tmp)) try { unlinkSync(tmp) } catch { /* already gone */ }
     return { ok: false, reason: "write-failed", detail: err instanceof Error ? err.message : String(err) }
   }
   return { ok: true, changed: true, version }

@@ -20,14 +20,14 @@ const say = (text: string): Message => ({
   messageId: newA2aId(), role: "ROLE_AGENT", parts: [{ text, mediaType: "text/plain", metadata: { lang: "en" } }],
 })
 
-/** Wake this element's agent and hand it the task (409-2). Waits only for the start, not for the agent's answer. */
+/** Wake this element's agent and hand it the task. Waits only for the start, not for the agent's answer. */
 async function wakeAgent(task: Task, from: string, text: string) {
   const core = coreUrl()
   const key = process.env.SETTINGS_SECRET ?? ""
   const port = process.env.PORT ?? ""
   const set = (state: string, msg: Message) => { const t = getTask(task.id) ?? task; t.status = { state, timestamp: now(), message: msg }; saveTask(t) }
   if (!core || !key) return set("TASK_STATE_SUBMITTED", say("Waiting: the node core is not reachable to wake the agent."))
-  // A task in the hands is stronger than a rule of the instruction, so «know yourself first» is the first line of the task.
+  // An agent follows the task it was handed more than a rule in its instructions, so «know yourself first» is the task's first line.
   const prompt = [
     `First know yourself: npm run passport -- me (skill own-service-props-detection; read all of it, its part «node» says where you live). Look for a neighbour only when you need one: npm run a2a -- find <English words>.`,
     `A2A task ${task.id} from ${from} (conversation ${task.contextId}).`,
@@ -64,13 +64,13 @@ function runSkill(skill: string): { said: string; result: unknown } {
   throw Object.assign(new Error(`skill «${skill}» is not served over A2A; see the doors of the agent card`), { reason: "UNSUPPORTED_OPERATION" })
 }
 
-/** A refusal is a FAILED task with the reason in words and in metadata — the SDK carries only the a2a-protocol.org error domain. */
+/** A refusal is a FAILED task with the reason in words and in metadata: the SDK carries only the a2a-protocol.org error domain. */
 function failed(task: Task, reason: string, text: string): Task {
   task.status = { state: "TASK_STATE_FAILED", timestamp: now(), message: { messageId: newA2aId(), role: "ROLE_AGENT", parts: [{ text, mediaType: "text/plain" }], metadata: { reason } } }
   return task
 }
 
-/** The work of one incoming message — the same rules as before the SDK, now on the SDK's task id and context id. */
+/** The work of one incoming message, done on the SDK's task id and context id. */
 function work(ctx: RequestContext): Task {
   const message = SdkMessage.toJSON(ctx.userMessage) as Message
   const from = typeof message.metadata?.from === "string" ? message.metadata.from.slice(0, 64) : "unknown"
@@ -90,7 +90,7 @@ function work(ctx: RequestContext): Task {
   }
   try {
     const { said, result } = runSkill(String(call.skill))
-    // Outbound guard (step 419-2): a code skill's artifact leaves the element too — a deny sends nothing of it, a mask hides
+    // Outbound guard: a code skill's artifact leaves the element too. A deny sends nothing of it, a mask hides
     // the matches in both the words and the data. The log line carries no content.
     const parts = [{ text: said, mediaType: "text/plain", metadata: { lang: "en" } }, { data: result, mediaType: "application/json" }]
     const checked = checkOutboundData(parts, loadPolicy(elementRoot()))

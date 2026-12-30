@@ -1,69 +1,34 @@
 import type { NextRequest } from "next/server"
 
-// ХОЗЯИН ЗА КЛАВИАТУРОЙ ЭТОЙ МАШИНЫ — ПРАВИЛО ДОПУСКА БЕЗ ВХОДА (2026-09-19).
-//
-// 🔒 РЕШЕНИЕ ВЛАДЕЛЬЦА, дословно: «need rule if app is in the test flow then to
-// do block auth as in localhost», и при уточнении он выбрал признак ХОЗЯИНА, а не
-// признак РЕЖИМА, вместе с видимой полосой предупреждения.
-//
-// 🛑 ПОЧЕМУ НЕ «ПРОБНЫЙ РЕЖИМ». Пробный режим — это машина дома ПЛЮС временный
-// адрес в интернете. Сними мы замок по признаку режима — слой архитектора
-// открылся бы любому, кто знает ссылку `*.trycloudflare.com`: настройки узла,
-// терминал, подписка. Признак хозяина такого не даёт: человек за клавиатурой
-// этой машины и так владеет файлами, а интернет остаётся под замком.
-//
-// 🔒 ПРИЗНАК ИЗМЕРЕН, А НЕ ВЫВЕДЕН ИЗ ЗДРАВОГО СМЫСЛА (2026-09-19, замер через
-// живой туннель):
-//
-//   с самой машины → host: "localhost:24680", cf-connecting-ip: нет, cf-ray: нет
-//   через туннель  → host: "<имя>.trycloudflare.com", cf-connecting-ip: 31.4.242.62, cf-ray: есть
-//
-// То есть `cloudflared` НЕ подменяет `Host` адресом источника — а это и было
-// единственным, из-за чего правило могло оказаться дырой. Проверять надо было
-// обязательно: подменяй он заголовок, «пришёл с localhost» стало бы правдой для
-// всего интернета.
-//
-// 🛑 УСЛОВИЙ ДВА, И ВТОРОЕ — НЕ ПЕРЕСТРАХОВКА. Заголовок `Host` присылает клиент,
-// то есть теоретически его можно написать любым. Поэтому к имени хоста добавлена
-// проверка на отсутствие собственных заголовков Cloudflare: их ставит сама сеть
-// Cloudflare и перезаписывает присланные клиентом. Подделать нужно было бы оба
-// признака сразу, причём второй — не своим браузером, а чужой сетью.
-//
-// 🛑 ЧЕГО ЭТО ПРАВИЛО НЕ ДЕЛАЕТ. Оно не заменяет авторизацию и не раздаёт права
-// наружу: за пределами петли всё решает обычный вход. И оно не касается режима
-// разработки — тот обходит замок своим путём (`auth-bypass.ts`), и это отдельная
-// история со своей ценой.
+// The owner at this machine's keyboard gets in without login. A trial mode does not prove that the visitor is the owner:
+// in it the machine also has a `*.trycloudflare.com` address, so opening by mode would let in anyone with the link.
+// 🔒 Measured: from the machine, host is "localhost:24680", no `cf-connecting-ip`, no `cf-ray`.
+// Through the tunnel, host is "<name>.trycloudflare.com" and both headers are there: `cloudflared` does not replace `Host`.
+// ⚠ The client sends `Host` and can write anything, so there must also be no Cloudflare headers: Cloudflare sets them over the client's own.
+// This does not replace authorization: beyond loopback the usual login decides. Development mode has its own bypass (`auth-bypass.ts`).
 
-/** Имена, которыми машина зовёт саму себя. Порт отбрасывается перед сверкой. */
+/** The names the machine calls itself by. The port is cut off before the comparison. */
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]"])
 
 /**
- * Зовёт ли это имя хоста саму машину. Голое имя, без запроса, — потому что тот же
- * вопрос задаёт БРАУЗЕР (`window.location.hostname`) в замке слоя архитектора.
- *
- * 🛑 В БРАУЗЕРЕ ЭТО ВЫВЕСКА, А НЕ ЗАМОК, и разница названа вслух: заголовков
- * Cloudflare клиент не видит и доказать ими ничего не может. Замок остаётся
- * серверным — `isOwnerAtMachine` ниже и ворота `proxy.ts`.
+ * Whether this host name means the machine itself. It takes a bare name, because the browser asks the same (`window.location.hostname`).
+ * 🛑 In the browser this is only a sign, not a lock: the client cannot see the Cloudflare headers.
+ * The lock stays on the server: `isOwnerAtMachine` below and the guard in `proxy.ts`.
  */
 export function isLoopbackHostname(hostname: string): boolean {
   return LOOPBACK.has((hostname ?? "").trim().toLowerCase().replace(/:\d+$/, ""))
 }
 
 /**
- * Пришёл ли запрос с самой машины.
- *
- * Запроса нет вовсе (серверный вызов внутри процесса) — отвечаем `false`:
- * молчаливая выдача прав тому, чьё происхождение неизвестно, и есть тот самый
- * класс дефекта, которым оплачен `auth-bypass.ts`.
+ * Whether the request came from the machine itself.
+ * With no request at all (a server call inside the process) the answer is `false`: no silent rights for a caller of unknown origin.
  */
 export function isOwnerAtMachine(req?: NextRequest): boolean {
   if (!req) return false
 
-  // Заголовки самой сети Cloudflare: есть хоть один — запрос пришёл снаружи,
-  // и никакой `Host` этого уже не отменяет.
+  // Headers of the Cloudflare network: if there is even one, the request came from outside, and no `Host` can undo that.
   if (req.headers.get("cf-connecting-ip") || req.headers.get("cf-ray")) return false
-  // Прокси, поставленный человеком перед приложением, называет исходный хост
-  // здесь. Он тоже означает «не с машины».
+  // A proxy that a person puts before the app names the original host here. It can also mean "not from the machine".
   const forwarded = req.headers.get("x-forwarded-host")
 
   const host = (req.headers.get("host") ?? "").trim().toLowerCase()

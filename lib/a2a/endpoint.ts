@@ -1,6 +1,6 @@
-// A2A OF THE ELEMENT — what is left of the hand-written JSON-RPC endpoint (step 418-1): the protocol moved to the official SDK
-// (`lib/a2a/sdk-server.ts`, work in `lib/a2a/executor.ts`). Here: the list of code skills served over A2A (read by the card and the
-// passport guard) and the JSON-RPC error the route answers with BEFORE the SDK (node boundary, node key, protocol version).
+// A2A OF THE ELEMENT: the official SDK runs the protocol (`lib/a2a/sdk-server.ts`, work in `lib/a2a/executor.ts`).
+// Here: the list of code skills served over A2A (read by the card and the passport guard)
+// and the JSON-RPC error that the route answers with before the SDK is reached (node boundary, node key, protocol version).
 
 export const A2A_SKILLS = ["site-shell", "redraw-pages", "catalog-find", "catalog-get", "catalog-contribute"] as const
 

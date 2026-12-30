@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// A NEW TOOL AND A NEW ENGINE ARE FOLDERS, AND THESE TWO COMMANDS WRITE THEM (core step 1038):
+// A NEW TOOL AND A NEW ENGINE ARE FOLDERS, AND THESE TWO COMMANDS WRITE THEM:
 //   npm run tool:add -- <group> <tool> "<what it does>" [--group "<what the group is for>"] [--engine <engine>]
 //   npm run engine:add -- <engine> "<the service>" --what "<what it does>" --url https://… --price <dollars> [--per call] [--payer caller|owner] [--env NAME] [--keys https://…] [--model <name>]
 //   npm run engine:add -- <engine> "<the program or the code>" --what "<what it does>" --payer nobody
-// What they write works at once: a tool gives back its text, an engine asks its service and says every “no” of it in the words of the one dictionary. The work itself is written into the folder afterwards.
+// What they write works at once: a tool gives back its text, an engine asks its service and words every refusal from one shared list.
+// The work itself is written into the folder afterwards.
 // A name that is taken is refused before a single file is written.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -107,7 +108,7 @@ export function newEngine(root, args, day) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [kind, ...args] = process.argv.slice(2)
   try {
-    // @node — the day a sheet was written, no person's hour
+    // @node — the day a sheet is written, as a UTC date: no person's time zone is involved
     const { files, next } = (kind === 'engine' ? newEngine : newTool)(ROOT, args, new Date().toISOString().slice(0, 10))
     for (const [f, body] of Object.entries(files)) {
       mkdirSync(dirname(join(ROOT, f)), { recursive: true })

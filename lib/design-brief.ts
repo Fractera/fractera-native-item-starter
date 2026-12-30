@@ -3,20 +3,17 @@ import { readFileSync, renameSync, writeFileSync } from "fs"
 import { join } from "path"
 import { elementRoot } from "@/lib/element-root"
 
-// БРИФ ДИЗАЙНА ЭЛЕМЕНТА (шаг 706-4). Владелец 2026-11-09: «На вкладке дизайн создать Бриф где пользователь выбирает один из навыков
-// дизайна и загружают референсы»; «имеет смысл новых дизайна добавить к own-service-props.json ну возможно ещё и ссылку на референс».
-//
-// Бриф — часть `design` паспорта `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`: для кого сайт, характер в 3–5 словах, референсы (ссылка и/или
-// загруженная картинка из своего хранилища — `media`), чего избегать, навык дизайна. Поле `designSkill` паспорта идёт в ногу с `design.skill`
-// (его читают индикатор и `npm run design-skill`). Дизайн-проход агента читает бриф первым (`.claude/modes/build-design.md`); ядро забирает
-// его вместе с описанием («Забрать в ядро») — так сосед рождается «как этот элемент» (`create --look-like`).
-// Форма — `lib/design-brief-shape.ts` (те же правила, что у ядра).
+// The design brief of the element is the `design` part of the passport `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`: audience, character,
+// references (a link and/or a `media` picture from the element's own storage), what to avoid, the design skill.
+// The passport field `designSkill` keeps step with `design.skill`: the indicator and `npm run design-skill` read it.
+// The agent's design pass reads the brief first (`.claude/modes/build-design.md`). The core takes it too, for `create --look-like`.
+// The shape is in `lib/design-brief-shape.ts`, with the same rules as in the core.
 import { normalizeBrief, type DesignBrief } from "@/lib/design-brief-shape"
 export { normalizeBrief, type DesignBrief, type BriefReference, type BriefPinned } from "@/lib/design-brief-shape"
 
 const passportPath = () => join(elementRoot(), "OWN-SERVICE-PROPS", "OWN-SERVICE-PROPS.json")
 
-/** Бриф из паспорта; навык без брифа — навык из `designSkill`. */
+/** The brief from the passport; if the brief names no skill, `designSkill` is used. */
 export function readBrief(): DesignBrief {
   try {
     const p = JSON.parse(readFileSync(passportPath(), "utf8")) as { design?: unknown; designSkill?: unknown }
@@ -29,7 +26,7 @@ export function readBrief(): DesignBrief {
   }
 }
 
-/** Записать бриф в паспорт (целиком, атомарно); `designSkill` — в ногу с `design.skill`. */
+/** Write the whole brief into the passport, atomically; `designSkill` follows `design.skill`. */
 export function writeBrief(raw: unknown): { ok: true; brief: DesignBrief } | { ok: false; reason: string } {
   const n = normalizeBrief(raw)
   if (!n.ok) return n

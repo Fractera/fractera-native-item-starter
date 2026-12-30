@@ -3,7 +3,7 @@ import { nodeCaller, NO_STORE } from "@/lib/node-key"
 import { callerName } from "./keys.mjs"
 import { REFUSALS, refusal } from "./refusals.mjs"
 
-// WHAT EVERY DOOR DOES FIRST (core step 1038): the address says who asks, the key proves it. A door has no other rule of its own.
+// WHAT EVERY DOOR DOES FIRST: the address says who asks, the key proves it. A door has no other rule of its own.
 export const say = (status: number, body: unknown) => NextResponse.json(body, { status, headers: NO_STORE })
 export const refuse = (code: string, more: Parameters<typeof refusal>[1] = {}) => say(REFUSALS[code].status, { ok: false, refusal: refusal(code, more) })
 

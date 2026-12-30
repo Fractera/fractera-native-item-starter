@@ -3,7 +3,7 @@
 //   npm run passport -- me      — only who I am: identity, job, addresses, where it runs, this machine, ties, and the part `node`
 //   npm run passport -- project — only the part `node`: the core, the main agent, how many elements, how to find one (fixed size)
 // The short modes exist because the whole answer is long (routes, descriptions): an agent cutting it with head missed the
-// node's elements and went around the passport to the core's files (live run 2026-10-06).
+// node's elements and went around the passport to the core's files.
 // Asks the running element's door on this machine with the node key from .env.local, so the answer carries the node-only parts:
 // `self` (port, local address, folder) and `project` (domain, core, every element of the node, how to cooperate — i2i).
 // The key never leaves this machine and is never printed.
@@ -26,7 +26,7 @@ try {
   if (!r.ok) throw new Error(`the door answered ${r.status}`)
   const p = await r.json()
   const mode = process.argv[2]
-  // 548 (owner 2026-10-19): with whom this element works, by which protocol and API — read from its card, printed first.
+  // With whom this element works, by which protocol and API: read from its card and printed first.
   const cardFile = join(process.cwd(), 'OWN-SERVICE-PROPS', 'A2A-CARD.json')
   const card = existsSync(cardFile) ? JSON.parse(readFileSync(cardFile, 'utf8')) : null
   const ext = (card?.capabilities?.extensions ?? []).find((e) => /\/a2a\/ext\/node\//.test(e?.uri ?? ''))?.params ?? {}
@@ -35,9 +35,8 @@ try {
     : v.kind === 'a2a-skill' ? `A2A code skill ${v.skill}`
     : `${v.method ?? ''} ${v.path} at ${v.base}, key ${v.key}${v.also ? `; also ${v.also}` : ''}`
   const links = (ext.consumes ?? []).map((c) => `${c.from} — ${c.protocol ?? 'protocol not recorded'} — ${via(c.via)} — ${c.why}`)
-  // 548-9 (owner 2026-10-19: the element first understands «какие у него есть способы взаимодействия с внешним миром»): the
-  // protocols this element may use, from its type and passport flags; the details — the skill of each protocol (CLAUDE.md, «6. Protocols»).
-  // The door does not always carry the passport flags — then they are read from the passport file itself.
+  // The protocols this element may use, from its type and passport flags. Details are in each protocol's skill (CLAUDE.md, "6. Protocols").
+  // The door does not always carry the passport flags. Then they are read from the passport file itself.
   const own = (() => { try { return JSON.parse(readFileSync(join(process.cwd(), 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')) } catch { return {} } })()
   const native = (p.elementType ?? own.elementType) === 'native'
   const m = p.messengers ?? own.messengers ?? {}
@@ -49,11 +48,11 @@ try {
     !native && m.h2h && 'H2H — people through their agents',
   ].filter(Boolean)
   const lang = env.NEXT_PUBLIC_LANG || 'en'
-  // 548-14 (owner 2026-10-20: the cost of an agent must not grow with the node): where this element lives, in a part of fixed
-  // size — never the list of elements. Measured: the list was ~230 bytes per element (1000 elements → ~250 KB on every wake).
+  // The cost of an agent must not grow with the node: where this element lives is told in a part of fixed size,
+  // never as the list of elements. Measured: the list was ~230 bytes per element (1000 elements → ~250 KB on every wake).
   // A neighbour is found by need: npm run a2a -- find <English words> (at most five).
   const core = p.project?.core
-  // 553: the node type in one line — it decides whether this element lives under the core's CONFIG by default.
+  // The node type in one line: it decides whether this element lives under the core's CONFIG by default.
   const type = p.project?.nodeType === 'factory' ? 'factory' : 'project'
   const node = {
     domain: p.project?.domain, core,
@@ -68,7 +67,7 @@ try {
   const out = mode === 'me'
     ? {
         links, protocols, elementType: p.elementType ?? own.elementType, messengers: m,
-        // 548-6 (repeat QA, 2026-10-20): the role in the node and the languages come with the first answer. Measured: without them
+        // The role in the node and the languages come with the first answer. Measured: without them
         // the agent spent three model requests looking for its default language and learned its role only from `project`.
         role: (p.project?.elements ?? []).find((e) => e.id === p.id)?.role || null,
         languages: { default: env.NEXT_PUBLIC_DEFAULT_LOCALE?.trim().toLowerCase() || 'en', supported: (env.NEXT_PUBLIC_SUPPORTED_LANGUAGES || 'en').split(',').map((l) => l.trim()).filter(Boolean) },
@@ -77,8 +76,8 @@ try {
         addresses: { ...p.addresses, routes: `${p.addresses?.routes?.length ?? 0} public pages — npm run passport for the list` },
         host: p.host, machine: p.machine, version: p.version, commit: { hash: p.commit?.hash, count: p.commit?.count },
         github: p.github, calls: p.calls, calledBy: p.calledBy,
-        // Node step 552-6 (owner 2026-10-20: «remember about saving info to own service props»): the element's Telegram bots — h2a, h2h,
-        // orders, work — handle and name only, written by the core when the architect connects one; no token ever.
+        // The element's Telegram bots (h2a, h2h, orders, work): handle and name only, written by the core
+        // when the architect connects one. Never a token.
         telegramBots: own.telegramBots ?? {},
         node,
       }

@@ -1,14 +1,9 @@
-// WHERE THIS ELEMENT'S DEVELOPMENT STANDS — the passport fragment `development` (core step 686-3).
-//   npm run development                                            — print the fragment
+// The passport fragment `development`: where this element's development stands. The core's main agent reads it with code.
+//   npm run development                                            prints the fragment
 //   npm run development -- --steps "21,22.1,22.2,24" --current 22.1 --state planning [--next "<one line>"]
-//   npm run development -- --none                                  — no active step
-//
-// The owner of the node, 2026-11-08: «в базовом файле own-service-props.json появляется фрагмент: – текущий шаги разработки 21, 22.1,
-// 22.2, 24. – Текущий шаг 22.1, состояние: планирование». You write it at every event you write `own/development/current-step.md` on
-// (skill `use-development-docs`); the core's main agent reads it by code, without waking you (`npm run where` in the core), and asks you
-// only when it disagrees with how your last turn ended (skill `answer-the-leader`).
-// The pen is code: every other key of the passport and its format stay as they were; a bad value writes nothing (exit 1). Never edit the
-// fragment by hand — a broken passport breaks this element's door.
+//   npm run development -- --none                                  no active step
+// Write it at every event that writes `own/development/current-step.md` (skill `use-development-docs`). See also skill `answer-the-leader`.
+// Never edit the fragment by hand: a broken passport breaks this element's door. A bad value writes nothing (exit 1), other keys stay.
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 

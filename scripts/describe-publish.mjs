@@ -1,13 +1,8 @@
-// ОТДАТЬ ОПИСАНИЕ ЭЛЕМЕНТА В ЯДРО УЗЛА (узел, шаг 329). `npm run describe:publish`.
-//
-// Слово владельца 2026-09-28: «у тебя есть собственное описание и есть ещё общий файл в ядре, который также должен быть
-// обновлён … вся эта процедура должна проходить через Claude Code». Агент элемента пишет описание в свой паспорт
-// (паспорт `OWN-SERVICE-PROPS/`: `shortDescription`; навыки визитки `OWN-SERVICE-PROPS/A2A-CARD.json`), коммитит и зовёт эту команду — ядро проверяет паспорт и переносит описание
-// в общий реестр узла. Ядро делает это той же дверью, что и кнопка «Забрать в ядро» (325-2): форма проверяется там, а не здесь.
-//
-// 🔒 ЯДРО ЗОВЁТСЯ ПО ПЕТЛЕ МАШИНЫ, И ЕГО ПОРТ СПРАШИВАЕТСЯ У УЗЛА, А НЕ ПОМНИТСЯ: `NODE_DOMAIN_FILE` (его пишет установщик)
-// указывает на `<узел>/logs/domain.json`, рядом лежит `logs/runtime.json` с портом ядра. Публичный адрес ядра не годится:
-// через интернет дверь потребует вход, а с машины хозяин — архитектор.
+// GIVE THE ELEMENT'S DESCRIPTION TO THE NODE'S CORE: `npm run describe:publish`, after the commit of the passport in `OWN-SERVICE-PROPS/`
+// (`shortDescription`; the card's skills are in `OWN-SERVICE-PROPS/A2A-CARD.json`). The core checks its form and puts it in the node registry.
+// 🔒 The core is called over the machine's loopback, and its port is asked from the node: `NODE_DOMAIN_FILE` points to `<node>/logs/domain.json`,
+// and `logs/runtime.json` beside it holds the core's port. The public address does not fit: over the internet the door asks for a sign-in,
+// while a call from the machine itself counts as the architect.
 
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -21,7 +16,7 @@ function envFile() {
       const m = line.match(/^([A-Z_][A-Z0-9_]*)=(.*)$/)
       if (m) out[m[1]] = m[2].trim()
     }
-  } catch { /* нет файла — только окружение процесса */ }
+  } catch { /* No file: only the process environment is used. */ }
   return out
 }
 
@@ -31,7 +26,7 @@ function ownId() {
   try {
     const id = JSON.parse(readFileSync(join(root, "OWN-SERVICE-PROPS", "OWN-SERVICE-PROPS.json"), "utf8")).id
     if (typeof id === "string" && id) return id
-  } catch { /* паспорта нет */ }
+  } catch { /* No passport. */ }
   return env.ITEM_ID?.trim() || null
 }
 
@@ -39,10 +34,10 @@ function coreUrl() {
   const domainFile = env.NODE_DOMAIN_FILE?.trim()
   if (domainFile) {
     try {
-      // Хост — тот, что слушает ядро (`runtime.json` → hostname): у ядра `localhost` бывает IPv6, и 127.0.0.1 не отвечает.
+      // The host is the one the core listens on (`runtime.json` → hostname): its `localhost` can be IPv6, and then 127.0.0.1 does not answer.
       const rt = JSON.parse(readFileSync(join(dirname(dirname(domainFile)), "logs", "runtime.json"), "utf8"))
       if (Number.isInteger(rt.port)) return `http://${typeof rt.hostname === "string" && rt.hostname ? rt.hostname : "localhost"}:${rt.port}`
-    } catch { /* узел не сказал порт */ }
+    } catch { /* The node did not say the port. */ }
   }
   const a = env.ARCHITECT_URL?.trim()
   return a && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(a) ? a.replace(/\/+$/, "") : null

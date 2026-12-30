@@ -1,4 +1,4 @@
-// The core's door from this element's commands (node step 563-4): the core's address on the machine's loopback and the node key.
+// The core's door from this element's commands: the core's address on the machine's loopback and the node key.
 // The address comes from the node (NODE_DOMAIN_FILE → logs/runtime.json, host and port), never remembered; the key is SETTINGS_SECRET of
 // this element and is sent as the header X-Node-Key, never printed. The same rule as scripts/ask-core.mjs.
 import { readFileSync } from 'node:fs'

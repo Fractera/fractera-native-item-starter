@@ -8,5 +8,5 @@
 | `auth/` | the gate: which doors are open, who is signed in, the road to the sign-in of the node |
 | `cron/` | the calendar of this element and the clock that rings by it |
 | `a2a/` | the card of this element and the door at which agents of one node talk |
-| `fractera/`, `microservices/`, `domain/`, `web4-items/` | where the stores and the neighbours are and which key opens them |
+| `fractera/`, `domain/`, `node-services.ts` | where the stores and the neighbours are and which key opens them |
 | `architect/`, `design/` | the settings the node changes, and the fonts |

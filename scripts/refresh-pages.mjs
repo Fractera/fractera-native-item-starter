@@ -1,12 +1,8 @@
-// ПЕРЕРИСОВАТЬ СТРАНИЦЫ СЕЙЧАС (node step 314-2). `npm run pages:refresh`
-//
-// Страницы элемента статические и обновляются раз в пять минут: первый заход после этого срока ещё показывает старую
-// версию и запускает перерисовку, следующий — новую. Агент, закончивший правку текста, зовёт этот прибор, и правка видна
-// сразу: он стучится в дверь элемента `POST /api/revalidate` на этой машине.
-//
-// 🔒 КЛЮЧ — В ЗАГОЛОВКЕ, А НЕ В АДРЕСЕ. `REVALIDATE_SECRET` берётся из окружения или `.env.local` и уходит заголовком
-// `Authorization`. Ключ в строке адреса оседает в истории браузера, журналах и `Referer`; а статическая страница, читающая
-// параметры адреса, перестала бы быть статической. `AUTH_SECRET` сюда не годится никогда: им подписываются сессии.
+// `npm run pages:refresh` redraws the pages now. They are static and update every five minutes: the first visit after that still shows the old one.
+// After a text change this calls the element's door `POST /api/revalidate` on this machine, and the next visit shows the new version.
+// 🔒 The key `REVALIDATE_SECRET` (environment or `.env.local`) goes in the `Authorization` header, never in the address.
+// A key in the address stays in browser history, logs and `Referer`, and a static page that reads address parameters stops being static.
+// 🔒 Never use `AUTH_SECRET` here: it signs sessions.
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,8 +28,8 @@ try {
     console.error(`===PAGES_REFRESH_FAILED=== ${url} → ${r.status} ${body.slice(0, 200)}`)
     process.exit(1)
   }
-  console.log(`===PAGES_REFRESH_OK=== ${url} → ${r.status}: страницы перерисуются при следующем заходе`)
+  console.log(`===PAGES_REFRESH_OK=== ${url} → ${r.status}: the pages will be redrawn on the next visit`)
 } catch (e) {
-  console.error(`===PAGES_REFRESH_FAILED=== ${url} не отвечает: ${e instanceof Error ? e.message : String(e)} — элемент запущен?`)
+  console.error(`===PAGES_REFRESH_FAILED=== ${url} does not answer: ${e instanceof Error ? e.message : String(e)}. Is the element running?`)
   process.exit(1)
 }

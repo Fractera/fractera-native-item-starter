@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// A TOOL IS TRIED WITHOUT A BUILD (core step 1038): npm run tool:try -- <group>/<tool> [which example, 1] [--write]
-// The whole road of a request in one process, by the same code as on the server: the sheet, the key, the engine, the answer or the refusal. Only the door is missing.
+// A TOOL IS TRIED WITHOUT A BUILD: npm run tool:try -- <group>/<tool> [which example, 1] [--write]
+// The whole road of a request runs in one process, by the same code as on the server: the sheet, the key, the engine, the answer or
+// the refusal. Only the HTTP server in front of it is missing.
 //   --write   the answer that came goes into examples.json, so an example is a thing that happened and never an invention
-// A try is paid by the owner's key and stands in the node's ledger of paid calls like any other. Its files lie in a folder of the machine for things that may be thrown away; their places are printed.
+// A try is paid by the owner's key and is recorded in the node's ledger of paid calls like any other.
+// Its files lie in the machine's temporary folder, and their paths are printed.
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'

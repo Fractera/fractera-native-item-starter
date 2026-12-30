@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { ownId } from "@/lib/own-id"
 
-// ЗАПИСЬ ВЫЗОВОВ A2A В ЖУРНАЛ УЗЛА (шаг узла 408). Каждый вызов, дошедший до `/api/a2a`, — и отказ тоже — уходит ядру
-// (`POST /api/node/a2a-log`, ключ узла); ядро пишет в слой данных и показывает лентой «Общение агентов».
-// 🔒 Запись не ждётся и не влияет на ответ: журнал, упавший вместе с вызовом, хуже журнала без строки.
-// 🔒 Ядро зовётся по петле, порт спрашивается у узла (`NODE_DOMAIN_FILE` → `logs/runtime.json`), а не помнится.
+// Writes A2A calls to the node's log. Every call that reaches `/api/a2a`, a refusal too, goes to the core
+// (`POST /api/node/a2a-log`, node key). The core writes it to the data layer and shows it in the feed of agent communication.
+// 🔒 The record is not awaited and does not change the answer: a log that fails together with the call is worse than a log with a missing line.
+// 🔒 The core is called over the loopback, and its port is asked of the node (`NODE_DOMAIN_FILE` → `logs/runtime.json`), never remembered.
 
 export type CallRecord = {
   from: string; method?: string; skill?: string; taskId?: string; contextId?: string; state?: string
@@ -16,7 +16,7 @@ export function coreUrl(): string | null {
   const file = process.env.NODE_DOMAIN_FILE?.trim()
   if (!file) return null
   try {
-    // Хост — тот, что слушает ядро: у ядра `localhost` бывает IPv6, и 127.0.0.1 не отвечает.
+    // Use the host the core listens on: its `localhost` may be IPv6, and then 127.0.0.1 does not answer.
     const rt = JSON.parse(readFileSync(join(dirname(dirname(file)), "logs", "runtime.json"), "utf8")) as { port?: unknown; hostname?: unknown }
     return Number.isInteger(rt.port) ? `http://${typeof rt.hostname === "string" && rt.hostname ? rt.hostname : "localhost"}:${rt.port}` : null
   } catch {
@@ -38,7 +38,7 @@ export function logCall(rec: CallRecord): void {
 
 type Json = Record<string, unknown>
 
-/** Что вызвано: метод, навык, задача — из тела запроса и ответа JSON-RPC. */
+/** What was called: method, skill, task, taken from the body of the JSON-RPC request and answer. */
 export function describeCall(body: unknown, answer: unknown): Pick<CallRecord, "from" | "method" | "skill" | "taskId" | "contextId" | "state" | "reason"> {
   const req = (body ?? {}) as Json
   const params = (req.params ?? {}) as Json

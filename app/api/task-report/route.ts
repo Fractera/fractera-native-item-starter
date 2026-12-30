@@ -2,12 +2,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import report from "@/TASK-REPORT.json"
 
-// ОТЧЁТ О ЗАДАЧЕ ЭТОЙ СБОРКИ (узел, шаг 356-2). Слово владельца 2026-10-01: «в параметрах строки … report-modal … окно в котором ты
-// достаточно подробно рассказываешь какая была сделана задача и какие в итоге получены результаты».
-// 🔒 ОТЧЁТ ВШИТ В СБОРКУ (импорт `TASK-REPORT.json`): предпросмотр — это сборка коммита, значит и отчёт ровно этого коммита; собранный
-// сервер Next меняет рабочую папку на папку сборки, поэтому чтение с диска здесь лгало бы.
-// 🔒 ТОЛЬКО НА ЭТОЙ МАШИНЕ: Host — 127.0.0.1 или localhost и нет заголовка Cloudflare. На живом сайте (через туннель, по домену) —
-// 404: отчёт для архитектора, не для посетителя. В адресе страницы — только `?report=<коммит>`, текста там нет.
+// The task report of this build, for the preview window.
+// 🔒 The report is built in (import of `TASK-REPORT.json`): a preview is the build of one commit, so the report is that commit's.
+// Reading it from disk would lie: the built Next server changes its working folder to the build folder.
+// 🔒 This machine only: the Host is 127.0.0.1, localhost or [::1], with no Cloudflare header. On the live site the answer is 404.
+// The page address holds only `?report=<commit>`, never the text of the report.
 export const dynamic = "force-dynamic"
 
 export function GET(req: NextRequest) {

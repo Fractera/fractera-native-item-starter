@@ -1,8 +1,8 @@
-// npm run design-skill — the design skill this element builds its pages in (node step 590-6; 716).
+// npm run design-skill: prints the design skill this element builds its pages in.
 //
 // The element's own: the passport field `designSkill` — the skill of the approved design (`npm run design:pin` writes it in an element
-// with design prototypes; the person's choice otherwise). Empty — no skill chosen yet: the element's own `DESIGN-CONFIG` and `DESIGN.md`
-// hold the look. Nothing else is asked: the node has no shared design (716, the owner 2026-11-10).
+// with design prototypes; the person's choice otherwise). If it is empty, no skill is chosen yet: the element's own `DESIGN-CONFIG`
+// holds the look. Nothing else is asked: the node has no shared design.
 // Prints one line: `===DESIGN_SKILL=== <skill> (<where from>)`; `none` — no skill chosen yet.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

@@ -3,49 +3,25 @@ import { getDesignConfig } from "@/config/design-config"
 import { isDesignConfigEmpty, type DesignConfig } from "@/config/design-config.defaults"
 import LOCAL_FONTS from "@/lib/design/local-fonts.json"
 
-// ОФОРМЛЕНИЕ ВЛАДЕЛЬЦА → CSS. Одна функция превращает настройки в правила,
-// которые перекрывают тему проекта.
-//
-// 🔒 ПОЧЕМУ ПЕРЕКРЫТИЕ, А НЕ ЗАМЕНА ТЕМЫ. Тема (`config/design/*.css`) несёт
-// полную палитру: десятки токенов в двух вариантах. Владелец меняет из них
-// единицы — фирменный цвет, шрифт, скругление. Заменяя тему целиком, пришлось бы
-// требовать от него ВСЕ значения сразу, иначе часть интерфейса осталась бы без
-// цвета. Перекрытие же означает буквально «остальное как было».
-//
-// 🔒 CSS СОБИРАЕТСЯ НА РЕНДЕРЕ, А НЕ ХРАНИТСЯ РЯДОМ С НАСТРОЙКАМИ. В образце,
-// с которого взят механизм (22slots), готовая строка лежит в базе рядом с
-// токенами. Здесь так не делается СОЗНАТЕЛЬНО: хранить и токены, и производную
-// от них — это два источника одного факта, и расходятся они молча (строку в
-// браузере никто не читает глазами). Сборка стоит доли миллисекунды на запрос,
-// а `cache()` в читателе делает её единственной за проход рендера.
-//
-// 🔒 ЗНАЧЕНИЯ НЕ РАЗБИРАЮТСЯ, А ПРОВЕРЯЮТСЯ НА БЕЗОПАСНОСТЬ. Цвет может быть
-// `#0b0f19`, `oklch(…)`, `color-mix(…)` — перечислить все допустимые формы
-// значит запретить половину. Поэтому проверка одна и грубая: в значении не
-// должно быть символов, которыми закрывают правило и открывают своё.
+// The owner's design settings become CSS rules that override the project's theme.
+// 🔒 Override, never replace the theme: it holds dozens of tokens in two variants, and the owner changes only a few. The rest stays as it was.
+// 🔒 The CSS is built at render and never stored next to the settings: two sources of one fact drift apart silently.
+// The build costs a fraction of a millisecond per request, and `cache()` in the reader runs it once per render pass.
+// 🔒 Values are not parsed, only checked for safety: a colour has too many valid forms. Characters that close a rule and open another are refused.
 
 /**
- * Безопасно ли значение для подстановки в переменную.
- *
- * Настройки приходят из панели, то есть от владельца, — но путь «панель → файл
- * → страница» заканчивается в `<style>`, и значение с `}` или `<` внутри
- * позволило бы дописать в страницу что угодно. Отбрасываем такие молча:
- * подставить безопасное умолчание тут нельзя, а падать из-за одной настройки
- * незачем.
+ * Is the value safe to put into a variable?
+ * The path from the settings ends in `<style>`: a value with `}` or `<` inside could add anything to the page.
+ * Such values are dropped silently: there is no safe default to use here, and one setting is no reason to crash.
  */
 function safe(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "" && !/[{}<>;]/.test(value)
 }
 
 /**
- * Яркость цвета — 0 (чёрный) … 1 (белый). `null`, если разобрать не удалось.
- *
- * 🔒 РАЗБИРАЕТСЯ ТОЛЬКО `#hex`, И ЭТО ДОСТАТОЧНО. Панель отдаёт цвет именно так
- * (нативный выбор цвета в браузере), а значение любой другой формы приходит от
- * человека, который правил файл руками, — такому не нужно подсказывать цвет
- * текста, ему нужно не мешать. Формула — по восприятию (Rec. 709), а не среднее
- * трёх каналов: зелёный человеческий глаз видит вшестеро ярче синего, и среднее
- * назвало бы синюю кнопку светлой.
+ * Brightness of a colour, from 0 (black) to 1 (white). `null` if it cannot be parsed.
+ * 🔒 Only `#hex` is parsed: the browser's colour picker gives this form. Other forms come from hand edits, and no text colour is chosen for them.
+ * The formula follows perception (Rec. 709), not the mean of the three channels: the mean would call a blue button light.
  */
 function luminance(hex: string): number | null {
   const m = hex.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
@@ -55,22 +31,13 @@ function luminance(hex: string): number | null {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/**
- * Цвета, у которых есть ПАРНЫЙ цвет текста поверх них. Список закрыт: это ровно
- * те роли темы, что объявлены вместе с `--…-foreground`.
- */
+/** Colours that have a paired text colour on top of them: exactly the theme roles declared together with `--…-foreground`. */
 const PAIRED = new Set(["primary", "secondary", "accent", "destructive", "muted", "card", "popover"])
 
 /**
- * Строки `--role: value;` для одной темы, вместе с парным цветом текста.
- *
- * 🔒 ЦВЕТ ТЕКСТА СЧИТАЕТСЯ, А НЕ СПРАШИВАЕТСЯ. Владелец выбирает фирменный цвет
- * кнопки — и у темы к нему есть парный `--primary-foreground`, оставшийся
- * прежним. Светлый фирменный цвет с прежним белым текстом даёт кнопку, надпись
- * на которой не видно вовсе; это не редкий случай, а следствие любого выбора
- * светлее середины. Спрашивать оба цвета значит перекладывать на человека
- * работу, которую машина делает точнее: порог по яркости отвечает на вопрос
- * «чёрным или белым» однозначно.
+ * The `--role: value;` lines for one theme, together with the paired text colour.
+ * 🔒 The text colour is computed, not asked: a light brand colour with the old white text gives a button with an invisible label.
+ * A brightness threshold answers "black or white" clearly.
  */
 function colorVars(map: Record<string, string | undefined>): string[] {
   const out: string[] = []
@@ -80,27 +47,22 @@ function colorVars(map: Record<string, string | undefined>): string[] {
     if (!PAIRED.has(role)) continue
     const l = luminance(v)
     if (l === null) continue
-    // Порог 0.6, а не 0.5: белый текст теряется на средних тонах раньше, чем
-    // чёрный, — глазу нужен больший запас на светлой стороне.
+    // The threshold is 0.6, not 0.5: white text gets lost on middle tones earlier than black text does.
     out.push(`  --${role}-foreground: ${l > 0.6 ? "oklch(0.145 0 0)" : "oklch(0.985 0 0)"};`)
   }
   return out
 }
 
 /**
- * Полный текст правил и список адресов шрифтов на своём сервере.
- *
- * 🔒 АДРЕСА ШРИФТОВ ВОЗВРАЩАЮТСЯ ОТДЕЛЬНО, А НЕ ОСТАЮТСЯ `@import`-ом. Приём
- * взят у образца и решает конкретную задержку: `@import` внутри `<style>`
- * браузер обнаруживает ПОСЛЕ разбора стилей и только тогда идёт за шрифтом —
- * а `<link>` в шапке он видит сразу и загружает параллельно. Разница — целый
- * оборот сети на первой отрисовке.
+ * The full text of the rules and the list of font addresses on our own server.
+ * 🔒 Font addresses are returned separately, not as `@import`: the browser finds an `@import` in `<style>` only after it parses the styles.
+ * It sees a `<link>` in the head at once and loads it in parallel. The difference is a whole network round trip on the first paint.
  */
 /**
- * 711-4: где действуют токены. По умолчанию — весь сайт (`:root` и `.dark`). Прототип дизайна получает СВОЮ копию токенов, и она
- * действует только на его странице: `:root:has([data-prototype="<id>"])` — тот же корень, но лишь когда на странице стоит метка
- * прототипа, поэтому шапка и подвал сайта тоже показываются в облике прототипа, а остальные страницы его не видят. Селектор с `:has`
- * сильнее простого `:root`, так что копия прототипа перекрывает оформление элемента без порядка подключения.
+ * Where the tokens apply. By default it is the whole site (`:root` and `.dark`).
+ * A design prototype gets its own copy that works only on its page: `:root:has([data-prototype="<id>"])`.
+ * It is the same root, so the site's header and footer also take the prototype's look there, and other pages do not see it.
+ * A selector with `:has` is stronger than plain `:root`, so the copy overrides the element's design whatever the order of loading.
  */
 export type DesignScope = { root: string; dark: string }
 export const SITE_SCOPE: DesignScope = { root: ":root", dark: ".dark" }
@@ -109,14 +71,14 @@ export const prototypeScope = (id: string): DesignScope => ({
   dark: `:root.dark:has([data-prototype="${id}"])`,
 })
 
-/** 711-7: тень карточек — четыре ступени; свободная строка тени была бы способом сломать страницу. */
+/** Card shadow has four levels: a free shadow string would be a way to break the page. */
 const SHADOW: Record<string, string> = {
   none: "none",
   soft: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
   medium: "0 4px 12px -2px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.06)",
   strong: "0 12px 32px -8px rgb(0 0 0 / 0.18), 0 4px 8px -4px rgb(0 0 0 / 0.08)",
 }
-/** 711-7: скорость интерфейса — переменная Tailwind 4, которую читает каждый `transition` без своей длительности. */
+/** Interface speed: a Tailwind 4 variable read by each `transition` that has no duration of its own. */
 const SPEED: Record<string, string> = { none: "0ms", fast: "100ms", normal: "150ms", slow: "300ms" }
 
 export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: DesignScope = SITE_SCOPE): {
@@ -128,18 +90,15 @@ export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: Des
   const rules: string[] = []
   const fontLinks: string[] = []
 
-  // ── Цвета ──────────────────────────────────────────────────────────────────
+  // ── Colours ──────────────────────────────────────────────────────────────────
   const light = colorVars(cfg.colors?.light ?? {})
   const dark = colorVars(cfg.colors?.dark ?? {})
 
-  // ── Шрифты, шкала, формы — всё это от темы не зависит и живёт в светлом правиле
+  // ── Fonts, scale, shapes: none of this depends on the theme, so it lives in the light rule
   const root: string[] = [...light]
 
-  // 🔒 ИМЕНА ПЕРЕМЕННЫХ ЗАДАНЫ ТАБЛИЦЕЙ, А НЕ СКЛЕЙКОЙ ИЗ РОЛИ. Шаблон
-  // `--font-${role}` давал для моноширинного `--font-mono` — а это имя УЖЕ
-  // занято темой Tailwind, и выбор владельца столкнулся бы с ней. Столкновение
-  // такого рода не падает и не видно в коде: побеждает то правило, что окажется
-  // ниже, а какое окажется — зависит от порядка сборки.
+  // 🔒 Variable names come from a table, not from `--font-${role}`: that gives `--font-mono`, a name the Tailwind theme already uses.
+  // Such a clash does not fail and is not seen in the code: the lower rule wins, and which one is lower depends on the build order.
   const FONT_VAR: Record<string, string> = {
     heading: "--font-heading",
     body: "--font-body",
@@ -149,26 +108,20 @@ export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: Des
   for (const [role, font] of Object.entries(cfg.fonts ?? {})) {
     const varName = FONT_VAR[role]
     if (!varName || !font || !safe(font.family)) continue
-    // 🔒 КАВЫЧКИ СТАВЯТСЯ ОДНОМУ ИМЕНИ, НО НЕ НАБОРУ. «Playfair Display» без
-    // кавычек распадается на два слова, и браузер ищет шрифт «Playfair». А
-    // системный вариант — это СПИСОК через запятую (`system-ui, -apple-system,
-    // 'Segoe UI', …`), и кавычки вокруг него превращают весь список в одно
-    // несуществующее имя: страница молча откатывается на шрифт по умолчанию
-    // браузера, то есть выглядит сломанной ровно там, где выбран «системный».
+    // 🔒 Quotes go around one name, never around a stack. Without quotes "Playfair Display" splits into two words, and the browser seeks "Playfair".
+    // A system option is a comma list (`system-ui, -apple-system, 'Segoe UI', …`). Quotes make it one missing name,
+    // and the page silently falls back to the browser's default font, exactly where "system" was chosen.
     const value = font.family.includes(",") ? font.family : `"${font.family}"`
     root.push(`  ${varName}: ${value};`)
-    // 🔒 ШРИФТ ОТДАЁТ СВОЙ СЕРВЕР (шаг 315). Файлы лежат в `public/fonts/` (`scripts/local-fonts.mjs`), таблица —
-    // `lib/design/local-fonts.json`. Семейство ищется ПО ИМЕНИ, а не по `import`: в настройках, сохранённых до 315,
-    // там адрес Google — он не читается, подключается свой файл, переносить данные не нужно. Семейства нет в таблице — ссылки нет,
-    // и действует запасной системный шрифт: на чужой сервер страница не ходит ни при каком значении.
+    // 🔒 Our own server gives the font. The files are in `public/fonts/` (`scripts/local-fonts.mjs`), the table is `lib/design/local-fonts.json`.
+    // The family is found by name, not by `import`: saved settings may hold a Google address there, and it is not read.
+    // A family that is not in the table gets no link, and the fallback system font works: the page never goes to another server for a font.
     const local = LOCAL_FONTS.fonts.find(f => f.family === font.family)
     if (local) fontLinks.push(`/fonts/${local.slug}.css`)
   }
 
-  // Множитель шкалы — одно число на весь текст: примитив типографики считает
-  // размеры от него. Границы жёсткие: вне их текст либо нечитаем, либо ломает
-  // раскладку, а «владелец так захотел» здесь не аргумент — он не видит
-  // последствий, пока не откроет каждую страницу.
+  // The scale multiplier is one number for all text: the typography primitive counts sizes from it.
+  // The limits are strict: outside them text is unreadable or breaks the layout, and the owner sees it only after opening each page.
   if (typeof cfg.type?.scale === "number" && cfg.type.scale >= 0.75 && cfg.type.scale <= 1.5) {
     root.push(`  --type-scale: ${cfg.type.scale};`)
   }
@@ -176,9 +129,8 @@ export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: Des
     root.push(`  --type-leading: ${cfg.type.leading};`)
   }
 
-  // Плотность — тот же приём, что у шкалы текста: одно число двигает воздух на
-  // всех страницах, сохраняя разницу между контентными и рабочими экранами.
-  // Границы те же по смыслу: ниже 0.5 страница слипается, выше 2 — рассыпается.
+  // Density works like the text scale: one number moves the spacing on all pages and keeps the difference between content and work screens.
+  // Below 0.5 the page sticks together, above 2 it falls apart.
   if (typeof cfg.shape?.spaceScale === "number" && cfg.shape.spaceScale >= 0.5 && cfg.shape.spaceScale <= 2) {
     root.push(`  --space-scale: ${cfg.shape.spaceScale};`)
   }
@@ -188,7 +140,7 @@ export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: Des
   if (safe(cfg.shape?.appWidth)) root.push(`  --app-w: ${cfg.shape.appWidth};`)
   if (safe(cfg.shape?.heroWidth)) root.push(`  --hero-w: ${cfg.shape.heroWidth};`)
 
-  // 711-7: поверхности карточек, скорость, толщина заголовков. Ступени и границы — те же по смыслу, что у шкал выше.
+  // Card surfaces, speed, heading weight. Levels and limits work as in the scales above.
   const shadow = cfg.shape?.shadow
   if (shadow && SHADOW[shadow]) root.push(`  --card-shadow: ${SHADOW[shadow]};`)
   const speed = cfg.motion?.speed
@@ -196,8 +148,9 @@ export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: Des
   const weight = cfg.type?.headingWeight
   if (typeof weight === "number" && weight >= 300 && weight <= 900 && weight % 100 === 0) root.push(`  --heading-weight: ${weight};`)
 
-  // Настройки первого экрана (308-1; ветка CONFIG `blocks` — имя данных CONFIG, сменится вместе с ним): первый экран по центру. Пиксели владельца — в rem с общим множителем шрифтов, чтобы
-  // `--type-scale` продолжал двигать и этот заголовок. Границы — вне их страница ломается, а не «становится другой».
+  // First screen settings, for the centred first screen. `blocks` is the name of this data in CONFIG.
+  // The owner's pixels become rem with the common font multiplier, so `--type-scale` still moves this heading too.
+  // Outside the limits the page breaks.
   const w = cfg.blocks?.heroOneWidth
   if (typeof w === "number" && w >= 600 && w <= 2400) root.push(`  --hero-one-w: ${w}px;`)
   const size = cfg.blocks?.heroOneSize ?? {}
@@ -209,9 +162,8 @@ export function buildDesignCss(cfg: DesignConfig = getDesignConfig(), scope: Des
 
   if (root.length) rules.push(`${scope.root} {\n${root.join("\n")}\n}`)
 
-  // 🔒 ТЁМНАЯ ТЕМА — ОТДЕЛЬНЫМ БЛОКОМ И ТОЛЬКО ЦВЕТА. Класс `.dark` ставит
-  // инлайн-скрипт; всё, что от темы не зависит (шрифт, скругление, ширина),
-  // повторять здесь не нужно — оно уже стоит в `:root` и наследуется.
+  // 🔒 The dark theme is a separate block with colours only. An inline script sets the `.dark` class.
+  // Font, radius and width do not depend on the theme: they are already in `:root` and are inherited.
   if (dark.length) rules.push(`${scope.dark} {\n${dark.join("\n")}\n}`)
 
   return { css: rules.join("\n\n"), fontLinks: [...new Set(fontLinks)] }

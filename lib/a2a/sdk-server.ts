@@ -5,8 +5,8 @@ import { ElementExecutor } from "@/lib/a2a/executor"
 import { ElementTaskStore } from "@/lib/a2a/sdk-store"
 import { rpcError } from "@/lib/a2a/endpoint"
 
-// THE ELEMENT'S A2A SERVER ON THE OFFICIAL SDK (step 418-1): `DefaultRequestHandler` (methods, task lifecycle, ids, errors) over
-// the element's executor and task store, behind the SDK's JSON-RPC transport. The card is read per request — a passport edit
+// THE ELEMENT'S A2A SERVER ON THE OFFICIAL SDK: `DefaultRequestHandler` (methods, task lifecycle, ids, errors) over
+// the element's executor and task store, behind the SDK's JSON-RPC transport. The card is read per request, so a passport edit
 // (name, description) is visible without a rebuild. The route (`app/api/a2a/route.ts`) keeps the node's own gates in front:
 // the node boundary, the node key, the protocol version and the conversation log.
 

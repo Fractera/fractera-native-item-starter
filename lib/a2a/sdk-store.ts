@@ -2,10 +2,10 @@ import { Task, type ListTasksRequest, type ListTasksResponse } from "@a2a-js/sdk
 import type { TaskStore } from "@a2a-js/sdk/server"
 import { getTask, listTasks, saveTask, type Task as WireTask } from "@/lib/a2a/tasks"
 
-// THE SDK'S TASK STORE OVER THE ELEMENT'S OWN TASK FILES (step 418-1). The official A2A SDK keeps tasks in its protobuf form;
+// THE SDK'S TASK STORE OVER THE ELEMENT'S OWN TASK FILES. The official A2A SDK keeps tasks in its protobuf form;
 // this element keeps them as wire JSON in `SERVICE_DATA_DIR/a2a/tasks` (`lib/a2a/tasks.ts`), where the agent's answer door
 // (`/api/a2a/tasks/[id]`) and background work also write. `Task.fromJSON` / `Task.toJSON` translate both ways without loss
-// (measured on a task with text and data parts and metadata), so every writer keeps working as it did.
+// (measured on a task with text and data parts and metadata), so all writers can share the same files.
 
 export class ElementTaskStore implements TaskStore {
   async save(task: Task): Promise<void> {

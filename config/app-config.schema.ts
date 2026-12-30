@@ -1,16 +1,7 @@
-// Схема `APP-CONFIG/app-config.json` — форма ДАННЫХ, не типа.
-//
-// 🔒 ЗАЧЕМ ОТДЕЛЬНЫЙ ФАЙЛ, А НЕ `zod` ВНУТРИ `app-config.defaults.ts`. Умолчания
-// импортируются клиентскими компонентами — файл прямо объявлен client-safe, — и
-// `zod`, поставленный туда, уехал бы в браузерный бандл каждой страницы. Здесь он
-// нужен только серверу и скрипту порождения схем.
-//
-// 🔒 ОБЪЕКТЫ ОБЪЯВЛЕНЫ `loose`, И ЭТО НЕ НЕБРЕЖНОСТЬ. Панель может оказаться
-// новее слота и записать поле, которого этот шаблон ещё не знает. Строгий объект
-// молча вычистил бы решение владельца при первом же чтении.
-//
-// 🔒 ПРОВЕРКА СООТВЕТСТВИЯ ТИПУ — внизу файла, строкой `__appConfigSchemaMatchesType`.
-// Разошлись схема и тип — сборка падает, а не молчит.
+// The data shape of `APP-CONFIG/app-config.json`. It is apart from `app-config.defaults.ts`: client code imports that file,
+// and `zod` would go into the browser bundle of every page. Only the server and the schema generation script need it.
+// 🔒 The objects are `loose`: the writer of the file may be newer than this app, and a strict object would silently drop the owner's field.
+// 🔒 The last line, `__appConfigSchemaMatchesType`, checks the schema against the type: if they differ, the build fails.
 
 import { z } from "zod";
 import type { AppConfig } from "./app-config.defaults";
@@ -22,8 +13,7 @@ const socialSchema = z.looseObject({
   facebook: z.string().optional(),
 });
 
-// Открытый список сетей (шаг 523). Правило сборки адреса хранится ВМЕСТЕ со
-// значением, поэтому пятая сеть добавляется записью, а не правкой кода.
+// An open list of networks. The address rule is stored with the value, so a new network is added as a record, without a code change.
 const socialLinkSchema = z.looseObject({
   id: z.string(),
   name: z.string(),
@@ -38,7 +28,7 @@ export const appConfigSchema = z.looseObject({
   name: z.string(),
   short_name: z.string(),
   description: z.string(),
-  /** Пусто до развёртывания: адрес — факт сервера, а не мнение автора шаблона. */
+  /** Empty before the deploy: the address is a fact of the server, the author of the starter cannot know it. */
   url: z.string(),
   manifest: z.string(),
   mailSupport: z.string(),
@@ -56,7 +46,7 @@ export const appConfigSchema = z.looseObject({
     "homePage-light": imageSlot,
   }),
   logo: z.string().nullable(),
-  // Узел, шаг 452 (владелец 2026-10-11): квадратный знак для значка вкладки и иконок — если логотип широкий или тёмный.
+  // A square mark for the tab icon and the app icons, used when the logo is wide or dark.
   iconMark: z.string().nullable().optional(),
 
   icons: z.looseObject({
@@ -68,7 +58,7 @@ export const appConfigSchema = z.looseObject({
     icon512Maskable: z.string().optional(),
     appleTouch: z.string().optional(),
   }),
-  /** Нарезанный панелью набор; перекрывает `icons` целиком. */
+  /** A ready-cut set of icons. It replaces `icons` as a whole. */
   iconSet: z
     .looseObject({ id: z.string(), files: z.record(z.string(), z.string()) })
     .nullable(),
@@ -138,7 +128,7 @@ export const appConfigSchema = z.looseObject({
     longitude: z.string().optional(),
     hours: z.string().optional(),
   }),
-  /** Валюта витрины, ISO-4217. Непригодный код лечится в `normalize()` читателя. */
+  /** The shop currency, ISO-4217. The reader's `normalize()` replaces an unusable code. */
   commerce: z.looseObject({ currency: z.string() }),
   timezone: z.string(),
 });

@@ -1,13 +1,11 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// ИМЯ ЭТОГО ЭЛЕМЕНТА — ИЗ ЕГО ПАСПОРТА, ПРИ ЗАПУСКЕ (шаг 314-2).
-//
-// 🔒 НЕ ЗАШИВАТЬ И НЕ ЗАПЕКАТЬ СБОРКОЙ. Шаблон собирается один раз, а готовая сборка копируется в каждый новый элемент;
-// имя, запечённое в сборку, у всех рождённых элементов было бы одним и тем же. ✗ Найдено при чистке шаблона: подписка на
-// сигналы CONFIG и «Дизайна» стояла на имени "root", а у источника ОДНА запись на подписчика — рождённый элемент
-// перехватил бы подписку сайта, и сайт перестал бы получать смену темы.
-// Порядок: паспорт `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json` в папке запуска → переменная `ITEM_ID` → `null` (имени нет — не подписываться).
+// The name of this element, read from its passport at start.
+// 🔒 Do not hardcode it or bake it in at build: one build is copied into every new element, so all of them would get the same name.
+// ⚠ The source of signals keeps one record per subscriber: an element born with the name "root" would take over the site's subscription,
+// and the site would stop getting theme changes.
+// Order: the passport `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json` in the start folder, then `ITEM_ID`, then `null` (no name: do not subscribe).
 
 let cached: string | null | undefined
 
@@ -16,7 +14,7 @@ export function ownId(): string | null {
   try {
     const p = JSON.parse(readFileSync(join(process.cwd(), "OWN-SERVICE-PROPS", "OWN-SERVICE-PROPS.json"), "utf8")) as { id?: unknown }
     if (typeof p.id === "string" && p.id.trim()) return (cached = p.id.trim())
-  } catch { /* паспорта нет рядом — смотрим окружение */ }
+  } catch { /* no passport nearby, look at the environment */ }
   const env = process.env.ITEM_ID?.trim()
   return (cached = env || null)
 }

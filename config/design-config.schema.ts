@@ -1,13 +1,7 @@
-// Схема `DESIGN-CONFIG/design-config.json` — форма ДАННЫХ.
-//
-// 🔒 ЦВЕТ НЕ ПРОВЕРЯЕТСЯ РАЗБОРОМ СТРОКИ. Значение подставляется в переменную CSS
-// как есть, и допустимых форм много: `#0b0f19`, `oklch(0.2 0 0)`, `rgb(…)`,
-// `color-mix(…)`. Проверка «похоже ли это на цвет» запретила бы половину из них,
-// а выигрыш дала бы нулевой: неверный цвет виден на первой же странице, в отличие
-// от неверного ТИПА, который роняет рендер.
-//
-// Все ветки необязательные: пустая настройка означает «владелец не высказался,
-// берётся тема проекта» — умолчания оформления живут в CSS темы, а не здесь.
+// The data shape of `DESIGN-CONFIG/design-config.json`.
+// 🔒 A color is not checked by parsing: it goes into a CSS variable as is, and there are many valid forms: `#0b0f19`, `oklch(0.2 0 0)`,
+// `rgb(…)`, `color-mix(…)`. A wrong color shows on the first page, while a wrong TYPE breaks the render.
+// All branches are optional: an empty setting means the project's theme is used. The design defaults live in the theme CSS.
 
 import { z } from "zod";
 import type { DesignConfig } from "./design-config.defaults";
@@ -21,7 +15,7 @@ const colorRoles = z.looseObject({
   muted: z.string().optional(),
   border: z.string().optional(),
   destructive: z.string().optional(),
-  // 711-7: surfaces and the focus ring
+  // Surfaces and the focus ring.
   card: z.string().optional(),
   popover: z.string().optional(),
   input: z.string().optional(),
@@ -30,7 +24,7 @@ const colorRoles = z.looseObject({
 
 const fontRole = z.looseObject({
   family: z.string(),
-  /** Адрес подключения хранится ОТДЕЛЬНО от имени — склеенная строка однажды уедет в `font-family` целиком. */
+  /** The load address is stored apart from the name: a joined string would go into `font-family` as a whole. */
   import: z.string().optional(),
 });
 
@@ -52,12 +46,12 @@ export const designConfigSchema = z.looseObject({
     spaceScale: z.number().optional(),
     appWidth: z.string().optional(),
     heroWidth: z.string().optional(),
-    // 711-7: elevation of cards — a preset, never a free shadow string.
+    // Elevation of cards: a preset, never a free shadow string.
     shadow: z.enum(["none", "soft", "medium", "strong"]).optional(),
   }),
-  // 711-7: the interface's speed; the body branch of 308-1 went with the catalogue (706, 711-7).
+  // The speed of the interface.
   motion: z.looseObject({ speed: z.enum(["none", "fast", "normal", "slow"]).optional() }).optional(),
-  // 308-1: первый экран по центру из CONFIG, пиксели (ветка CONFIG `blocks` — имя данных CONFIG).
+  // The settings of the centered first screen, in pixels (`blocks` is the name of this branch in the data).
   blocks: z
     .looseObject({
       heroOneWidth: z.number().optional(),

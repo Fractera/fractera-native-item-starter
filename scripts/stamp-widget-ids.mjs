@@ -1,16 +1,8 @@
-// АДРЕСА ПОДСВЕТКИ В КОДЕ ВИДЖЕТОВ (node step 335). Подсветка в Preview рамкой обводит элемент с `data-block`. Страницы из
-// данных получают адрес от фабрики `page-body` (`bid` в `<язык>.json`, сторож `check-block-ids.mjs`). Виджет — код, который
-// агент сгенерировал сам (лендинг `widgetOnly`, таблица, форма), — фабрику обходит, и без этой процедуры в нём ноль адресов:
-// «включил подсветку и ничего не увидел» (владелец 2026-09-28).
-//
-// 🔒 ПРОЦЕДУРА ПОСЛЕ ГЕНЕРАЦИИ: написал или переписал виджет → `npm run widgets:ids`. Скрипт читает TSX каждого виджета,
-// в `app/**/_widgets/{static|dynamic}/<виджет>/`, компилятором TypeScript и ставит
-// `data-block="<буква + 4 base36>"` на каждый элемент-контейнер (CONTAINERS ниже), у которого адреса нет. Стоящие адреса не
-// трогает — повторный прогон ничего не меняет, и адрес, однажды скопированный архитектором, не уезжает.
-// Без `--fix` — сторож в `prebuild`: контейнер без адреса валит сборку с командой лечения.
-//
-// Адрес из «Скопировать адрес» ищется в коде: `git grep 'data-block="k3f9a"' components/`. Элемент внутри `.map()` несёт один
-// адрес на все повторы — это адрес места в коде, а не экземпляра.
+// Highlight addresses in widget code: the highlight in Preview outlines an element by its `data-block`. A widget is code, so it needs its own.
+// Data pages get one from the `page-body` factory (`bid` in the data JSON). A widget bypasses that factory.
+// 🔒 After you write or rewrite a widget, run `npm run widgets:ids`. It adds `data-block="<letter + 4 base36>"` to containers that have none.
+// Existing addresses never change, so a copied one stays valid. Without `--fix` this is the `prebuild` guard: a missing address fails the build.
+// Find a copied address with `git grep 'data-block="k3f9a"' components/`. Inside `.map()` all repeats share one: it names a place in code.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, relative, sep, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,13 +14,12 @@ const FIX = process.argv.includes('--fix')
 const CONTAINERS = new Set([
   'section', 'header', 'footer', 'main', 'article', 'aside', 'nav', 'div', 'ol', 'ul', 'li',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'figure', 'blockquote', 'form', 'table',
-  // 425 (владелец 2026-10-07: только shadcn): контейнеры-компоненты `components/ui` и типографики — каждый передаёт свойства
-  // на свой DOM-элемент (`...props`), поэтому `data-block` доходит до страницы. Новый контейнерный компонент — строка здесь.
+  // Container components of `components/ui` and typography pass `...props` to their DOM element, so `data-block` reaches the page.
+  // A new container component needs its line here.
   'Card', 'CardHeader', 'CardContent', 'CardFooter', 'Accordion', 'AccordionItem', 'Alert', 'FieldSet', 'FieldGroup', 'Field',
   'Collapsible', 'CollapsibleContent', 'ScrollArea', 'EmptyState', 'ButtonGroup', 'Table', 'Tabs', 'TabsContent',
   'H1', 'H2', 'H3', 'H4', 'P', 'Lead',
-  // 577-4 (владелец 2026-10-23: «непоколебимый стандарт … без каких-либо ограничений»): строки и ячейки таблиц, списки определений,
-  // подпись фигуры и типографика, передающая свойства на свой DOM-элемент. Тот же список — у «Блоков».
+  // Table rows and cells, definition lists, the figure caption and typography that passes its props to its DOM element. "Blocks" has the same list.
   'dl', 'dt', 'dd', 'thead', 'tbody', 'tr', 'th', 'td', 'figcaption',
   'H5', 'Small', 'Eyebrow', 'Badge',
 ])
@@ -43,11 +34,10 @@ function files(dir, ext, out = []) {
   return out
 }
 
-// 425 (владелец 2026-10-07: «элементы без идентификаторов не должны пропускаться сторожем»). Под процедурой всё, что рисуется
-// кодом, а не данными: каждый виджет (`<ветка>/_widgets/{static|dynamic}/<widget-…>/`), каждый инструмент (`_tools/tool-*/`) и
-// каждый файл `components/`, до которого они дотягиваются импортом (общие части элемента внутри виджета). Сам shadcn
-// (`components/ui`), вендорные элементы ИИ (`components/ai-elements`) и окно `AppDialog` (`components/dialog`) — библиотека,
-// не под процедурой: адрес ставит тот, кто их зовёт.
+// Under the procedure: everything drawn by code, not data. That is each widget (`<branch>/_widgets/{static|dynamic}/<widget-…>/`),
+// each tool (`_tools/tool-*/`) and each file of `components/` that they reach by import (shared parts of the element inside a widget).
+// shadcn (`components/ui`), vendor AI elements (`components/ai-elements`) and the `AppDialog` window (`components/dialog`) are a library.
+// The library is outside the procedure: whoever calls it sets the address.
 const dirs = []
 const findWidgets = (dir) => {
   for (const name of readdirSync(dir)) {
@@ -68,8 +58,8 @@ if (existsSync(TOOLS)) for (const t of readdirSync(TOOLS)) if (t.startsWith('too
 const LIBRARY = ['ui', 'ai-elements', 'dialog'].map((d) => join(ROOT, 'components', d) + sep)
 const isLibrary = (p) => LIBRARY.some((l) => p.startsWith(l))
 const extraFiles = new Set()
-// 579-1: виджет своей мастерской оформления зовёт редакторы из `_components` своей ветки относительным импортом — и они, 85
-// контейнеров, были вне процедуры. Общая часть ветки (`app/**/_components/`), до которой дотягивается виджет, — под ней тоже.
+// A widget can reach editors in its branch's `_components` by a relative import.
+// So a branch's shared part (`app/**/_components/`) that a widget reaches is under the procedure too.
 const isBranchShared = (p) => p.startsWith(join(ROOT, 'app') + sep) && p.split(sep).includes('_components')
 function resolveImport(from, spec) {
   let base = null
@@ -90,16 +80,16 @@ function follow(file, seen = new Set()) {
   }
 }
 for (const d of dirs) for (const f of files(d, '.tsx')) follow(f)
-// 577-4: каждая секция `components/sections/` под процедурой, даже если его не импортирует ни один виджет.
+// Every section in `components/sections/` is under the procedure, even if no widget imports it.
 const BLOCK_DIR = join(ROOT, 'components', 'sections')
 if (existsSync(BLOCK_DIR)) for (const f of files(BLOCK_DIR, '.tsx')) { extraFiles.add(f); follow(f) }
-// 717-3: a design prototype's own sections (`prototypes/_pages/<id>/sections/`) — the element's sections from the pin on, under the
-// procedure from their first line; the prototypes' archive holds no code.
+// A design prototype's own sections (`prototypes/_pages/<id>/sections/`) become the element's sections once the prototype is pinned,
+// so they are under the procedure from their first line. The prototypes' archive holds no code.
 const PROTOTYPES = join(ROOT, 'app', '[lang]', '(protectedLayer)', 'prototypes', '_pages')
 if (existsSync(PROTOTYPES)) for (const p of readdirSync(PROTOTYPES)) { const d = join(PROTOTYPES, p, 'sections'); if (existsSync(d)) for (const f of files(d, '.tsx')) { extraFiles.add(f); follow(f) } }
 
 
-// Занятые адреса — во всём DOM сайта: `bid` данных и уже стоящие в коде.
+// Taken addresses across the whole DOM of the site: the `bid` of data and those already in code.
 const taken = new Set()
 for (const f of files(join(ROOT, 'app'), '.json')) for (const m of readFileSync(f, 'utf8').matchAll(/"bid":\s*"([a-z0-9]+)"/g)) taken.add(m[1])
 for (const root of ['components', 'app', '_tools'].filter((r) => existsSync(join(ROOT, r)))) for (const f of files(join(ROOT, root), '.tsx')) for (const m of readFileSync(f, 'utf8').matchAll(/data-block="([a-z0-9]+)"/g)) taken.add(m[1])
@@ -145,7 +135,7 @@ const targets = [...new Set([...dirs.flatMap((d) => files(d, '.tsx')), ...extraF
 
 if (missing.length) {
   for (const m of missing) console.error(`  ${m}`)
-  console.error(`===WIDGET_IDS_FAILED=== контейнеров без адреса подсветки: ${missing.length}. Поставить: npm run widgets:ids`)
+  console.error(`===WIDGET_IDS_FAILED=== containers without a highlight address: ${missing.length}. Add them: npm run widgets:ids`)
   process.exit(1)
 }
-console.log(`===WIDGET_IDS_OK===${stamped ? ` поставлено адресов: ${stamped}` : ''} у каждого контейнера виджетов и инструментов (${dirs.length} папок, ${extraFiles.size} общих файлов) есть data-block`)
+console.log(`===WIDGET_IDS_OK===${stamped ? ` addresses added: ${stamped}` : ''} every widget and tool container (folders: ${dirs.length}, shared files: ${extraFiles.size}) has data-block`)

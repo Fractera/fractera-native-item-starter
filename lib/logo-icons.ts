@@ -1,10 +1,6 @@
-// Icons of the page head and the manifest cut from the element's own logo (node step 413, owner 2026-10-11:
-// «у каждого элемента есть свой файл конфигурации если в нём настройка есть то берём оттуда если нет то берём из ядра»).
-//
-// Order, the same everywhere: a cut set (`iconSet`, the settings page makes it from an uploaded picture) → the element's own
-// `logo` from APP-CONFIG → the shipped mark of the node (`cfg.icons`, the Fractera mark in `public/icons/`).
-// Before this the head and the manifest pointed at the shipped files whenever `iconSet` was empty, so an element with its own
-// logo still showed the Fractera mark in the browser tab — only `/favicon.ico` followed the logo.
+// Icons of the page head and the manifest, cut from the element's own logo.
+// Order, the same everywhere: a cut set (`iconSet`, made from an uploaded picture), then the element's own `logo` from APP-CONFIG,
+// then the shipped mark of the node (`cfg.icons`, the Fractera mark in `public/icons/`).
 
 import type { AppConfig } from "@/config/app-config.defaults"
 
@@ -22,7 +18,7 @@ export function usesLogoIcons(cfg: AppConfig): boolean {
   return !cfg.iconSet && !!iconSource(cfg)
 }
 
-/** The picture the icons are cut from: the square mark (step 452) or the logo. */
+/** The picture the icons are cut from: the square mark or the logo. */
 export function iconSource(cfg: AppConfig): string | null {
   const mark = typeof cfg.iconMark === "string" && cfg.iconMark.length > 0 ? cfg.iconMark : null
   const logo = typeof cfg.logo === "string" && cfg.logo.length > 0 ? cfg.logo : null
