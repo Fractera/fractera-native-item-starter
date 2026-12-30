@@ -111,9 +111,17 @@ export function treeWrong({ files, read, seal, starter = false, whole = true }) 
   return wrong.filter((w) => !lawful.has(w.file.replace(/:\d+$/, ''))).map((w) => `${w.file} ${w.what}`)
 }
 
-/** The files of a folder as git sees them; without git nobody knows which file is whose, and only the seal is held. @param {string} root */
+/**
+ * The files of a folder as git sees them; without git nobody knows which file is whose, and only the seal is held. A newborn lies inside the
+ * repository of its node, which leaves the folder out: git answers there with an empty list and no error, and that is no git of its own either.
+ * @param {string} root
+ */
 export function filesOf(root) {
-  try { return { files: execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, maxBuffer: 1 << 26 }).toString().split('\0').filter(Boolean), whole: true } } catch { return { files: null, whole: false } }
+  const none = { files: null, whole: false }
+  try {
+    const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, maxBuffer: 1 << 26 }).toString().split('\0').filter(Boolean)
+    return files.length ? { files, whole: true } : none
+  } catch { return none }
 }
 /** A folder on the disk, read once. @param {string} root */
 export function reader(root) {

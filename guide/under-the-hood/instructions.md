@@ -45,7 +45,7 @@ The text below is the same in every native element:
 
 ## The part of this element, word for word
 
-The text below says who this element is and what only this element does:
+The text below says who this element is and what only this element does. A part of it can be private, and then this page says that the part is there and does not show it:
 
 {{own-instruction}}
 

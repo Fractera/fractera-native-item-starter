@@ -1,7 +1,11 @@
 // The guard of the common part: a clean element is green, and every forbidden thing, put in one by one, is red.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { sealOf, treeWrong } from './check-tree.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { filesOf, sealOf, treeWrong } from './check-tree.mjs'
 
 const CLOSED = '// @api keep an order\nimport { refuse } from "@/lib/requests/door"\n\n// laid and closed\nexport const dynamic = "force-dynamic"\nexport function GET() { return refuse("closed") }\nexport function POST() { return refuse("closed") }\n'
 const STARTER = {
@@ -81,4 +85,15 @@ test('without git the seal alone is held; without the seal nothing is green', ()
   assert.deepEqual(judge({ 'lib/unknown.ts': 'x' }, { whole: false }), [])
   assert.equal(judge({ 'proxy.ts': 'x' }, { whole: false }).length, 1)
   assert.match(judge({}, { seal: null })[0], /tree\.seal\.json is missing/)
+})
+
+test('a newborn inside a node whose git leaves it out has no git of its own; with its own it has', () => {
+  const node = mkdtempSync(join(tmpdir(), 'node-')), at = join(node, 'WEB4-ITEMS', 'user', 'kettle'), git = (cwd) => execFileSync('git', ['init', '-q'], { cwd, stdio: 'ignore' })
+  mkdirSync(at, { recursive: true })
+  writeFileSync(join(node, '.gitignore'), '/WEB4-ITEMS/\n'); writeFileSync(join(at, 'README.md'), '# kettle\n')
+  git(node)
+  assert.deepEqual(filesOf(at), { files: null, whole: false })
+  git(at)
+  assert.deepEqual(filesOf(at), { files: ['README.md'], whole: true })
+  rmSync(node, { recursive: true, force: true })
 })

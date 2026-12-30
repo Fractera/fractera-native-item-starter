@@ -2,14 +2,15 @@
 // WHAT THE AGENT IS TOLD IS TRUE: npm run check:instruction, and before every build.
 // An instruction that names a command, a file or a skill which is gone sends the agent down a dead road, and nobody else would notice.
 //   · CLAUDE.md, the same in every native element, ends by taking in own/INSTRUCTION.md; both are short enough to be read at every start
-//   · own/INSTRUCTION.md says who this element is and names no road and no code: those lie in the sheets of the tools and in the guide
+//   · own/INSTRUCTION.md says who this element is and names no road and no code: those lie in the sheets of the tools and in the guide;
+//     its private part (<!-- private --> … <!-- /private -->) is for the agent alone and is not judged: the core's words at the birth stand there
 //   · every command, file and skill named in the instruction, in the modes and in the skills exists
 //   · every tool has a skill for the chat, and a skill has its five parts
 //   · every command of package.json stands in scripts/registry.json, and back
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MADE_OF, readOwn } from '../lib/own/read.mjs'
+import { MADE_OF, openWords, readOwn } from '../lib/own/read.mjs'
 import { PARTS, OWN_GROUP, partOf, readCommands, readSkills, toolsOf } from '../lib/own/skills.mjs'
 import { filesOf } from './check-tree.mjs'
 
@@ -45,14 +46,15 @@ export function instructionWrong(root) {
   const wrong = /** @type {string[]} */ ([]), say = (where, ok, what) => { if (!ok) wrong.push(`${where} ${what}`) }
   const read = (f) => { try { return readFileSync(join(root, f), 'utf8').replace(/\r\n/g, '\n') } catch { return null } }
   const json = (f) => { try { return JSON.parse(read(f) ?? '') } catch { return {} } }
-  const common = read('CLAUDE.md') ?? '', mine = read('own/INSTRUCTION.md') ?? '', own = readOwn(root), skills = readSkills(root), shelves = readCommands(root)
+  const common = read('CLAUDE.md') ?? '', all = read('own/INSTRUCTION.md') ?? '', mine = openWords(all), own = readOwn(root), skills = readSkills(root), shelves = readCommands(root)
   const scripts = json('package.json').scripts ?? {}, starter = json('OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json').id === 'item'
 
   say('CLAUDE.md', common.trimEnd().split('\n').at(-1) === '@own/INSTRUCTION.md', 'must end with the line @own/INSTRUCTION.md: by it the agent reads what only this element is')
   say('CLAUDE.md', common.length <= MOST.common, `has ${common.length} letters, and ${MOST.common} is the most: a detail belongs in a skill or in the guide`)
-  if (!mine) wrong.push('own/INSTRUCTION.md is missing: nobody knows what only this element is')
+  if (!all) wrong.push('own/INSTRUCTION.md is missing: nobody knows what only this element is')
   else {
-    say('own/INSTRUCTION.md', mine.length <= MOST.own, `has ${mine.length} letters, and ${MOST.own} is the most`)
+    say('own/INSTRUCTION.md', all.length <= MOST.own, `has ${all.length} letters, and ${MOST.own} is the most`)
+    say('own/INSTRUCTION.md', all.split('<!-- private -->').length === all.split('<!-- /private -->').length, 'opens a private part and does not close it: <!-- private --> … <!-- /private -->')
     for (const h of HEADS) say('own/INSTRUCTION.md', new RegExp(`^## ${h}$`, 'm').test(mine), `has no part “## ${h}”`)
     say('own/INSTRUCTION.md', !/\/api\//.test(mine), 'names a road of the server: roads lie in the guide, a tool is asked by its skill')
     say('own/INSTRUCTION.md', !/[\w-]+\.(?:mjs|cjs|tsx?|js)\b/.test(mine), 'names a file of code: say what the element does, the code is found by its folder')
