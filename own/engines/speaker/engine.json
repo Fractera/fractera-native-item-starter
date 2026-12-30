@@ -1,0 +1,15 @@
+{
+  "name": "speaker",
+  "service": "Sample speaker",
+  "what": "Makes a soft tone for every word. A sample that asks for a key, so that every refusal can be rehearsed for nothing.",
+  "model": null,
+  "price": {
+    "micros": 0,
+    "per": "call"
+  },
+  "payer": "caller",
+  "env": "SAMPLE_SPEAKER_KEY",
+  "keys": "https://fractera.ai",
+  "limit": 5,
+  "changed": "2026-12-30"
+}

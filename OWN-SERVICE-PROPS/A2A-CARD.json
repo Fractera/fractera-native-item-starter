@@ -15,43 +15,6 @@
           "visibility": "node",
           "doors": [
             {
-              "skill": "site-shell",
-              "protocol": "http",
-              "method": "GET",
-              "path": "/api/shell/:lang",
-              "key": "none",
-              "output": {
-                "brand": {
-                  "name": "Fractera"
-                },
-                "header": {},
-                "footer": {}
-              },
-              "errors": {},
-              "callers": [
-                "*"
-              ]
-            },
-            {
-              "skill": "site-shell",
-              "protocol": "http",
-              "method": "GET",
-              "path": "/api/menu/:lang",
-              "key": "none",
-              "output": {
-                "lang": "en",
-                "brand": {
-                  "name": "Fractera"
-                },
-                "top": [],
-                "footer": []
-              },
-              "errors": {},
-              "callers": [
-                "*"
-              ]
-            },
-            {
               "skill": "current-user",
               "protocol": "http",
               "method": "GET",
@@ -109,14 +72,364 @@
               "output": {
                 "ok": true,
                 "revalidated": [
-                  "/",
-                  "/[lang]"
+                  "/"
                 ],
                 "ts": 1791185667291
               },
               "errors": {
                 "401": "Unauthorized",
                 "403": "Forbidden"
+              },
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/callers/:who/tools/:group/:tool",
+              "key": "X-Node-Key",
+              "input": {
+                "input": {},
+                "order": "214",
+                "number": "n-1"
+              },
+              "output": {
+                "ok": true,
+                "number": "n-1",
+                "state": "done",
+                "answer": {}
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who/tools",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "groups": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who/tools/:group",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "group": "pictures",
+                "tools": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who/jobs/:number",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "number": "n-1",
+                "state": "working"
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who/jobs/:number/:file",
+              "key": "X-Node-Key",
+              "output": "the bytes of the file",
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who/access",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "engines": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/callers/:who/events",
+              "key": "X-Node-Key",
+              "input": {
+                "want": [
+                  "job.ended"
+                ],
+                "door": "/api/job-done"
+              },
+              "output": {
+                "ok": true,
+                "want": [
+                  "job.ended"
+                ],
+                "door": "/api/job-done"
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "requests",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who/history",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "requests": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "totals",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers/:who",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "total": {
+                  "requests": 0,
+                  "answered": 0,
+                  "refused": 0,
+                  "micros": 0
+                }
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "totals",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/callers",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "total": {},
+                "callers": [],
+                "refusals": [],
+                "hands": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "contract",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/contract",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "version": "1.0.0",
+                "groups": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "contract",
+              "protocol": "http",
+              "method": "GET",
+              "path": "/api/contract/changes",
+              "key": "X-Node-Key",
+              "output": {
+                "ok": true,
+                "since": "1.0.0",
+                "changes": []
+              },
+              "errors": {},
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "tool:pictures/cover",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/callers/:who/tools/pictures/cover",
+              "key": "X-Node-Key",
+              "input": {
+                "order": "214",
+                "number": "post-31-cover",
+                "input": {
+                  "title": "Fishing at dawn",
+                  "line": "What the bay gave us in December",
+                  "shape": "square"
+                }
+              },
+              "output": {
+                "ok": true,
+                "answer": {
+                  "file": "cover.svg",
+                  "width": 1080,
+                  "height": 1080
+                }
+              },
+              "errors": {
+                "bad_key": "No key of this node came with the request.",
+                "not_yours": "The address names somebody else.",
+                "no_tool": "There is no such group or tool here.",
+                "bad_request": "The request does not fit the sheet of the tool.",
+                "too_big": "The request is larger than the tool takes.",
+                "no_zone": "The tool counts days or hours and nobody said whose.",
+                "other_input": "This number already belongs to a request with another input.",
+                "answer_gone": "This number was answered before and its words are erased by now.",
+                "no_number": "You have no request with this number.",
+                "no_key": "The service behind the tool wants a key and nobody has given one yet.",
+                "not_allowed": "This element does not do this for you.",
+                "busy": "Too many requests wait for this tool already.",
+                "key_refused": "The service did not take the key.",
+                "no_money": "The account that pays the service is empty.",
+                "service_silent": "The outside service did not answer in time.",
+                "service_refused": "The outside service answered with a refusal.",
+                "broken": "The tool itself failed.",
+                "stopped": "You stopped this request yourself.",
+                "closed": "This door is laid and closed: work for agents of other nodes has not begun."
+              },
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "tool:sound/voice-over",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/callers/:who/tools/sound/voice-over",
+              "key": "X-Node-Key",
+              "input": {
+                "order": "209",
+                "number": "film-7-voice",
+                "wait": 0,
+                "input": {
+                  "text": "The bay is quiet. The ice sings under the boots. Nobody is in a hurry.",
+                  "voice": "low"
+                }
+              },
+              "output": {
+                "ok": true,
+                "answer": {
+                  "parts": 3,
+                  "seconds": 4.1
+                }
+              },
+              "errors": {
+                "bad_key": "No key of this node came with the request.",
+                "not_yours": "The address names somebody else.",
+                "no_tool": "There is no such group or tool here.",
+                "bad_request": "The request does not fit the sheet of the tool.",
+                "too_big": "The request is larger than the tool takes.",
+                "no_zone": "The tool counts days or hours and nobody said whose.",
+                "other_input": "This number already belongs to a request with another input.",
+                "answer_gone": "This number was answered before and its words are erased by now.",
+                "no_number": "You have no request with this number.",
+                "no_key": "The service behind the tool wants a key and nobody has given one yet.",
+                "not_allowed": "This element does not do this for you.",
+                "busy": "Too many requests wait for this tool already.",
+                "key_refused": "The service did not take the key.",
+                "no_money": "The account that pays the service is empty.",
+                "service_silent": "The outside service did not answer in time.",
+                "service_refused": "The outside service answered with a refusal.",
+                "broken": "The tool itself failed.",
+                "stopped": "You stopped this request yourself.",
+                "closed": "This door is laid and closed: work for agents of other nodes has not begun."
+              },
+              "callers": [
+                "*"
+              ]
+            },
+            {
+              "skill": "tool:texts/post",
+              "protocol": "http",
+              "method": "POST",
+              "path": "/api/callers/:who/tools/texts/post",
+              "key": "X-Node-Key",
+              "input": {
+                "order": "214",
+                "number": "post-31-text",
+                "at": "2026-12-30T08:10:00+10:00",
+                "tz": "Asia/Vladivostok",
+                "input": {
+                  "topic": "Fishing at dawn",
+                  "points": [
+                    "The ice held",
+                    "Three smelts and a frozen thermos"
+                  ]
+                }
+              },
+              "output": {
+                "ok": true,
+                "answer": {
+                  "text": "Wednesday, 30 December. Fishing at dawn.\n\n· The ice held\n· Three smelts and a frozen thermos",
+                  "date": "2026-12-30"
+                }
+              },
+              "errors": {
+                "bad_key": "No key of this node came with the request.",
+                "not_yours": "The address names somebody else.",
+                "no_tool": "There is no such group or tool here.",
+                "bad_request": "The request does not fit the sheet of the tool.",
+                "too_big": "The request is larger than the tool takes.",
+                "no_zone": "The tool counts days or hours and nobody said whose.",
+                "other_input": "This number already belongs to a request with another input.",
+                "answer_gone": "This number was answered before and its words are erased by now.",
+                "no_number": "You have no request with this number.",
+                "no_key": "The service behind the tool wants a key and nobody has given one yet.",
+                "not_allowed": "This element does not do this for you.",
+                "busy": "Too many requests wait for this tool already.",
+                "key_refused": "The service did not take the key.",
+                "no_money": "The account that pays the service is empty.",
+                "service_silent": "The outside service did not answer in time.",
+                "service_refused": "The outside service answered with a refusal.",
+                "broken": "The tool itself failed.",
+                "stopped": "You stopped this request yourself.",
+                "closed": "This door is laid and closed: work for agents of other nodes has not begun."
               },
               "callers": [
                 "*"
@@ -184,6 +497,14 @@
             {
               "kind": "subscription",
               "what": "subscribes to config and design at start and redraws pages on their signal"
+            },
+            {
+              "kind": "integration",
+              "service": "Sample speaker",
+              "env": "SAMPLE_SPEAKER_KEY",
+              "what": "Makes a soft tone for every word. A sample that asks for a key, so that every refusal can be rehearsed for nothing.",
+              "payer": "caller",
+              "keys": "https://fractera.ai"
             }
           ],
           "catalog": {
@@ -196,26 +517,17 @@
             "/api/core-origin",
             "/api/auth",
             "/api/config-image",
-            "/api/media-proxy",
             "/api/media",
-            "/api/i18n/translate",
             "/api/task-report",
-            "/api/users",
-            "/[lang]/admin/api/settings/app",
-            "/api/tools",
-            "/api/settings/platform",
             "/api/settings/design",
             "/api/a2a/tasks",
             "/api/own-service-props",
-            "/api/jobs",
             "/api/prototypes",
             "/api/settings/brief",
-            "/[lang]/admin/api/settings/design",
-            "/[lang]/admin/api/settings/brief"
+            "/api/network"
           ],
           "a2aEndpoint": "/api/a2a",
           "a2aSkills": [
-            "site-shell",
             "redraw-pages",
             "catalog-find",
             "catalog-get",
@@ -232,26 +544,6 @@
     "application/json"
   ],
   "skills": [
-    {
-      "id": "site-shell",
-      "name": "Site header and menu",
-      "description": "the header, footer and menu of this site, for a neighbour to show the same frame",
-      "tags": [
-        "site",
-        "header",
-        "menu",
-        "navigation"
-      ],
-      "examples": [
-        "Give me the header and menu of this site in Russian"
-      ],
-      "inputModes": [
-        "application/json"
-      ],
-      "outputModes": [
-        "application/json"
-      ]
-    },
     {
       "id": "current-user",
       "name": "Who is signed in",
@@ -368,6 +660,73 @@
       ],
       "outputModes": [
         "application/json"
+      ]
+    },
+    {
+      "id": "requests",
+      "name": "A request to a tool",
+      "description": "Takes a request for a tool of this element and gives an answer, a refusal or a number to look at later; shows a long work, its files, the keys that open the tools, the events and the history of the asker. Not over A2A: an HTTP door with your key in X-Node-Key.",
+      "tags": [
+        "http-door"
+      ],
+      "examples": []
+    },
+    {
+      "id": "totals",
+      "name": "What was asked and what it cost",
+      "description": "Gives an asker its own total by groups and by its own matters, and the node the total of everybody. Not over A2A: an HTTP door with your key in X-Node-Key.",
+      "tags": [
+        "http-door"
+      ],
+      "examples": []
+    },
+    {
+      "id": "contract",
+      "name": "What this element can",
+      "description": "Gives the version, the tools with their sheets and examples, the engines with their prices, the events and the refusals, and what is new since a version. Not over A2A: an HTTP door with your key in X-Node-Key.",
+      "tags": [
+        "http-door"
+      ],
+      "examples": []
+    },
+    {
+      "id": "tool:pictures/cover",
+      "name": "pictures: cover",
+      "description": "Draws a cover with a title and a line under it. Not over A2A: an HTTP door — POST /api/callers/<your id>/tools/pictures/cover with your key in X-Node-Key.",
+      "tags": [
+        "http-door",
+        "tool",
+        "pictures"
+      ],
+      "examples": [
+        "A cover for a post about a fishing trip",
+        "A dark cover for a page"
+      ]
+    },
+    {
+      "id": "tool:sound/voice-over",
+      "name": "sound: voice-over",
+      "description": "Reads a text aloud, part by part. Not over A2A: an HTTP door — POST /api/callers/<your id>/tools/sound/voice-over with your key in X-Node-Key.",
+      "tags": [
+        "http-door",
+        "tool",
+        "sound"
+      ],
+      "examples": [
+        "The voice of a short film, taken later by its number"
+      ]
+    },
+    {
+      "id": "tool:texts/post",
+      "name": "texts: post",
+      "description": "Writes a post of a few lines, dated by the day of the person it is for. Not over A2A: an HTTP door — POST /api/callers/<your id>/tools/texts/post with your key in X-Node-Key.",
+      "tags": [
+        "http-door",
+        "tool",
+        "texts"
+      ],
+      "examples": [
+        "A post for a person who lives in Vladivostok, asked for while it is still yesterday in Madrid"
       ]
     }
   ],

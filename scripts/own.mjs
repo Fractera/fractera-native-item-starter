@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+// WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/ (core step 1038). Run by the prebuild and by hand after any change of a tool, an engine or a version:
+//   npm run own                                 own/index.mjs (the static map of the server), the two registries, the tools and the keys in the element's card
+//   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md with today's versions of the tools: what, why, the proof, the way back are written by you
+// 🔒 A changed tool keeps no old version: its folder is held against the last page of versions, where its number was frozen.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { newer, readOwn } from '../lib/own/read.mjs'
+import { REFUSALS } from '../lib/requests/refusals.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const EXT = 'https://fractera.ai/a2a/ext/node/v1'
+const read = (f) => { try { return readFileSync(join(ROOT, f), 'utf8') } catch { return '' } }
+const put = (f, text) => { if (read(f).replace(/\r\n/g, '\n') !== text) writeFileSync(join(ROOT, f), text) }
+const pretty = (v) => `${JSON.stringify(v, null, 2)}\n`
+const FROZEN = 'own/versions/registry.json'
+const frozen = () => { try { return JSON.parse(read(FROZEN)) } catch { return {} } }
+
+/** The numbers of the tools against the last version told to the askers. @param {ReturnType<typeof readOwn>} own @returns {string[]} */
+export function versionsWrong(own, held = frozen()) {
+  const last = own.versions[0]?.version, was = held[last] ?? {}, out = []
+  if (!last) return out
+  for (const g of own.groups) for (const t of g.tools) {
+    const full = `${g.name}/${t.name}`, had = was[full]
+    if (!had) out.push(`own/tools/${full}: the askers were not told about it: npm run own:version -- <the next number> "<title>"`)
+    else if (had.version === t.sheet.version && had.hash !== t.hash) out.push(`own/tools/${full} has changed and is still ${had.version}: raise «version» in its tool.json`)
+    else if (had.version !== t.sheet.version) out.push(`own/tools/${full} is ${t.sheet.version} and the askers know ${had.version}: npm run own:version -- <the next number> "<title>"`)
+  }
+  for (const full of Object.keys(was)) if (!own.groups.some((g) => g.tools.some((t) => `${g.name}/${t.name}` === full))) out.push(`own/tools/${full} is gone and the askers were not told: npm run own:version -- <the next number> "<title>"`)
+  return out
+}
+
+/** The static map: a server bundle takes only what is imported by name. @param {ReturnType<typeof readOwn>} own */
+export function mapOf(own) {
+  const lines = ['// Written by `npm run own` out of the folders of own/. Do not edit: change the folder and run it again.']
+  own.groups.forEach((g) => g.tools.forEach((t) => lines.push(`import * as ${idOf('tool', g.name, t.name)} from './${t.dir}/run.mjs'`)))
+  own.engines.forEach((e) => lines.push(`import * as ${idOf('engine', e.name)} from './${e.dir}/call.mjs'`))
+  lines.push('', '/** @type {Record<string, any>} */', 'export const GROUPS = {')
+  for (const g of own.groups) {
+    lines.push(`  ${JSON.stringify(g.name)}: { what: ${JSON.stringify(g.what)}, tools: {`)
+    for (const t of g.tools) lines.push(`    ${JSON.stringify(t.name)}: { sheet: ${JSON.stringify(t.sheet)}, examples: ${JSON.stringify(t.examples)}, ...${idOf('tool', g.name, t.name)} },`)
+    lines.push('  } },')
+  }
+  lines.push('}', '', '/** @type {Record<string, any>} */', 'export const ENGINES = {')
+  for (const e of own.engines) lines.push(`  ${JSON.stringify(e.name)}: { sheet: ${JSON.stringify(e.sheet)}, ...${idOf('engine', e.name)} },`)
+  lines.push('}', '', '/** @type {any[]} */', `export const VERSIONS = ${JSON.stringify(own.versions.map(({ version, date, title, tools, what }) => ({ version, date, title, tools, what })))}`, '')
+  return lines.join('\n')
+}
+const idOf = (...parts) => parts.join('_').replace(/-/g, '$')
+
+/** The tools and the keys of the engines in the element's card: the node finds an element by its card, and the window of a key reads who pays from it. @param {any} card @param {ReturnType<typeof readOwn>} own */
+export function cardOf(card, own) {
+  const p = card.capabilities.extensions.find((e) => e.uri === EXT).params, mine = (x) => String(x ?? '').startsWith('tool:')
+  const errors = Object.fromEntries(Object.entries(REFUSALS).map(([code, r]) => [code, r.means]))
+  const tools = own.groups.flatMap((g) => g.tools.map((t) => ({ g, t, id: `tool:${g.name}/${t.name}`, path: `/api/callers/:who/tools/${g.name}/${t.name}` })))
+  card.skills = [...card.skills.filter((s) => !mine(s.id)), ...tools.map(({ g, t, id, path }) => ({
+    id, name: `${g.name}: ${t.name}`, description: `${t.sheet.what} Not over A2A: an HTTP door — POST ${path.replace(':who', '<your id>')} with your key in X-Node-Key.`,
+    tags: ['http-door', 'tool', g.name], examples: t.examples.map((x) => x.when),
+  }))]
+  p.doors = [...p.doors.filter((d) => !mine(d.skill)), ...tools.map(({ t, id, path }) => ({ skill: id, protocol: 'http', method: 'POST', path, key: 'X-Node-Key', input: t.examples[0]?.ask ?? {}, output: { ok: true, answer: t.examples[0]?.answer }, errors, callers: ['*'] }))]
+  p.process = [...(p.process ?? []).filter((x) => x.kind !== 'integration'), ...own.engines.filter((e) => e.sheet.payer !== 'nobody').map(({ sheet: s }) => ({ kind: 'integration', service: s.service, env: s.env, what: s.what, payer: s.payer, ...(s.fallback ? { fallback: s.fallback } : {}), ...(s.keys ? { keys: s.keys } : {}) }))]
+  return card
+}
+
+const registryOf = (own) => ({
+  tools: own.groups.map((g) => ({ group: g.name, what: g.what, tools: g.tools.map((t) => ({ tool: t.name, version: t.sheet.version, changed: t.sheet.changed, what: t.sheet.what, engines: t.sheet.engines })) })),
+  engines: own.engines.map(({ name, sheet: s }) => ({ engine: name, service: s.service, model: s.model ?? null, payer: s.payer, env: s.env ?? null, price: s.price ?? null, changed: s.changed })),
+})
+
+function version(number, title) {
+  const own = readOwn(ROOT), last = own.versions[0]?.version
+  if (!/^\d+\.\d+\.\d+$/.test(number ?? '') || !title) throw new Error('npm run own:version -- <1.1.0> "<what is new, in a few words>"')
+  if (last && newer(number, last) <= 0) throw new Error(`the last version is ${last}: the next one is larger`)
+  const tools = own.groups.flatMap((g) => g.tools.map((t) => [`${g.name}/${t.name}`, { version: t.sheet.version, hash: t.hash }])), before = frozen()[last] ?? {}
+  const fresh = tools.filter(([full, t]) => before[full]?.version !== t.version).map(([full, t]) => `${full} ${t.version}`)
+  const page = `---\nversion: ${number}\ndate: ${new Date().toISOString().slice(0, 10)}\ntitle: ${title}\ntools: ${fresh.join(', ')}\n---\n\n## What\n\n\n## Why\n\n\n## Proof\n\n\n## The way back\n\n`
+  if (!existsSync(join(ROOT, `own/versions/${number}.md`))) writeFileSync(join(ROOT, `own/versions/${number}.md`), page)
+  put(FROZEN, pretty({ ...frozen(), [number]: Object.fromEntries(tools) }))
+  console.log(`own/versions/${number}.md: write what, why, the proof and the way back, then npm run own`)
+}
+
+function index() {
+  const own = readOwn(ROOT), wrong = [...own.wrong, ...versionsWrong(own)]
+  if (wrong.length) { for (const w of wrong) console.error(`  ✗ ${w}`); console.error(`===OWN_FAILED=== ${wrong.length}`); process.exit(1) }
+  const r = registryOf(own), card = JSON.parse(read('OWN-SERVICE-PROPS/A2A-CARD.json'))
+  put('own/index.mjs', mapOf(own))
+  put('own/tools/registry.json', pretty(r.tools))
+  put('own/engines/registry.json', pretty(r.engines))
+  put('OWN-SERVICE-PROPS/A2A-CARD.json', pretty(cardOf(card, own)))
+  console.log(`===OWN_OK=== ${own.groups.length} groups, ${own.groups.flatMap((g) => g.tools).length} tools, ${own.engines.length} engines, version ${own.versions[0].version}`)
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  try { if (process.argv[2] === 'version') version(process.argv[3], process.argv[4]); else index() } catch (e) { console.error(`===OWN_FAILED=== ${/** @type {any} */ (e).message}`); process.exit(1) }
+}

@@ -1,0 +1,16 @@
+{
+  "1.0.0": {
+    "pictures/cover": {
+      "version": "1.0.0",
+      "hash": "9cc63b04ff436127"
+    },
+    "sound/voice-over": {
+      "version": "1.0.0",
+      "hash": "85cb5cd2ee273529"
+    },
+    "texts/post": {
+      "version": "1.0.0",
+      "hash": "fbabbe524e25c1d5"
+    }
+  }
+}

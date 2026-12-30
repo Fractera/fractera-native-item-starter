@@ -1,0 +1,13 @@
+{
+  "name": "painter",
+  "service": "Sample painter",
+  "what": "Draws a cover by code. A sample: replace it with a service that draws.",
+  "model": null,
+  "price": {
+    "micros": 0,
+    "per": "call"
+  },
+  "payer": "nobody",
+  "limit": 30,
+  "changed": "2026-12-30"
+}

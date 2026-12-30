@@ -1,0 +1,47 @@
+[
+  {
+    "group": "pictures",
+    "what": "Pictures for a post, a page or a letter.",
+    "tools": [
+      {
+        "tool": "cover",
+        "version": "1.0.0",
+        "changed": "2026-12-30",
+        "what": "Draws a cover with a title and a line under it.",
+        "engines": [
+          "painter"
+        ]
+      }
+    ]
+  },
+  {
+    "group": "sound",
+    "what": "Voice and sound for a film or a page.",
+    "tools": [
+      {
+        "tool": "voice-over",
+        "version": "1.0.0",
+        "changed": "2026-12-30",
+        "what": "Reads a text aloud, part by part.",
+        "engines": [
+          "speaker"
+        ]
+      }
+    ]
+  },
+  {
+    "group": "texts",
+    "what": "Short texts, ready to be sent or published.",
+    "tools": [
+      {
+        "tool": "post",
+        "version": "1.0.0",
+        "changed": "2026-12-30",
+        "what": "Writes a post of a few lines, dated by the day of the person it is for.",
+        "engines": [
+          "writer"
+        ]
+      }
+    ]
+  }
+]

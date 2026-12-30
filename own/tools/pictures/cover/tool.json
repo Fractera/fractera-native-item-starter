@@ -1,0 +1,49 @@
+{
+  "name": "cover",
+  "what": "Draws a cover with a title and a line under it.",
+  "version": "1.0.0",
+  "changed": "2026-12-30",
+  "engines": [
+    "painter"
+  ],
+  "input": {
+    "type": "object",
+    "required": [
+      "title"
+    ],
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 90,
+        "description": "the words on the cover"
+      },
+      "line": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "a smaller line under the title"
+      },
+      "shape": {
+        "type": "string",
+        "enum": [
+          "wide",
+          "square",
+          "tall"
+        ],
+        "default": "wide",
+        "description": "wide for a page, square for a post, tall for a story"
+      },
+      "mood": {
+        "type": "string",
+        "enum": [
+          "day",
+          "night"
+        ],
+        "default": "day"
+      }
+    }
+  },
+  "answer": "The size of the picture, and the picture itself as a file: cover.svg.",
+  "wait": 20,
+  "seats": 2
+}

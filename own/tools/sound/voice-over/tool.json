@@ -1,0 +1,44 @@
+{
+  "name": "voice-over",
+  "what": "Reads a text aloud, part by part.",
+  "version": "1.0.0",
+  "changed": "2026-12-30",
+  "engines": [
+    "speaker"
+  ],
+  "input": {
+    "type": "object",
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000,
+        "description": "what is read; every sentence becomes a part"
+      },
+      "voice": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high"
+        ],
+        "default": "low"
+      }
+    }
+  },
+  "answer": "How many parts and seconds there are, and a file for each part: part-1.wav, part-2.wav.",
+  "wait": 1,
+  "seats": 1,
+  "queue": 5,
+  "erase": [
+    "text"
+  ],
+  "events": [
+    {
+      "name": "part-ready",
+      "what": "one more part of a voice-over can be taken"
+    }
+  ]
+}

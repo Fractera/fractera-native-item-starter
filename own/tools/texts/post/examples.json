@@ -1,0 +1,22 @@
+[
+  {
+    "when": "A post for a person who lives in Vladivostok, asked for while it is still yesterday in Madrid",
+    "ask": {
+      "order": "214",
+      "number": "post-31-text",
+      "at": "2026-12-30T08:10:00+10:00",
+      "tz": "Asia/Vladivostok",
+      "input": {
+        "topic": "Fishing at dawn",
+        "points": [
+          "The ice held",
+          "Three smelts and a frozen thermos"
+        ]
+      }
+    },
+    "answer": {
+      "text": "Wednesday, 30 December. Fishing at dawn.\n\n· The ice held\n· Three smelts and a frozen thermos",
+      "date": "2026-12-30"
+    }
+  }
+]

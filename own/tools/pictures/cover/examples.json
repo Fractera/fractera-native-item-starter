@@ -1,0 +1,33 @@
+[
+  {
+    "when": "A cover for a post about a fishing trip",
+    "ask": {
+      "order": "214",
+      "number": "post-31-cover",
+      "input": {
+        "title": "Fishing at dawn",
+        "line": "What the bay gave us in December",
+        "shape": "square"
+      }
+    },
+    "answer": {
+      "file": "cover.svg",
+      "width": 1080,
+      "height": 1080
+    }
+  },
+  {
+    "when": "A dark cover for a page",
+    "ask": {
+      "input": {
+        "title": "Northern lights",
+        "mood": "night"
+      }
+    },
+    "answer": {
+      "file": "cover.svg",
+      "width": 1200,
+      "height": 630
+    }
+  }
+]

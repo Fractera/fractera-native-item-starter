@@ -11,6 +11,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 
 /** They write what the build reads: the fonts of the site, the registries gathered out of the folders. */
 export const WRITERS = [
+  "scripts/own.mjs",
   "scripts/local-fonts.mjs",
   "scripts/prototype.mjs index",
 ]
@@ -26,11 +27,9 @@ export const CHECKS = [
   // the doors and those who call them
   "scripts/check-api.mjs",
   "scripts/check-a2a-card.mjs",
-  "scripts/check-callers.mjs",
-  "scripts/check-callers.mjs --spoil",
-  "scripts/check-callers.test.mjs",
-  "lib/callers/callers.test.mjs",
-  "lib/jobs/jobs.test.mjs",
+  "lib/requests/keys.test.mjs",
+  "lib/requests/journal.test.mjs",
+  "lib/requests/requests.test.mjs",
   "lib/node-key.test.mjs",
   "lib/neighbour.test.mjs",
   "lib/a2a/guard.test.mjs",
