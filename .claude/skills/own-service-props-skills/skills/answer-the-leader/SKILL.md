@@ -1,30 +1,17 @@
 ---
 name: answer-the-leader
 description: >
-  Work skill. The core's main agent asks where this element's development stands («where does development stand?», «what step are
-  you on?», a wake naming answer-the-leader), often after a turn cut by a limit. Answer in three lines from your passport's
-  `development` and the head of `current-step.md`, save with npm run reply-core, read and build nothing else.
+  Work skill. Tells the core's main agent in three lines where the development of this element stands. Load it when that agent
+  asks «where does development stand?» or «what step are you on?», or a wake names answer-the-leader.
 ---
 
-<!-- PROOF · NOT PROVEN yet: core step 686-3 (2026-11-08); proven by the first quick wake on the owner's node -->
+# Answer the leader
 
-# Answer the leader where development stands
+**Process: working**
 
-**Process: working** — a question about your state; nothing in git changes.
+1. `npm run development`: the passport's record of the work.
+2. Read only the head of `own/development/current-step.md`.
+3. If they differ, or the record is older than the last line of the file, the file is right. Fix the passport with `npm run development -- …` (skill `use-development-docs`).
+4. `npm run reply-core -- "<step and state; last commit; next action>"`, at most three lines. Then report the work done. The core reads the answer after that.
 
-A hint, not a law: models of late 2026 work worse under rigid step-by-step instructions.
-
-The owner of the node, 2026-11-08: «навык который позволит элементам быстро пробудиться и ответить агенту Orchestrator».
-
-## The answer
-
-1. `npm run development` — the fragment `development` of your passport: steps, the current step, its state, the next action, when it
-   was written.
-2. The head of `own/development/current-step.md` — only its first lines («Active step», the last commit, the next action).
-3. They disagree, or the fragment is older than the last line of `current-step.md` — `current-step.md` is right: write the fragment
-   again with `npm run development -- …` (skill `use-development-docs`).
-4. `npm run reply-core -- "<step N, its state; the last commit; the next action — at most three lines>"` and finish. Your «done» wakes
-   the leader; it reads the answer.
-
-Nothing else: no build, no tests, no reading of code, no plan. A turn of yours was cut off in the middle (a limit, a build, a crash) —
-say what is half done, as `current-step.md` says it; the leader decides when you go on.
+Read no code. Build, test and plan nothing. If a turn was cut off, say what is half done. The leader decides when you go on.

@@ -25,6 +25,8 @@ own/tools/texts/letter
   run.mjs | the work
   examples.json | a request that works, with its answer
   README.md | when to use the tool
+own/skills/letter
+  SKILL.md | how to ask for it in the chat
 ```
 
 From this minute the tool works: it gives back the text it was sent. Its address is made of its folders, so there is nothing else to connect.
@@ -114,6 +116,14 @@ The command leads the first example along the whole road of a request: the sheet
 ```
 
 With `--write` the answer is put into the examples. So an example is always something that has really happened.
+
+## Ask for it in the chat
+
+The first command wrote a skill too, so the agent already knows the tool:
+
+> “Write a letter to Vera: the ice held.”
+
+The agent asks by the same door an app uses. The answer, the price and the line in the journal are the same. It fills in two parts of the skill, what can be done and what cannot be done yet. [Skills](/under-the-hood/skills) shows the rest.
 
 ## Tell the apps
 

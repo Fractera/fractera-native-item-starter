@@ -1,47 +1,33 @@
 ---
 name: element-power
 description: >
-  Both natures. Being turned on or off in the node — the node holds the switch, you declare your default in the passport. Load it
-  when the person asks you to turn yourself off or on, stop or start this element, asks why it is «off», or when you build
-  something that should arrive off by default (a server, a paid account, another machine).
+  Both natures. Explains how this element is turned on or off in its node, and sets the default it arrives with. Load it when the architect asks to stop or start it or why it is off, or when you build something that should arrive off.
 ---
 
-# element-power
+# The power switch
 
-> Informational, not binding: know a better way for the case in front of you — do it your way and say so.
+**Process: both**
 
-**Process: both** — declaring your default changes your passport, so it is building (commit, the three confirming lines); passing a request
-to turn you on or off changes nothing in git, so it is working (a short answer).
+Off: the process does not run, the site does not answer, neighbours cannot reach you. Code, data and settings stay. Each node has its own switch.
 
-## What «off» means
+## Turn on or off
 
-An element that is off stays in the node — in the menu, the Passport and Projects — but its process does not run, its site does not answer
-on the node's machine, and neighbours do not get it over A2A. Its code, data and settings stay. The flag is the node's (its registry and pm2),
-not yours: the same element can be off on one machine and on on another.
+You cannot switch yourself.
 
-## Your default — in your passport
+1. Say where the switch is: the «Element power» card in your Danger zone in the core, or the core's main agent.
+2. If they want it done from the chat, pass it on: `npm run ask-core -- "The person asks to turn this element off. Reason: <their words>"` (or «on»). The main agent asks them for a yes and switches.
 
-Most elements arrive on. If yours must arrive off (it only works on a server, needs an account the person has to open, does not run on
-some systems), say so in `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`:
+## Arrive off
+
+The node reads your default when it installs or creates you. With no default set, you arrive on. If you must arrive off (you run only on a server, an account must be opened first, some systems cannot run you), add to `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`:
 
 ```json
-"power": { "default": "off", "reason": { "en": "Runs on macOS and Linux servers", "ru": "Работает на серверах macOS и Linux" } }
+"power": { "default": "off", "reason": { "en": "Runs on macOS and Linux servers" } }
 ```
 
-The node reads it when it installs or gives birth to you and turns you off — until the person chooses for themselves. Without the field
-you are on. The reason is what the person sees in the core: one short line, what is missing and where it works.
-
-## «Turn yourself off» — pass it on
-
-You cannot switch yourself, and turning on an element that is off is something only the node can do (nobody answers on your port).
-When the person asks:
-
-1. Tell them in one line where the switch is: the «Element power» card in your Danger zone in the core, or the node's main agent.
-2. If they want it done from here (for example in Telegram), pass it on with skill `ask-core`:
-   `npm run ask-core -- "The person asks to turn this element off. Reason: <their words>"` (or «on»). The main agent asks them for «yes»
-   and switches.
+The person sees the reason in the core: one short line, what is missing and where it works. Their own choice beats your default.
 
 ## Never
 
-- Stop your own process or edit the node's registry, pm2 or the core's files — the switch is the node's.
-- Promise that you are on or off without checking: the core shows the state on your pages and in Projects.
+- Stop your own process, or touch pm2, the node's registry or the core's files.
+- Say you are on or off without checking the state the core shows.

@@ -1,0 +1,37 @@
+---
+name: write-the-guide
+description: >
+  Builder skill. Writes and renews the pages of this element's site, its guide. Load it when a tool, an engine or a screen is
+  new, changed or gone, when a page is no longer true, or when somebody asks how this element works and no page says it.
+---
+
+# The guide: one page answers one question
+
+**Process: build**
+
+The site of a native element is its guide. The pages every native element has lie in `guide/`. Yours lie in `own/guide/`: on the same address your page wins.
+
+## A page
+
+One Markdown file. Its place is its address: `guide/how-it-works/refusals.md` answers at `/how-it-works/refusals`, and in `own/guide/` it is the same. The head of a page and its parts: `guide/README.md`. Look at a page that is there and do the same.
+
+1. The first two sentences answer the question. Whoever reads nothing else knows enough.
+2. Then step by step. A step that is seen gets what is seen: a real answer of a tool, or a photograph of a real screen (`npm run eyes`). Nothing is drawn from the head.
+3. “In short”: three or four lines.
+4. “Questions”: what a person asks after they have read it.
+
+A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{own}}`, `{{own-skills}}`, `{{own-instruction}}`. It is filled at every build.
+
+## The words
+
+Simple English, short sentences, common words. “You” is the architect of the node. Say what the thing does for them, then how. No promise, no praise, no word about what does not work yet. Every page goes through `humanizer`.
+
+## What is no longer true
+
+- A screen changed: a new picture with its day, and the old one leaves with its file.
+- A tool is gone: its page goes too, and the page that led to it is mended.
+- How it was before is told by the page of that version and by no other page.
+
+## The check
+
+`npm run check:site` says which page is broken, which has fallen behind the code and which nobody leads to. Then look at it: `npm run eyes -- <address>` at 390 and at 1280 points. A page that was only read as a file has not been seen.

@@ -27,6 +27,39 @@ const stop = (why) => { throw new Error(why) }
 const english = (what, s) => { if (/[^\p{Script=Latin}\p{Script=Common}]/u.test(s)) stop(`${what} is read by the agents of other apps: write it in English`) }
 
 /** The files of a new tool. @param {string} root @param {string[]} args @param {string} day @returns {{ files: Record<string, string>, next: string[] }} */
+/** The skill by which the chat asks the same tool; its five parts are the same in every one. @param {string} skill @param {string} full @param {string} says */
+const skillOf = (skill, full, says) => `---
+name: ${skill}
+description: >
+  Work skill. ${says} Load it when the architect asks for it in the chat.
+---
+
+# ${skill}
+
+**Process: working**
+
+## When
+
+The architect asks for it in the chat. An app asks the tool by itself and never comes here.
+
+## What can be done
+
+${says}
+
+## What cannot be done yet
+
+Nobody has asked for more yet. The first wish it cannot meet is written here, in the words it came in.
+
+## The command
+
+\`\`\`
+npm run tool:ask -- ${full} '{"input":{"text":"Fishing at dawn"}}'
+\`\`\`
+
+## What to say
+
+The answer first, in the language of whoever asked. A refusal: its “why” and what to do, in plain words.
+`
 export function newTool(root, args, day) {
   const { plain: [group, tool, what], flags } = wordsOf(args), at = (...p) => join(root, 'own', 'tools', ...p)
   if (!NAME.test(group ?? '') || !NAME.test(tool ?? '')) stop('npm run tool:add -- <group> <tool> "<what it does>": a name is small latin letters, digits and dashes')
@@ -37,6 +70,9 @@ export function newTool(root, args, day) {
   if (fresh && !flags.group) stop(`the group “${group}” is new: say what it is for, --group "<one sentence>"`)
   if (flags.group) english('what a group is for', flags.group)
   if (engine !== null && !existsSync(join(root, 'own', 'engines', engine, 'engine.json'))) stop(`there is no engine “${engine}” in own/engines: npm run engine:add writes a new one`)
+  const skill = flags.skill || tool
+  if (!NAME.test(skill)) stop('--skill <name>: small latin letters, digits and dashes')
+  if (existsSync(join(root, 'own', 'skills', skill))) stop(`own/skills/${skill} is there already: --skill <another name>`)
   const says = sentence(what), dir = `own/tools/${group}/${tool}`, row = `- [\`${tool}\`](${tool}/README.md): ${small(says)}\n`
   const files = /** @type {Record<string, string>} */ ({})
   if (fresh) {
@@ -56,12 +92,14 @@ export function newTool(root, args, day) {
     : `// ${says}\n/** @param {{ input: { text: string } }} o */\nexport async function run({ input }) {\n  return { text: input.text }\n}\n`
   files[`${dir}/examples.json`] = pretty([{ when: says.slice(0, -1), ask: { number: `${tool}-1`, input: { text: 'Fishing at dawn' } }, ...(engine ? {} : { answer: { text: 'Fishing at dawn' } }) }])
   files[`${dir}/README.md`] = `# ${group}/${tool}\n\n${says} What it takes and gives stands in \`tool.json\`, a request that works in \`examples.json\`.\n`
+  files[`own/skills/${skill}/SKILL.md`] = skillOf(skill, `${group}/${tool}`, says)
   return {
     files,
     next: [
       `${dir}/tool.json: what the tool takes ("input") and what it gives ("answer"); then the work itself in run.mjs`,
       `npm run tool:try -- ${group}/${tool} --write: the whole road of a request without a build, its answer goes into examples.json`,
       'npm run own:version -- <the next number> "<what is new>": the apps that ask are told about it',
+      `own/skills/${skill}/SKILL.md: what the chat can ask of it and what it cannot do yet`,
       'npm run own, then npm run prebuild',
     ],
   }

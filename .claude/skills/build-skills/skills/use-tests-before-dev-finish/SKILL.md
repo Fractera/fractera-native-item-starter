@@ -1,56 +1,29 @@
 ---
 name: use-tests-before-dev-finish
 description: >
-  Builder skill. Proving a change works before «done» — checks planned before building, two kinds of evidence, the
-  spoil-and-restore control, the measurements that lie here. Load it only when a step is bigger than one change, before its
-  «done», «ready», «it works»; when a check answers unexpectedly; and when the person asks «did you test it?». Not for a small
-  task or a worker job.
+  Builder skill. Proves that a change really works before it is called done. Load it before «done», «ready» or «it works» on a step bigger than one change, when a check answers in an unexpected way, or when the person asks «did you test it?». Not for a small task or a worker job.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the law kept (planned checks, spoils), the skill never loaded · report: own/development/proofs/2026-10-07-node-skills.md -->
+# Prove it before «done»
 
-# use-tests-before-dev-finish
+**Process: build**
 
-> Informational, not binding: know a better way for the case in front of you — do it your way and say so.
+## The proof
 
-**Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
+- Run exactly the checks you named before the work.
+- Run all of `npm run prebuild`, not one check.
+- See the behaviour: `npm run tool:ask` for a tool, `npm run eyes` for a page. A build log proves nothing.
+- For a guard, lock or fallback: break its input, see it refuse, restore it, see it pass. Then `git status` is clean. A check that stays green is blind.
 
-## Plan first
+## Traps
 
-The checks are named in your confirming message before the work (`.claude/modes/build.md`, «Plan the checks before the work») and agreed
-with the person. After the work you run exactly those — a check picked afterwards proves what was easy.
-
-## Two kinds of evidence, both
-
-| Kind | What | Examples |
-|---|---|---|
-| **the machine** | the guards and the types | `npm run prebuild` — the **whole** chain, not one guard; `npx tsc --noEmit -p .` |
-| **the behaviour** | what a visitor or the person gets | a live request with its answer; the page's HTML has the new `data-block`; a door answers the right code |
-
-A build log is never the second kind: it reads the same whether the feature works or not.
-
-## The control: spoil, see red, restore
-
-For a rule you rely on (a guard, a lock, a fallback), break its input on purpose, see it refuse, put it back, see it pass, and
-check `git status` is clean. A guard that stays green on a spoil watches nothing.
-
-## Measurements that lie here
-
-- **You are the owner at this machine:** `localhost` passes every lock as the architect. A lock is checked also as a stranger,
-  through the public address (via Cloudflare it is not the owner): a door by `curl` without a session → 401/403; a page only in a
-  private browser window — its HTML answers 200 to everyone (skill `use-auth`). No public address — say the check is not possible.
-- **Page cache:** after `npm run pages:refresh` the first visit may still get the old page; request twice. On the own domain
-  public pages come from the Cloudflare copy until «Deploy» or «Update copies» — a `curl` there proves the copy, not your change.
-- **Code is in the build, data is live:** a code change is seen only in a new build (Preview before deploy); the live site
-  still runs the old one (skill `deploy-element`).
-- **`… | tail`** prints `tail`'s exit code: keep the command's own code (`; echo $?` right after it).
-- **`localhost` vs `127.0.0.1`:** the core listens on `localhost` (IPv6 on Windows); a preview answers only on `127.0.0.1`.
+- `localhost` passes locks as the architect. Test a lock also as a stranger: `curl` a door at the public address without a session, expect 401 or 403. A locked page answers 200 to everyone, so check it in a private browser window. No public address: say it is not checked.
+- After `npm run pages:refresh` the first visit may show the old page. Ask twice.
+- On an own domain, public pages come from the Cloudflare copy until «Deploy» or «Update copies». `curl` then proves the copy, not your change (skill `deploy-element`).
+- A code change is seen only in a new build. The live site runs the old code until a deploy.
+- `… | tail` gives the exit code of `tail`. Run `; echo $?` right after the command itself.
+- The core listens on `localhost` (IPv6 on Windows). A preview answers only on `127.0.0.1`.
 
 ## What you cannot check
 
-A microphone, a click in the person's browser, an email that arrives — say plainly «not checked: …, check it this way: …».
-Never replace it with an easier check and call it done.
-
-## Then report
-
-CLAUDE.md, «7. Laws everywhere», and `.claude/modes/build.md`, «Report what a person can see»: each check, its line, what was not checked, and the links with `#block=`.
+For a microphone, a person's click or an arriving email, say «not checked: …, check it this way: …». An easier check does not replace it.

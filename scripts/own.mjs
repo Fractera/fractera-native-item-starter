@@ -5,10 +5,11 @@
 //                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
 // 🔒 A changed tool cannot keep its old number: its folder is compared with what own/versions/registry.json froze for the last version.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { newer, readOwn } from '../lib/own/read.mjs'
+import { OWN_GROUP } from '../lib/own/skills.mjs'
 import { REFUSALS } from '../lib/requests/refusals.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -88,6 +89,13 @@ function version(number, title) {
   console.log(`${file}: write what, why, the proof and the way back, then npm run own`)
 }
 
+/** The skills of own/ where Claude Code looks for them: a mirror outside git, written whole every time. */
+function mirrorSkills() {
+  const from = join(ROOT, 'own/skills'), to = join(ROOT, '.claude/skills', OWN_GROUP, 'skills')
+  rmSync(to, { recursive: true, force: true })
+  if (existsSync(from)) cpSync(from, to, { recursive: true, filter: (f) => f !== join(from, 'README.md') })
+}
+
 function index() {
   const own = readOwn(ROOT), wrong = [...own.wrong, ...versionsWrong(own)]
   if (wrong.length) { for (const w of wrong) console.error(`  ✗ ${w}`); console.error(`===OWN_FAILED=== ${wrong.length}`); process.exit(1) }
@@ -96,6 +104,7 @@ function index() {
   put('own/tools/registry.json', pretty(r.tools))
   put('own/engines/registry.json', pretty(r.engines))
   put('OWN-SERVICE-PROPS/A2A-CARD.json', pretty(cardOf(card, own)))
+  mirrorSkills()
   console.log(`===OWN_OK=== ${own.groups.length} groups, ${own.groups.flatMap((g) => g.tools).length} tools, ${own.engines.length} engines, version ${own.versions[0].version}`)
 }
 

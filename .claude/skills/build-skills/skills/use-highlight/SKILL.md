@@ -1,58 +1,38 @@
 ---
 name: use-highlight
 description: >
-  Builder skill. The highlight of the «Live site» tab — the person points at a container and gets its address; you answer with a
-  link `#block=<bid>`. Load it when you create or change a section, text, widget or component, when the person pastes `Page: …
-  File: … Block: …` or asks «where is this», «change this section», «show me what you changed», and before ending an answer about
-  a page.
+  Builder skill. Gives the address of a place on a page, so the person can point at it and you can show it back with a `#block=` link. Load it when you draw a new part of a page, when the person pastes `Page: … File: … Block: …`, asks «where is this» or «show me what you changed», or before you end an answer about a page.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; proven before it: loaded for the Preview address question; links #block= ended tasks a and e · report: own/development/proofs/2026-10-07-page-skills.md -->
+# Addresses of places on a page
 
-# use-highlight
+**Process: build**
 
-> Informational, not binding: know a better way for the case in front of you — do it your way and say so. The one thing that
+## The person points at a place
 
-**Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
-> is not optional: every container you draw has an address.
+On the tab «Live site» of this element in the core, the person turns on «Highlight», points at a place and copies:
 
-## The two directions
+```
+Page: <the page>
+File: <the file>
+Block: <its name> (<its kind>)
+Link: <the page>#block=<its name>
+```
 
-- **Direct** — the person turns on «Highlight» on the tab «Live site» of this element in the core (`/<lang>/<element address>/preview`), points at a container and copies its address:
-  ```
-  Page: /ru/privacy
-  File: app/[lang]/(publicLayer)/_pages/privacy/ru.json
-  Block: kns6w (text-p)
-  Link: /ru/privacy#block=kns6w
-  ```
-  Open that file, find that address, change that place and nothing else.
-- **Reverse** — when you finish, end your answer with the link of each place you changed, `/<lang>/<path>#block=<bid>`, and
-  one sentence: "Open this element's tab «Live site» («Живой сайт») in the core, paste the link into its field and press «Find» («Найти») — the page scrolls there and frames it for 3 seconds. «Open in a new tab» shows the page without the frame: the site does not read `#block=` by itself."
-  No host and no port: the node's port changes. One link per changed place.
+Open that file and find that place. Change it and nothing else. If the file lies outside `own/`, do not change it: use `npm run tell-core`.
 
-## Who puts the address
+To find a place by its name: `git grep 'data-block="k3f9a"'`.
 
-| What | Address | How |
-|---|---|---|
-| an item of a page's sequence (`section-*`, `text-*`, `widget-*`) | `bid` in `<lang>.json`, the same in every language | `npm run blocks:ids`; the page factory draws it as `data-block` |
-| a page and its data file | `data-page`, `data-file` | the branch page (`lib/branch-page.tsx`) — nothing to do |
-| a container in code: widgets, tools (`_tools/`), every `components/` file they import | `data-block="<letter + 4 base36>"` on each container | `npm run widgets:ids` — stamps the ones without |
-| shadcn containers (`Card`, `Field`, `Accordion`, `Table`, typography `H2`/`P` …) | the same `data-block` | the same command; they pass it to the DOM |
+## You show a place
 
-- Libraries — `components/ui`, `components/ai-elements`, `components/dialog` — get no addresses inside: the caller puts the
-  address on the component it uses.
-- An address is the address of a **place in the code**: an element inside `.map()` carries one address for all its repeats.
-- **A new widget or form:** after `npm run widgets:ids` read the stamped `data-block` of its outer container from the file
-  and give that link — and the page item's `bid`. Never «find it by its title»: ✗ 2026-10-07 an answer ended without a link.
-- Never change or reuse an address that exists: the person may already have copied it.
-- A new container component (your own wrapper around shadcn): it must pass `...props` to its DOM root, and its name goes into
-  `CONTAINERS` of `scripts/stamp-widget-ids.mjs` — otherwise the stamp does not see it.
+End your answer with one link for each changed place: `/<path>#block=<its name>`. The link for the field has no host and no port, for the port of the node changes. Add:
 
-## Finding an address
+"Open the tab «Live site» («Живой сайт») of this element in the core, paste the link into its field and press «Find» («Найти»). The page scrolls there and frames the place for 3 seconds. «Open in a new tab» shows the page without the frame: the site does not read `#block=` by itself."
 
-`git grep 'data-block="k3f9a"'` or `"bid": "k3f9a"` across `app/`, `components/`, `_tools/`.
+## Names of places
 
-## How you know it worked
-
-`npm run prebuild` passes: `check-block-ids` (every item of every sequence has a `bid`) and `check:widget-ids` (every
-container of every widget, tool and their components has a `data-block`). A container without an address fails the build.
+- Every part of a screen you draw has a name. For a new one run `npm run widgets:ids`, then read the `data-block` of its outer part in the file.
+- Give the link. Never tell the person to find the place by its title.
+- Never invent, change or reuse a name. The person may have copied it.
+- Repeated items drawn by one line of code share one name.
+- `npm run check:widget-ids` must be green.

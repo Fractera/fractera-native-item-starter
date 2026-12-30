@@ -1,136 +1,56 @@
 ---
 name: use-development-docs
 description: >
-  Builder skill. Carrying a building step in `own/development/` so no work is lost when the session ends. Load it only when a
-  step is bigger than one change: a plan with several results, a step that closes, a new task in the middle of a step, the context
-  running out, or before creating any file to track work. Not for a small task or a worker job (`order-summary`).
+  Builder skill. It keeps the plan and the state of a building work in own/development/, so nothing is lost when a session ends. Load it when a work has several results, a step closes or grows again, a new task comes in mid-step, the context runs out, or before you create a file to track work.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: loaded first after «yes», current-step.md kept on events; no plan in steps-new/; the pre-steps intake (added 2026-10-07) and glossary, backlog, cancelled, reports (added 2026-10-08, step 435-5) and the `Serves:` line (added 2026-10-18, node step 536-2) NOT proven · report: own/development/proofs/2026-10-07-node-skills.md -->
+# Carrying a building step
 
-# use-development-docs
+**Process: build**
 
-> A hint, not a law: if you know a better way for the case in front of you — do it your way and say so. The freedom is in HOW
+`own/development/README.md` says what each file holds. Carrying the work in these files is not optional. Never make your own tracking file or folder (`tasks/`, `plans/`, a to-do list). A new kind of document needs the architect's decision and a line in the README. `npm run check:dev-docs` refuses an unlisted or missing file, and Cyrillic outside «quotes». So never delete an empty one. Next to quoted words that are not English, write their gist in English.
 
-**Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
-> you build; whether the work is carried in these documents is not optional.
+## Before you build
+- Read `current-step.md` whole, then `pre-steps/`. Tell the person about a waiting request before you choose what to do.
+- An active step: read its plan in `steps-new/`. An area built before: read its files in `steps-done/`.
+- Something fails: `anti-patterns.md`. A term has two readings: `glossary.md`. Something seems missing: `cancelled.md` before you rebuild it. Choosing the next work: `backlog.md`.
 
-What each file holds, who writes it and when it is opened — `own/development/README.md`; this skill is how to use them.
-Everything here is English; the person's own words stay verbatim in quotes «…» with an English gist next to them
-(`npm run check:dev-docs` refuses Cyrillic outside quotes and any file the README does not list).
+## current-step.md
+Besides the events in the laws of building, update it when you learn an expensive fact, when the next action changes, and before an irreversible act. Rewrite it, do not append a diary: active step, last commit, next action, queue, latest decisions in the person's words.
 
-## On wake into building
+At each update also tell the core, and never edit the passport by hand:
+`npm run development -- --steps "21,22.1,24" --current 22.1 --state planning|building|checking|waiting|done|stopped [--next "<one line>"]`
+No active step: `npm run development -- --none`.
 
-1. Read `current-step.md` whole — first, before code. It says where the work stands, what the person decided and what comes next.
-   Then `pre-steps/` — a non-empty intake is named to the person before you choose what to do.
-2. An active step → its plan in `steps-new/`. The task touches an area built before → the matching files in `steps-done/`.
-3. Something fails → `anti-patterns.md`: the dead end may already be paid for.
-4. A word of the person or a term that can be read two ways → `glossary.md` before acting on it. Something «seems missing» →
-   `cancelled.md` before rebuilding it: it may have been dropped on purpose. Choosing what to do next → `backlog.md` too.
+## Context window
+A line `⟦node · context-window · …⟧` comes from 55 %. Finish a small last task that fits. Start a long or new one in a clean window. From 85 % reset at the nearest boundary, without asking.
+1. Rewrite `## Letter to my next session` at the top of `current-step.md`: step, substep and last hash; the person's words of this session; what is half done and where; the exact next action; what you measured, what failed and why.
+2. Commit it. An uncommitted letter dies with a crash.
+3. `npm run reset`, and one line to the person.
 
-## `current-step.md` — written on events, not at the end
-
-Its job is to survive ANY interruption. Ask yourself: «if the session ends right now, what from the last half hour would be
-lost?» — and write that now. Update it when:
-
-- the person takes a decision — verbatim, at once;
-- you learn something expensive (a measured fact, a cause found);
-- you commit — the hash, at once;
-- you find a defect on the way — one line;
-- a long or irreversible operation is about to start — BEFORE it;
-- the next action changes.
-
-At each of these events write the passport fragment too, in the same minute: `npm run development -- --steps "21,22.1,24"
---current 22.1 --state planning|building|checking|waiting|done|stopped [--next "<one line>"]`; no active step — `--none`. The
-core's main agent reads it by code without waking you (core step 686-3; the owner of the node, 2026-11-08: «текущий шаги разработки
-21, 22.1, 22.2, 24. – Текущий шаг 22.1, состояние: планирование»). Never edit the fragment by hand.
-
-Rewrite it over, do not append a diary: the active step, the last commit, the next action, the queue, the person's latest
-decisions. History lives in `steps-done/` and git. Nothing to do → «Active step: none» and the last change.
-
-**Your context window — you reset yourself (core step 700).** Compaction is off in every node session. The node counts your window:
-from 55 % a line `⟦node · context-window · …⟧` comes with the message. A judgement, not a threshold: a small last task that fits is
-finished first; a long or new piece of work starts in a clean window; from 85 % — now, at the nearest boundary. Three moves, asking nobody:
-1. `## Letter to my next session` at the top of `current-step.md`, rewritten whole, «written by me for myself»: where I stand (step,
-   substep, the last commit's hash) · the person's words of this session verbatim · what is half done and where it lies · the next
-   action, exactly · the clues to keep (what was measured, what failed and why).
-2. Commit it — a letter only in the working tree dies with a crash.
-3. `npm run reset` and one line to your person. When the turn ends the node clears the window and wakes your fresh session with
-   `⟦node · context-reset · …⟧`: it reads the letter first and goes on.
+The fresh session gets `⟦node · context-reset · …⟧`. Read the letter first.
 
 ## A step
+Every building task is a step, even a five-line fix. Its number follows the highest in `steps-new/` and `steps-done/`, and is never reused.
+- Small (one result, one place): no plan file. After the yes, write the step into `current-step.md` and build. Close with a short `steps-done/<N>.md` and `current-step.md` in one commit. Open the other notes of «Closing» only when something broke or is left undone.
+- Larger: `steps-new/<N>-<six to eight words>.md`. It opens with `## Two places`: a table «what is needed · the machine's or the person's · by which road it comes». Nothing of the person's side: one line says so and why. The core assesses no plan without it.
+- Then: the person's words; what is reused; limits; visible results; 2 to 10 substeps, one result each, never by layers; the check of each (skill `use-tests-before-dev-finish`).
+- Each substep names `Pass: design`, `Pass: main` or `Pass: texts`, in that order. Another pass: write `current-step.md`, then `npm run pass -- <pass> "<the substep>"`.
+- Show the substeps, one line each. Start after the yes.
+- A substep closes with a commit. Without its hash it is not closed.
 
-Every building task is a step, even a five-line fix. The number is the next one after the highest in `steps-new/` and
-`steps-done/` and never reused.
-
-- **Small** (one result, one place — one door, one fix): the plan is the three lines of «Confirm the request first» in
-  `CLAUDE.md`; after the person's «yes» write the step into `current-step.md`, build, close with a short `steps-done/<N>.md` and
-  `current-step.md` in one commit. No `steps-new`, and the notes of «Closing» below are opened only when
-  something broke or is left undone (owner of the node, 2026-10-20: building must cost less).
-- **Larger** (more than one result or place): a plan `steps-new/<N>-<six to eight words>.md` — what is asked, in the person's
-  words; what already exists and is reused; the limits it must not break; the observable results; substeps 2–10, **one
-  observable result each, never by layers** («all doors, then all UI»); the checks of each, named before the work (skill
-  `use-tests-before-dev-finish`). Show the substeps to the person, one line each, and start only after their «yes».
-- **The plan opens with `## Two places`** (core step 1036; `CLAUDE.md`, section 2): a table «what is needed · whose it is, the machine's
-  or the person's · by which road it comes». Nothing of the person's side is used — one line saying so and why. The core assesses no plan
-  without it.
-- A substep closes with a commit, and its hash goes into `current-step.md` at once. A summary without a commit hash is an
-  unclosed substep.
-- The work turns out bigger or different from the agreed plan — stop and ask before doing it; the «yes» covered the plan.
-- **Tasks this needs** (node step 733): before the code the plan names every task its interface solves, each asked of `parts_find` —
-  found: taken as it is; not found: born as a tool in `_tools/<id>/`, its card first, its parts before it (skill `use-tools`).
-- **Every substep names its pass** (node step 590-5) — `Pass: design` (sections, widgets, page skeletons), `Pass: main` (code, doors,
-  data) or `Pass: texts` (the words people read) — in that order inside a step. One pass runs in one session: when the next substep
-  belongs to another pass, write `current-step.md` and switch with `npm run pass -- <pass> "<the substep>"` (`.claude/modes/build.md`,
-  «Passes»).
-
-## A task in the middle of a step
-
-Two questions: does it change a file, and does it serve the same capability as the active step? Same capability → a new
-substep of this step (after the person's «yes»). Otherwise → a request file in `pre-steps/` (the law and the form are in
-`pre-steps/README.md`), named to the person; it becomes a step after the current one closes or when the person says. The same
-for a building request from another agent over A2A or from the core's task window that you cannot start now.
-One exception: the person's decision that changes a rule of `CLAUDE.md` or a skill is applied at once.
+## A new task mid-step
+If it serves the same capability, it is a new substep, after the yes. If not, write a request in `pre-steps/` (form in its README) and tell the person. Do the same with a task from another agent that you cannot start now. A person's decision that changes a rule of your own instruction or skill is applied at once.
 
 ## Closing
-
-- `steps-done/<N>.md` (and `<N>-<k>.md` per substep of a larger step): what was done and how, the commits, the evidence of
-  each planned check, what is not checked and why, the mistakes, what a skill lacked. The plan file leaves `steps-new/` in the
-  same commit.
-- A closed step that gets a new substep is closed again as a whole — no «addendum» files (section «Reopen» below).
-- A cause found the hard way → `anti-patterns.md`: symptom, cause, cure. A live proof of a part of `CLAUDE.md` or a skill →
-  `proofs/` and its mark (README, «Proof marks»). A text left in one language → `translation-debt.md` (skill `use-languages`).
-- Left undone or promised → a line in `backlog.md`; the line leaves with the commit that closes the gap. The person cancelled
-  or rolled back something → `cancelled.md` with their words and what replaced it. A term now used in two places →
-  `glossary.md` in the same commit. The last step of a capability → `reports/feature-…`; an error that took real time →
-  `reports/errors-…` (forms in `reports/README.md`).
+- `steps-done/<N>.md`, and `<N>-<k>.md` per substep: what was done, commits, evidence of each check, what is not checked and why, mistakes, what a skill lacked. The plan leaves `steps-new/` in the same commit.
 - `current-step.md`: «Active step: none» or the next one, the last commit, the next action.
+- Hard cause: `anti-patterns.md` (symptom, cause, cure). Live proof of an instruction or skill: `proofs/`, with its mark (README, «Proof marks»).
+- Left undone or promised: `backlog.md`, until the commit that closes it. Cancelled or rolled back: `cancelled.md` with the person's words and the replacement. A term used in two places: `glossary.md`.
+- Last step of a capability, or a costly error: `reports/` (forms in its README).
 
-## Reopen — the feature grows inside its own step
-
-The owner of the node, 2026-10-23: «вернуться соответствующему шагу и добавить в него новый под шаг сделать его снова видимым в
-ленте шагов продолжить разработку постепенно закручивая фичу внутри каждого шага». A wish that grows a feature some closed step built
-goes into that step as a new substep, never into a new step for the same feature:
-
-1. Bring the plan back from git into `steps-new/`, whole: `git log --diff-filter=D --format=%H -1 -- own/development/steps-new/<file>`
-   finds the commit that removed it, `git show <hash>^:own/development/steps-new/<file> > own/development/steps-new/<file>` restores
-   it. No plan in git (it was a small step) — write the plan file now from `steps-done/<N>.md`.
-2. Add the substep `<N>-<k>`: the person's words verbatim, what it builds, its checks; make the step active in `current-step.md`.
-3. After the person's «yes» to the substep, build it. The core shows the step in progress again next to its items and in its stage.
-4. Close it as a whole: `steps-done/<N>.md` rewritten as if the step always had this substep, and the plan leaves `steps-new/` in the
-   same commit.
-
-## Notes and records — what a new element is born with
-
-Two kinds of content live here. **Useful notes** (`glossary.md`, `anti-patterns.md`) hold from the first day and travel to every
-element born from this one. **Records** (`current-step.md`, `steps-new/`, `steps-done/`, `backlog.md`, `cancelled.md`,
-`reports/`, `pre-steps/`, `translation-debt.md`) are about this element's own building: a new element gets them as empty forms,
-never with the history of the element it was born from. No document of the set is ever deleted because it is empty — an empty
-form is how the next agent knows where to write (`npm run check:dev-docs` fails when one is missing).
-
-## Do not
-
-- Create your own folder or file to track work (`tasks/`, `plans/`, `TODO.md`) — one system of records only; a new kind of
-  document is the person's decision, and it gets its line in the README.
-- Keep the state in your head until the end of the work.
-- Write a worker job (an order) here.
+## A closed feature grows
+It gets a new substep in its old step, never a new step.
+1. Bring the plan back. Find the commit that removed it: `git log --diff-filter=D --format=%H -1 -- own/development/steps-new/<file>`. Restore: `git show <hash>^:own/development/steps-new/<file> > own/development/steps-new/<file>`. No plan in git: write it from `steps-done/<N>.md`.
+2. Add `<N>-<k>` with the person's words, what it builds and its checks. Make the step active. Build after the yes.
+3. Close it whole: rewrite `steps-done/<N>.md`, with no addendum file. The plan leaves `steps-new/` in the same commit.

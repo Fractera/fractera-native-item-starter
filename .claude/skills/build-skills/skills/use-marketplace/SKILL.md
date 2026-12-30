@@ -1,98 +1,68 @@
 ---
 name: use-marketplace
 description: >
-  Builder skill. The Fractera marketplace from your side: the store on fractera.ai, the client «Маркетплейс» (recommendations, cart),
-  the core's payment window and install. Load it when a hand nobody here has might be a starter, when the person says «найди
-  стартер», «купить», «предложить этот элемент», first thinks of selling it («а это можно продать?», §4), asks a price or a refund,
-  and before you buy or install anything.
+  Builder skill. Finding a starter in the Fractera marketplace and offering this element for sale there. Load it when a missing capability might be a starter, when the person says «найди стартер», «купить», «предложить этот элемент», first thinks of selling («а это можно продать?»), asks a price or a refund, and before anything is bought or installed.
 ---
 
-# The Fractera marketplace — your side of it
+# The Fractera marketplace
 
-**Process: build** — searching is asked of the core; buying, installing and offering change the project and wait for the person's yes.
-This text comes from the core (one source for every element, written into both templates); the whole map is the core's skill
-`marketplace`.
+**Process: build**
 
-## 1. The three sides
+Searching is asked of the core. Buying, installing and offering change the project and wait for the person's yes.
 
-- **The store** — one element on fractera.ai: the catalogue of starters, search, the storefront, applications and their research, the
-  checkout. It never calls a project.
-- **The client «Маркетплейс»** — a native element in every project: the person's recommendations (keep · delete · «в корзину»), the cart
-  (one copy of a starter), the history of choices, search in its own bot.
-- **The core** — the project's identity and every signed call to the store, the payer's window, the install after payment.
-- **You** — never one of them: you ask, the person decides, the core acts.
+The store on fractera.ai holds starters. The client «Маркетплейс» keeps the person's recommendations and cart. The core calls the store, shows the payment window and installs. You ask, the person decides, the core acts.
 
-## 2. You need a hand nobody here has
+## Find or buy
 
-Raise `need` (skill `need-capability`) with what for, in your own words. The core climbs its ladder: your brothers → the store → Lagrix
-(simulated today) → a build. «Рекомендовано, ждёт решения человека» means rows in the person's list of recommendations, never «куплено».
-Go on with your task as if the hand will come later, or ask the person — never wait in silence.
+- Run `npm run need -- "<what>" --use "<what for>"` (skill `need-capability`). The core looks at neighbours, then the store, then a build.
+- «Рекомендовано, ждёт решения человека» means a recommendation, never a purchase. Go on without it, or ask the person. Never wait in silence.
+- The person can also ask the client's bot, or tell the main bot «найди в маркетплейсе …».
+- Buying is the person's own act in the core's window, by card, one payment per cart.
 
-## 3. The person asks you to find or buy a starter
+## Money
 
-Pass their words to the core with `need`, or tell them where to ask: the client's bot, or «найди в маркетплейсе …» to the main bot.
-A purchase is the person's own act in the core's window: one payment per cart, by card on Fractera's checkout. You never take a card,
-pay, open a checkout, install a starter or call the store.
+Only starters are sold: a small base to build on, never a ready solution. The author sets a one-time price, or none. Shares are 50/50. One copy per buyer, for the whole project. A bought starter installs again for free. No refund unless the law requires it. A failed install is repeated for free.
 
-## 4. The person wants to offer this element
+## Offer this element
 
-- **An own native element** (born from the native template): «Предложить в маркетплейсе» in its Build menu — Web2 (Fractera) or Web4
-  (Lagrix, simulated) → the application form. The creator checks every application personally, then the research, then publication with
-  the author mark.
-- **A custom element does not offer itself** (Roma, 2026-11-24, step 854).
-- **What the store takes** (R-02): the element's name and its repository's name end with «starter»; the Fractera build structure; a
-  private repository of the author. The author gives nobody a token: they install the GitHub App «Fractera Starter Reader» on that one
-  repository («Only select repositories», GitHub's own page) and take access back by uninstalling it. A public repository needs no App.
+At the first thought of selling, tell the person all of this:
+- A paid element has a public repository while you build and test it: GitHub checks on standard machines are free there. A private one spends the account's free monthly allowance.
+- While it is public, anyone may copy the code, and public forks made then stay public. The development documents with the person's words become public too.
+- After testing, the repository becomes private and stays private.
+- The sale depends first on how good the public page is.
 
-### A paid element — public while it is built and tested, private for the sale
+The node creates the repository private. Before it goes public, read its whole git history for keys, passwords and personal data. If you find any, it stays private until you settle that with the person.
 
-Roma, 2026-11-29: «платной элементы разрабатывается в публичном репозитории, затем после завершения тестирования переносится в
-приватной»; the person hears it «в тот момент когда он начинает задумываться о продаже». Why: GitHub's checks on its standard machines
-are free in a public repository; in a private one they use up the account's free monthly allowance
-(https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+Only the person switches visibility, on GitHub. Ask with `npm run ask-person`. When woken, check the visibility yourself, then run `npm run ask-person -- done <id>` or `npm run ask-person -- again <id> "<why>"`.
 
-- **Say it yourself, the first time the person thinks of selling this element** — at the first thought, not at the application. They
-  will not remember it later: what follows, in plain words.
-- **While it is built and tested, its repository is public.** The node creates an element's repository private, so the person switches
-  it on GitHub. Before that, read its whole git history for keys, passwords and personal data: found — it does not go public until that
-  is settled with them. Tell them too that the development documents, with their own words, become public.
-- **The tests are finished — it becomes private, and stays private.** Only then the App and the application.
-- **The warning always goes with it:** while the repository is public, anyone may copy the code, and public forks made then stay
-  public (https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility).
-- Each switch is the person's own act on GitHub: a window (`npm run ask-person`); their press wakes you — check the visibility yourself, then `ask-person -- done <id>` or `again <id> "<why>"`.
+## The public page
 
-### The landing is the author's work — the sale depends on it first of all
+It is this element's own public page, and the store shows that very page. There is no second one. You build it here, with the author's resources. The look is a design pass (`npm run pass -- design "<the request>"`) with the design skill the person approved. Put the texts through `humanizer`. A start page, a technical page or an empty one is not enough.
+- It opens by https without sign-in, on a phone and a computer.
+- A stranger sees in seconds what it is, for whom, and what they get on day one.
+- It says what is not included and what costs money beside the price.
+- Every claim about an outside service links its primary source.
+- No invented reviews, buyer numbers or discounts.
 
-Roma, 2026-11-29: «любой кто построит элемент обязан построить его морду, то есть публичную страницу»; «пользователь сам создает landing
-и от того насколько он качественный и привлекательный в первую очередь зависит продажа».
+Check it with `use-eyes`, show the person, and wait for their yes before offering.
 
-- **The landing is this element's own public page**, built here, by you, with the author's resources. There is no second one: the store
-  shows this very page inside itself, and its link goes into the application. Nobody else makes it, corrects it or translates it.
-- **Say it to the person before they offer:** the shares are 50/50, and whether the starter sells depends first of all on how good and
-  attractive this page is. A template's start page, a technical page or an empty one is not a landing: the element is not ready.
-- **What makes it ready:** it opens by an https link with no sign-in, on a phone and on a computer; in seconds a stranger sees what
-  it is, for whom and what they get on the first day; it says plainly what is not in it and what costs money beside the price; every
-  claim about a foreign service links its primary source; no invented reviews, numbers of buyers or discounts; each of its languages has
-  its own text.
-- **How:** the design pass with the design skill the person approved, the texts through `humanizer`, then look at it yourself (skill
-  `use-eyes`) and show the person. Offering waits for their yes to the page.
+## The application
 
-## 5. What is sold, and the money
+For a paid element, finish the tests and make the repository private first.
 
-Starters only — the minimum sufficient function for further development, told plainly; a ready solution is never sold (R-01). One copy
-per buyer: a bought starter installs again for free (R-05). The author sets a one-time price; free starters exist; shares 50/50; no
-refund unless the law requires it — a failed install is repeated for free. Whoever pays buys for the whole project.
+1. The store needs: element and repository names ending with «starter», the Fractera build structure, the author's repository. A public repository needs no App.
+2. For a private repository, the person installs the GitHub App «Fractera Starter Reader» on that one repository («Only select repositories»). Nobody gets a token. Uninstalling takes access back.
+3. The person presses «Предложить в маркетплейсе» in the Build menu. The link of the public page goes into the application form.
+4. The creator checks each application personally, then does the research, then publishes with the author's mark.
 
-**root is an ordinary custom element** — never a type of starter and never a privilege (Roma, 2026-11-30, Telegram 2285–2287). Whoever
-wants their own site or app buys (or creates) a custom starter and chooses themselves the internet address it answers at.
+## What works today
 
-## 6. What works today (the core's skill `marketplace` §8 keeps the newest state)
+Store search answers, but the catalogue is empty. The client, purchase, install and sending applications are still being built. Say so plainly: an application stays in the project until the store accepts it. For newer news, run `npm run ask-core -- "<question>"`.
 
-The store's search v2 answers live, its catalogue empty. The client element, the purchase, the install and the sending of applications
-are being built (core step 862): say so plainly — the application form keeps the application in the project until the store's door
-answers.
+## Never
 
-## 7. Never
-
-Buy, pay, install or call the store yourself; send a key or a token anywhere; promise a price, a seller or a guarantee the store did not
-return; tell a simulated rung as a real offer; put a look-alike in place of the store's honest «nothing yet».
+- Take a card, buy, pay, open a checkout, install a starter or call the store yourself.
+- Send a key or a token anywhere.
+- Promise a price, seller or guarantee that the store did not return.
+- Present a simulated result as a real offer.
+- Offer a look-alike when the store honestly has nothing yet.

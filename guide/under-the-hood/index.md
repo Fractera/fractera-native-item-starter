@@ -5,7 +5,7 @@ heading: What a native element is made of
 answer: A server, a folder with its own tools, an agent and the data of the apps. This part is for whoever wants to look inside or to change something.
 order: 800
 changed: 2026-12-30
-next: /under-the-hood/architecture, /how-it-works
+next: /under-the-hood/architecture, /under-the-hood/instructions, /under-the-hood/skills, /under-the-hood/scripts
 ---
 ## Four parts
 
@@ -22,7 +22,7 @@ All native elements have the same roads, the same refusals and the same journal.
 
 Everything that makes your element special lies in one folder, `own`. The agent writes there, and an update of the starter leaves it alone.
 
-[Architecture](/under-the-hood/architecture) shows both parts folder by folder.
+[Architecture](/under-the-hood/architecture) shows both parts folder by folder. [The instruction](/under-the-hood/instructions) is what the agent is told, word for word. [Skills](/under-the-hood/skills) are what it can do, and [Commands](/under-the-hood/scripts) are what it does it with.
 
 ## In short
 

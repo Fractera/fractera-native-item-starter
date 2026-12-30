@@ -1,0 +1,124 @@
+{
+  "groups": [
+    {
+      "name": "The tools",
+      "what": "What this element does for the apps, and what the architect asks of it in the chat.",
+      "commands": {
+        "tool:ask": { "what": "Asks a tool at the living server, exactly as an app would.", "takes": "the group and the tool, and the request as JSON", "gives": "the answer or the refusal, and the full paths of the files" },
+        "tool:add": { "what": "Writes the folder of a new tool that works at once, with its skill for the chat.", "takes": "the group, the name, one sentence about what it does", "gives": "the files and the steps that are left" },
+        "tool:try": { "what": "Leads one example along the whole road of a request without a build.", "takes": "the group and the tool, which example, --write to keep the answer", "gives": "the answer or the refusal" },
+        "engine:add": { "what": "Writes the folder of a new engine: an outside service, a program or code.", "takes": "the name, the service, what it does, its address, its price and who pays", "gives": "the files and the steps that are left" },
+        "own": { "what": "Gathers the lists of tools, engines, versions and skills out of the folder own.", "takes": "nothing", "gives": "the map of the server, two registries, the card, the skills for the chat" },
+        "own:version": { "what": "Begins the page of a new version, by which the apps learn what changed.", "takes": "the number and a few words about what is new", "gives": "a page with four parts to fill in" },
+        "callers": { "what": "Tells who asked this element, how it ended and what it cost.", "takes": "one app or nobody for all of them, from, to and a time zone", "gives": "the totals in words, by app, group and tool" }
+      }
+    },
+    {
+      "name": "Who I am and where the work stands",
+      "what": "The first commands of a session.",
+      "commands": {
+        "passport": { "what": "Shows the passport of this element as its node sees it.", "takes": "me for this element alone, project for the node, nothing for the whole of it", "gives": "the name, the job, the addresses, the neighbours" },
+        "development": { "what": "Writes into the passport where the development stands, for the core to read.", "takes": "the steps, the current one, its state and the next action", "gives": "the part of the passport as it is now" }
+      }
+    },
+    {
+      "name": "Talking to the node",
+      "what": "Agents talk to agents, and the first talk always goes through the core's main agent.",
+      "commands": {
+        "ask-core": { "what": "Asks the core's main agent how the node works.", "takes": "the question", "gives": "the answer, later, in the agent's own input" },
+        "tell-core": { "what": "Tells the core's main agent something it has to know or pass on.", "takes": "the words, --alarm when a clock woke this agent", "gives": "a receipt" },
+        "reply-core": { "what": "Hands over the result of a task the core gave.", "takes": "the result", "gives": "a receipt; the main agent reads it after the work is reported done" },
+        "need": { "what": "Asks the node for a capability this element does not have.", "takes": "what is needed, in one sentence, and what for; status for the open ones", "gives": "the answer, later, in the agent's own input" },
+        "a2a": { "what": "Talks to a neighbour the core has named.", "takes": "find, card, send or status, with an address and the words", "gives": "the neighbour's card, or a task and its state" },
+        "ask-person": { "what": "Opens a window for an act only a person can do: a key, a password, a payment, a press.", "takes": "the words of the window, --secret with the name of a key, --answer for a question", "gives": "a window in the panel and in Telegram; the agent is woken when it is done" },
+        "browser": { "what": "Opens a page in the architect's own browser, or brings its tab forward.", "takes": "open or focus, and the address", "gives": "found, opened, or the reason why not" }
+      }
+    },
+    {
+      "name": "Time",
+      "what": "The calendar of this element, rung by its own server.",
+      "commands": {
+        "calendar": { "what": "Reads and changes the calendar of this element.", "takes": "list, add, pause, resume or cancel, with the hour, the repeat and the time zone", "gives": "the entries by the clock of their person" }
+      }
+    },
+    {
+      "name": "The site and its look",
+      "what": "The guide that every native element shows at its own address.",
+      "commands": {
+        "eyes": { "what": "Opens a page in a browser without a window, clicks and takes a picture.", "takes": "the address, the width, what to click, what to measure", "gives": "a picture, the errors of the page, what lies on top of what" },
+        "pages:refresh": { "what": "Draws the pages of the site anew without a build.", "takes": "nothing", "gives": "the next visit shows the new words" },
+        "prototype": { "what": "Tries a new look on the real home page before it is chosen.", "takes": "new, done or list, a name and a design skill", "gives": "an address for the architect alone, and a check that every word can be read" },
+        "design:pin": { "what": "Makes a tried look the look of the site.", "takes": "the name of the prototype", "gives": "new colours, letters and shapes" },
+        "design:take": { "what": "Takes the look of a sibling the core has sent.", "takes": "the file from the intake", "gives": "the settings of the look" },
+        "design-skill": { "what": "Names the design skill this element is drawn by.", "takes": "nothing", "gives": "one line with its name" },
+        "icons:default": { "what": "Draws the icons an element is born with.", "takes": "nothing", "gives": "the files of the icons" },
+        "widgets:ids": { "what": "Gives an address to every part of a screen that has none.", "takes": "nothing", "gives": "the same screens with their addresses" }
+      }
+    },
+    {
+      "name": "Showing the work",
+      "what": "What leaves the folder, and only by a person's word.",
+      "commands": {
+        "describe:publish": { "what": "Gives the description of this element to the core, so that others find it.", "takes": "nothing: it reads the passport", "gives": "accepted, or what is wrong with it" },
+        "deploy:self": { "what": "Puts the latest commit on the live site, or takes it back.", "takes": "the architect's words and the number of their message, --rollback to go back", "gives": "the state of the deploy" },
+        "github:self": { "what": "Sends this folder to its own repository.", "takes": "nothing", "gives": "sent, or the reason why not" }
+      }
+    },
+    {
+      "name": "The session of the agent",
+      "what": "How the agent changes its work, its memory and its habits.",
+      "commands": {
+        "pass": { "what": "Moves the work to a session of another kind.", "takes": "main, design or texts, and the request", "gives": "a fresh session that begins with the request" },
+        "reset": { "what": "Begins the conversation anew after a closed part of the work.", "takes": "nothing: the letter is written before it", "gives": "a fresh session that reads the letter" },
+        "review:digest": { "what": "Makes a short list of what happened in a session, for a review.", "takes": "the session, or nothing for the last one", "gives": "the skills, the failed commands, what the person said" },
+        "evolution": { "what": "Shows what was already changed in a skill or an instruction, and takes a change back.", "takes": "the skill or the file, --revert with a commit and a reason", "gives": "what was accepted, what was undone and why" }
+      }
+    },
+    {
+      "name": "The build",
+      "what": "How the code becomes a running server.",
+      "commands": {
+        "prebuild": { "what": "Runs every check below. One red check, and nothing is built.", "takes": "nothing", "gives": "the red checks in full, or one green line" },
+        "build": { "what": "Builds the server and the pages.", "takes": "nothing", "gives": "the build" },
+        "start": { "what": "Starts the built server.", "takes": "nothing", "gives": "a server at the port of this element" },
+        "predev": { "what": "Copies the fonts of the site out of their packages.", "takes": "nothing", "gives": "the files of the fonts" },
+        "dev": { "what": "Starts a server that redraws a page while it is written. The node never uses it.", "takes": "nothing", "gives": "a server for the workshop" },
+        "build:config-schemas": { "what": "Writes the description of the settings out of their types.", "takes": "nothing", "gives": "a schema and the default values" },
+        "tree:seal": { "what": "Writes down the hash of every common file. It works in the starter alone.", "takes": "nothing", "gives": "the seal every element is held against" }
+      }
+    },
+    {
+      "name": "The checks",
+      "what": "Each of them says what is wrong and what to do about it.",
+      "check": true,
+      "commands": {
+        "check:tree": { "what": "The common part is the same as in the starter, and everything new lies in the folder own." },
+        "check:instruction": { "what": "The instruction, the skills and this list name only what exists, and every tool has a skill." },
+        "check:site": { "what": "The pages are whole, true and linked, and no page has fallen behind the code." },
+        "check:contrast": { "what": "Every word can be read on its colour, by day and by night." },
+        "check:widget-ids": { "what": "Every part of a screen has an address." },
+        "check:prototypes": { "what": "Every tried look is whole and stays in its folder." },
+        "check:api": { "what": "Every road says in one line what it is for." },
+        "check:a2a-card": { "what": "The card names every road this element offers." },
+        "check:passport": { "what": "The passport is what the node expects." },
+        "check:element-key": { "what": "The keys are counted the same way here and in the core." },
+        "check:two-places": { "what": "Nothing of a person is read from the machine: not the hour, not the language, not the country." },
+        "check:live-env": { "what": "A setting is read when it is needed, so a change works without a build." },
+        "check:case": { "what": "The names of files are written the same way everywhere, for a server tells capital letters apart." },
+        "check:config-schemas": { "what": "The description of the settings has not fallen behind their types." },
+        "check:dev-docs": { "what": "The documents of the work are in their places." },
+        "check:encoding": { "what": "No file holds a broken letter." },
+        "check:types": { "what": "The types of the code agree with each other." },
+        "test:requests": { "what": "The road of a request: the keys, the journal, a repeat, a power cut." },
+        "test:instruction": { "what": "The check of the instruction finds every fault it was made for." },
+        "test:node-key": { "what": "A stranger's key opens nothing." },
+        "test:neighbour": { "what": "A neighbour is found by its name and never by a guess." },
+        "test:a2a-guard": { "what": "A message from a neighbour cannot give an order it has no right to." },
+        "test:ask-person-for": { "what": "A key given for one app never works for another." },
+        "test:live-env": { "what": "A changed setting is seen at the next call." },
+        "test:design-brief": { "what": "The wish about the look is read as it was written." },
+        "test:public-face": { "what": "A page asks nobody to sign in, and the mark of Fractera stands once, at its end." }
+      }
+    }
+  ]
+}

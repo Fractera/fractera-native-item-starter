@@ -1,0 +1,9 @@
+{
+  "name": "own",
+  "version": "1.0.0",
+  "description": "What this element does by a phrase in the chat. Written out of own/skills by npm run own.",
+  "author": {
+    "name": "Fractera"
+  },
+  "defaultEnabled": true
+}

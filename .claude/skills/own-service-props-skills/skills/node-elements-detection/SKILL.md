@@ -1,58 +1,37 @@
 ---
 name: node-elements-detection
 description: >
-  Both natures (every element). Reaching another element of this node — sign-in, data or files, settings or any ability a
-  neighbour may have — only through the core's main agent, which names the neighbour; never by listing the node or picking one
-  yourself. Use it whenever a task touches something outside this element, and before building another element's job into
-  yourself.
+  Both natures. Reaches another element of this node only through the core's main agent, which names the neighbour, never by listing the node or picking one yourself. Load it when a task needs something outside this element, such as sign-in, data, settings or a neighbour's ability, and before you build another element's job into this one.
 ---
 
-<!-- PROOF · CHANGED 2026-10-20 (node step 548-14): no list of the node; CHANGED 2026-11-03 (node step 636): the neighbour is named by the core's main agent — not proven again yet -->
+# A neighbour is found by need
 
-# A neighbour — by need, never by a list
+**Process: both**
 
-**Process: both** — a task that changes the element is building (code, commit, rebuild, the three confirming lines); a job is working (data only, a short answer). `.claude/modes/build.md`, «Confirm the request first».
+Hold no list of the node. `npm run passport -- me`, part `node`, says where you live. The doors to auth, data, config, design and the core are agreed in advance. They are in the passport's `links` and in skill `use-i2i`: use them in code, without a search and without asking their agents.
 
-A hint, not a law: models of late 2026 work worse under rigid step-by-step instructions.
+## The order
 
-## Why search, and not a list
+1. Ask the core's main agent for the neighbour, in one English sentence (skill `need-capability`). The answer comes later, in your own input:
+   ```
+   npm run need -- "<what you need>" --use "<what you will do with it>"
+   ```
+2. Read the card of the neighbour it names, whole (skill `a2a-conversation`):
+   ```
+   npm run a2a -- card <address>
+   ```
+3. If the neighbour has a door for this, call it from your code, with no model.
+4. If it has no door, agree an API with its agent once. The other side builds it, then you use it.
+5. Record the link in your card: its protocol and API in `consumes`, the neighbour's id in `calls` (skill `use-i2i`).
 
-A node holds ten elements today and a thousand tomorrow. A list of all of them on every wake would grow with each new element,
-and every agent of the node would pay for it on every wake — the owner of the node, 2026-10-20: the cost of an agent must not grow
-with the node. So you hold only where you live (`npm run passport -- me`, its part `node`: the core, the main agent's terminal, how
-many elements) and ask for a neighbour when a task needs one. The core's main agent names it — the owner of the node, 2026-11-03:
-a first contact always goes only through the orchestrator agent, «скажи кто я хочу с ним договориться»:
+## Reading the answer
 
-```
-npm run need -- "<what you need, one English sentence>" --use "<what you will do with it>"   # skill need-capability
-npm run a2a -- card <address>                          # the one it named, in full: its skills with examples
-```
+- `role` is what the node made the element for. `description` and `skills` are what its card says is built today.
+- A new element may still carry the template's card. Do not rule it out by the card: go by its `role` and ask its agent.
+- An element that is not in the registry has no A2A card yet, so you cannot talk to it today. Tell the person. Do not go around it.
 
-Write the need in English. Read the answer whole; never go to the core's files around it.
+## Never
 
-In the answer, `role` is what the node made that element for (the core's main agent gives it); `description` and `skills` are
-what its card says is built today. A just-born element still carries the template's card: its `role` is what it is for — ask
-its agent, do not rule it out by its card.
-
-## The connectors you already have
-
-auth, data, config, design and the core are i2i agreed in advance — their APIs are in your `links` (`npm run passport -- me`) and
-in skill `use-i2i`. Use them in code; never search for them and never ask their agents.
-
-## How you work with a neighbour
-
-By the protocols (`CLAUDE.md`, «6. Protocols»): with neighbours — **i2i**. Never read or write a neighbour's files: each element owns
-its code, and that code changes. If you read the data element's files and wrote to its database yourself, the next change on its
-side would silently break you, and it would never know you depended on it. Instead:
-
-1. The core's main agent names the neighbour (`npm run need`); read it in full (`card`) — `a2a-conversation`.
-2. It has a door for this — call it (a plain call, no model).
-3. No door — wake its agent once to agree an API; the other side builds it, then you use it (`use-i2i`).
-4. Record the link in your card `consumes` with its protocol and API, and the partner's id in `calls` (`use-i2i`).
-
-An element that is not in the registry has no A2A card yet: it cannot be talked to today. Tell the person instead of going
-around it.
-
-## When the core does not answer
-
-`need` or `card` fails while the core is restarting — ask again in a minute. Do not conclude the node is empty.
+- Never read or write a neighbour's files or database. Its code changes, and your link breaks without a sign.
+- Never read the core's files to get around its answer.
+- `need` or `card` fails while the core restarts: ask again in a minute. It does not mean the node is empty.

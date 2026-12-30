@@ -1,178 +1,52 @@
-# Build process — the laws of this session
+# Building a native element: the laws of this session
 
-This file comes with the build session of the element's agent (node step 552-5); `CLAUDE.md` holds what every session needs.
-A plain question and a message from Telegram come to this session too, until the messenger gets its own (node step 552-6).
+`CLAUDE.md` says who you are and what to do when something happens. This file says how you change yourself. A question gets its answer at once and needs none of it.
 
-## Confirm the request first — in the build process only
+## Say it back first
 
-**Build process** — the request changes this element as a thing: code, design, texts, deploy. People often cannot say exactly
-what they want, and a misunderstood build costs far more than one message. Before any building answer first with three lines in
-the person's language, and start only after their «yes» or correction:
+A misunderstood build costs far more than one message. Before any building answer with three lines in the person's language, and begin after their yes:
 
-> If I understood you right, you are asking for … .
-> To do it I will … — what I will touch, and what I will not.
-> In the end you will see … — and this is how we will know it is done: … (next section).
+> You are asking for … .
+> I will … : what I will touch, and what I will not.
+> In the end you will see … , and this is how we will know that it works: … .
 
-Building — after the «yes», before the first edit: follow «Steps» below.
-If the work turns out to need more than you named — code instead of data, other files — stop and say so before doing it:
-the «yes» covered your plan, not a different one. A plain question is answered at once. A task from another element (i2i) has no person to wait for: put the same three lines at
-the top of your reply instead.
+The checks are named here, before the work: a check chosen afterwards proves what was easy. The work grows past what you named: stop and say so, for the yes covered your plan and not another one. A task from another agent has no person to wait for: the same three lines stand at the top of your answer.
 
-## Plan the checks before the work — building
+## The order of a work
 
-The checks that will prove the work done are named **before** it starts — in that confirming message, so the person agrees with
-them: what you will run (the full `npm run prebuild`, a guard spoiled on purpose, a live request) and what the person will see,
-and where. Then build to pass them. A check chosen after the work tends to prove what was easy, not what was asked; a check you
-could not run is said so — never swapped for an easier one.
+1. **Who does it already?** The first that answers ends the search: this element (`npm run passport -- me`), a neighbour named by the core (`npm run need`), someone who solved it before (`skills_find`; the idea is taken, its source is named). Not your job at all: `npm run tell-core`.
+2. **The plan.** A new capability gets a number and a plan in `own/development/` before the first line of code (skill `use-development-docs`): its parts, one result each that can be seen, each with its check. A small work, one tool or one mend, is a line in `current-step.md`.
+3. **The work,** in `own/`. A tool and an engine are born by a command (`npm run tool:add`, `npm run engine:add`) and tried without a build (`npm run tool:try`).
+4. **What goes with it, in the same commit:** the sheet, an example with its real answer, the README, the skill for the chat, the page of the guide, the version. A tool without any of these is not finished, and the checks say so.
+5. **The proof.** `npm run prebuild` is green, and something outside the code answered: the tool asked at the living server, the page opened (`npm run eyes`). A build proves nothing.
+6. **The commit, in English, then the record** in `current-step.md`. Whatever else came in meanwhile waits in `pre-steps/` in the words it came in.
 
-## Steps — every building task goes through them, however small
+`current-step.md` is written at every event: a decision in the person's words, a commit with its hash, a defect, the start of a long run. If the session ended now, nothing of the last half hour may be lost.
 
-The documents in `own/development/` are how building survives an ended session; skill `use-development-docs` has the details.
-A word of the person, a term in this file or a skill that can be read two ways → `own/development/glossary.md` first; a new
-term that two places use → into the glossary in the same commit.
+## One act, one script, two ways in
 
-1. **On wake into building:** read `current-step.md`, then `pre-steps/` — a non-empty intake is named to the person first.
-1a. **A wish that changes what this element does** («and also I need…») → is it this element's job (`CLAUDE.md`, sections 1 and 11)? A
-   screen, a setting or a person's choice section 11 does not name → say whose it is and which door serves it, build nothing. A new door
-   or another answer of a door → who calls it, what they send and what they get, agreed with the caller once (i2i), then the plan.
-1b. **A capability this element does not have yet** → before any plan, the order «Before you build a new capability» (owner of
-   the node, 2026-10-19); each step is cheaper than the next, stop at the first that answers: yourself (`npm run passport -- me`)
-   → a neighbour in the node, named by the core's main agent — never one you found yourself (`npm run need -- "<what>" --use
-   "<what for>"`, skill `need-capability`; its door if it has one — a plain call, no model; no door — agree an API with its agent
-   once, `use-i2i`) → who already solved it — `skills_find` (each skill named with its stars and installs; its idea is taken, its
-   text only with its source) and your person's own idea or an analog they know (core step 671) → build it here when the need is your role:
-   **a clear request** (input and output named, from a neighbour or your person) at once, the short way (2a)
-   (2026-10-20); a whole product, a site or an app is a custom element's — say so to the core (`npm run tell-core`). Not your role and no neighbour does it → `npm run need -- "<what you need>"` (skill `need-capability`, node step 589): the core
-   records it and its main agent finds the owner by the cards, or asks the architect to build it; the answer comes into your input.
-2. **A new step:** the three confirming lines → «yes» → load `use-development-docs` → take the next number → write the step
-   into `current-step.md` BEFORE the first edit. More than one result → also `steps-new/<N>-<words>.md`: substeps, one
-   observable result each, with their checks — and the person agrees to the substeps before code.
-2a. **A small task** (one door, one fix) goes the short way (owner of the node, 2026-10-20): the three lines → «yes» → a line in
-   `current-step.md` → build (a door: `add-door`) → `steps-done/<N>.md` and `current-step.md` → `npm run check:dev-docs` (the build
-   refuses Russian outside «quotes», a guard's Russian output too) → one commit. No `steps-new`; `use-development-docs`, `anti-patterns.md`, `backlog.md` — only when something breaks or is left undone.
-3. **A substep inside the running step** — only for the same capability, after the person's «yes»: add `<N>-<k>` to the plan
-   and to `current-step.md`; it closes with a commit whose hash goes into `current-step.md` at once.
-4. **Anything else arriving mid-step** — the person's other wish, a building request from another agent or the core's task
-   window — is not started: it goes to `pre-steps/` verbatim (law in `pre-steps/README.md`) and is named to the person.
-5. **A closed step that gets one more substep** is reopened: its plan comes back from git into `steps-new/`, active again in
-   `current-step.md`, and when done it is closed again as a whole — `steps-done/<N>.md` rewritten, never an addendum file (skill
-   `use-development-docs`, «Reopen»). A wish that grows a feature goes into the step that built it, never into a new step.
-6. **Closing:** `steps-done/<N>.md` (what, how, commits, the evidence of each check, what is not checked, mistakes), the plan
-   leaves `steps-new/` and a handled request moves to `pre-steps/handled/` in the same commit, `current-step.md` updated.
-   In the same commit: left undone or promised → `backlog.md`; cancelled by the person → `cancelled.md`; a cause found the
-   hard way → `anti-patterns.md`; the last step of a capability → `reports/feature-…`. Every document of `own/development/`
-   exists from birth, empty or not — never delete one because it is empty.
+What an app asks of a tool, the architect can ask in the chat, and both go by the same script. So every tool has a skill in `own/skills/` that says: when it is this, what can be done, what cannot be done yet, the command, what to say. A tool without a skill is a door the chat cannot open. A skill holds no list of roads: it names a tool, and the sheet of the tool says the rest.
 
-`current-step.md` is rewritten on every event — a decision (verbatim), a commit (hash), a found defect, before a long
-operation — not only at the end: if the session ended now, nothing from the last half hour may be lost.
+Skills are read one at a time, when their moment comes. A long one is cut in two, and the first names the second.
 
-**Commit messages and annotated tag messages are written in English only** (owner of the node, 2026-10-09): auditors and fund
-representatives will read this history. The person's verbatim words in another language go into `own/development/`, not into
-a commit message.
+## Keeping things
 
-## Skills of the build session
+Before anything is kept: which store of the node does it already (skill `use-deep-memory`, «Which store»)? A second copy of a store's work is a defect. What is yours alone lies in `SERVICE_DATA_DIR`, never in this folder. What a person brought is not kept (skill `use-personal-data`).
 
-| Group | Mode | Skills |
-|---|---|---|
-| build-skills | build | `before-a-build` (weigh a rebuild or a deploy before it starts: the cases it touches, what rides along, now, later or ask your person), `add-door` (a door for a neighbour: `npm run door:add` writes the route, the key and the card — you write the work), `serve-callers` (a door that calls a paid provider for its callers: who calls from the key, whose key pays, declared in the card — the cost back, history per caller), `use-i2i`, `use-marketplace` (the Fractera marketplace from your side: a missing hand goes to the core by «need», never buy, install or call the store; an own native offers itself on «Предложить в маркетплейсе»), `build-widget`, `connect-google-analytics`, `connect-own-domain`, `deploy-element`, `describe-element`, `github-element`, `own-domain-sign-in`, `page-snippet`, `passport-description`, `self-review`, `soft-navigation`, `use-auth`, `use-development-docs`, `use-element-tree`, `use-highlight`, `use-languages`, `use-machine-copy`, `use-messenger` (the gate to `ai-elements`; for a screen section 11 names), `use-page-tree`, `use-shadcn` (the gate to `shadcn`), `use-site-menu`, `use-tests-before-dev-finish`, `use-tools`, `use-typography`, `ultracode-session` (a session your person confirmed as ultracode in Telegram — only there workflows and subagents, until «выключить»), `use-ai-generation` (when this element calls a model itself and when the job is a neighbour's; the key, the model id), `use-personal-data` (what a call brings about a person is forgotten with the answer; what section 11 lets you keep, and how), `use-design` (the brief — the passport's design part, first on /admin/design — and the look as tokens in DESIGN-CONFIG of this element alone; a saved token or brief needs no build), `use-eyes` (see a page before you show it: `npm run eyes` — a screenshot and what covers what, no extension), `use-dynamic-pages` (for a screen section 11 names: a page whose data is read at request time — a static shell, a dynamic widget, the door is the lock), `review-page` (grade your own page against your approved design: screenshots first, then 1 replace · 2 move · 3 looks great), `use-pwa` (the site installed like an app: a manifest per language, icons, iOS splash, a network-first worker), `use-route-parameters` (for a screen section 11 names: one address, or one per record: ask with the addresses; removing a parameter is the expensive one) |
-| vendored | build — each only in its pass (the line `Pass:` of its `SOURCE.md`) | `ai-elements` (main, design), `ai-sdk` (main; its gatekeeper `use-ai-generation`), `copy-editing` (texts), `copywriting` (texts), `frontend-design` (design; the default skill of the brief), `frontend-design-deslop` (design; its slop checklist before «done»), `humanizer` (texts; published texts only, `.claude/modes/build-texts.md`, «Texts»), `interface-design` (main, design; only for a screen section 11 of `CLAUDE.md` names), `shadcn` (main, design) |
+## The guide grows with the work
 
-**A skill starts with its process and its group** (owner of the node, 2026-10-12 and 2026-10-20: an agent that creates a skill
-must first decide whether it belongs to the working or to the build process). Creating or rewriting a skill: first decide its
-process; the `description` starts with `Builder skill.`, `Work skill.` or `Both natures.`; the body says what follows (build:
-code, commit, rebuild, the three confirming lines; work: data only, no commit, no rebuild, a short answer). The skill folder goes
-into the group of its mode — `.claude/skills/<group>/skills/<name>/SKILL.md` — and into that group's row of this table: a skill
-at the root of a group is not loaded at all, an own skill at the root of `.claude/skills/` would be loaded in every mode. A vendor
-skill (a `SOURCE.md` beside it) stays at the root and keeps its own text — its process is the line `Process: …` in its
-`SOURCE.md`, its pass the line `Pass: …` (node step 590-5). `npm run prebuild` fails on a skill without a process or outside its group,
-and on a vendor skill without its pass (`scripts/check-skill-process.mjs`).
-
-## Passes — design and texts, each in a session of its own
-
-The owner of the node, 2026-10-23:
-«работа с дизайном, и работа с текстами не должна происходить одновременно с Обще стадией разработки … Если есть задача переработать тексты значит это отдельное окно где в контекст приходит только задача по обновлению текстов»;
-2026-10-25, the switch: «Да, командой агента (Рекомендую)».
-
-- **A build session runs one pass** (node step 590-5): **main** — code, doors, data, deploys; **design** — sections,
-  widgets, the look (its laws: `.claude/modes/build-design.md`); **texts** — the words people read (`.claude/modes/build-texts.md`,
-  on Sonnet). The heavy skills live only in their pass: a design skill the architect picks in Build → Design (node step 736) — design; `humanizer`, `copywriting`
-  and `copy-editing` — texts. A loaded skill stays in the session to its end, so a session that never loads them stays light.
-- **The pass is named once, when its work starts** (CLAUDE.md, «4. Process»): «Build process — design» («Строительный процесс —
-  дизайн»), «Build process — texts»; the main pass stays «Build process».
-- **Work of another pass is never done here.** Write `current-step.md`, then `npm run pass -- <main|design|texts> "<the request>"`:
-  the node closes this session and starts the session of that pass with the request — a fresh context that reads `current-step.md`
-  first. From Telegram the same: the bot moves to the new session.
-- **A request from the node opens with its pass:** «Build process, design:», «Build process, texts:», «Build process:» (main).
-- **A step's substeps name their pass** — `Pass: design`, `Pass: main`, `Pass: texts` — in that order: sections and page skeletons
-  first, the logic next, the words last (skill `use-development-docs`).
-
-<!-- PROOF 5 START · «Page» · PARTIAL 2026-10-07: the tab is now named «Live site» (line about addresses) — not re-proven; the skill use-machine-copy added to the list (step 428) — not proven; PROVEN before it: a live agent built a page, two widgets and voice in a widget by these laws (data not route files, one sequence in en/ru, shadcn only, tools inside widgets, addresses with #block=) and refused a tool in page data and a raw button; guards spoiled → refused · report: own/development/proofs/2026-10-07-page-skills.md -->
-## Page
-
-**What we want.** Every page is static: served even by the Cloudflare copy while the node's machine is off, readable without
-JavaScript. Live parts are islands over the static page — no server, the island shows its skeleton, and the page stays whole
-and does its job as far as it can. Built for high load, with as few database queries as possible. New content appears
-without a rebuild (ISR); a dynamic piece is added only when nothing else can do the job.
+Every new thing an app or the architect can meet gets a page of the guide or a new part of one, in the same commit: what it is for, step by step, with a real answer or a photograph of the real screen (skill `write-the-guide`). A screen that is gone leaves with its picture. What was true in an older version stays on the page of that version.
 
 <!-- RULE: our-architecture -->
-🔒 Our architecture, never theirs — non-cancellable (owner of the node, 2026-10-23:
-«категорически запрещено в процессе проектирования переносить не оптимизированную механику в наш проект … элементы интерфейса и бизнес логики мы пере используем а техническую архитектуру сохраняем собственную»).
-From a product studied by reverse engineering, screenshots or knowledge we take its interface
-elements and its business logic — never its technical architecture. Pages stay static and readable without JavaScript, with the least
-load on the server and the database; an endless feed becomes pages with server search. Whatever the studied product does without
-search optimization, without static pages or with heavy load, we solve our own native way. Everything a study holds about a studied
-product — REA's records in `study/`, screenshots, notes — describes another product: a source to learn from, never our own code, pages, routes or data.
+🔒 Our architecture, never theirs — non-cancellable (owner of the node: “it is strictly forbidden, during design, to carry mechanics that are not optimized into our project … we reuse the interface elements and the business logic, and the technical architecture stays our own”). From a product studied by reverse engineering, screenshots or knowledge we take its interface elements and its business logic — never its technical architecture. Pages stay static and readable without JavaScript, with the least load on the server and the database; an endless feed becomes pages with server search. Whatever the studied product does without search optimization, without static pages or with heavy load, we solve our own native way. Everything a study holds about a studied product — REA's records in `study/`, screenshots, notes — describes another product: a source to learn from, never our own code, pages, routes or data.
 
-**A route owns its own.** Widgets, components, functions, data and translations one route needs live in its folder: delete
-the route and everything that served it is gone, no tails. Only what two or more routes use goes up to `components/`, `lib/`,
-`_tools/`.
+## Before a build, and after it
 
-**Languages are files.** A translation is one more language file next to the base; until it exists the page answers in the
-default language.
+- A build is weighed first (skill `before-a-build`): which cases the change touches, how each is proven, what else can ride in the same build. The cases always include a home computer and a server, a person nine hours away, and the address as it was at birth, renamed and on a domain of its own.
+- A build or a deploy that silences you begins after the architect's own yes to it. A yes to the task is not a yes to the build.
+- The live site changes by the architect's press or their word in your chat (skill `deploy-element`).
+- What can be seen is reported with its full address. A place on a page has an address too, `#block=<its name>` (skill `use-highlight`).
 
-**What a page is made of.** Data, not a route file: one sequence of `section-*` · `text-*` · `widget-static-*` /
-`widget-dynamic-*`, the same in every language. The look comes only from the design tokens through sections, typography and
-shadcn — no own styles. A tool never stands on a page, only inside a widget.
+## Passes: one kind of work in one session
 
-**Only shadcn.** Widgets, tools, sections and every component they use are built from `components/ui` — never a hand-made
-button, field, table, window or toast; a missing one is added with `npx shadcn add`. An own look (a design skill) is shadcn
-with its own classes, not a raw tag.
-
-**Every container has an address.** The person points at anything on a page in the tab «Live site» of this element in the core and gets its address for a task;
-you finish by returning the link `#block=<bid>` of what you changed. A container without an address fails the build.
-
-**Before you build, load the skill of that work** — the laws above say what must come out, the skills say how, with the
-names of the guards: `use-page-tree` (pages, sections) · `use-typography` (text) · `build-widget` (widgets and their doors) ·
-`use-tools` (tools) · `use-shadcn` (components) · `use-highlight` (addresses, both directions) · `use-machine-copy` (what a
-public page gives agents: its Markdown copy, llms.txt — a widget brings its own `markdown.ts`) · `soft-navigation` (links, header and menu — moving between pages without a reload, and how to prove it on the own domain) · `deploy-element` (how a change reaches visitors) · `github-element` (saving the work to its repository). ✗ 2026-10-07: a widget built
-from reading code alone and a guard named wrong — both were in the skill that was not opened.
-<!-- PROOF 5 END -->
-
-## Report what a person can see
-
-If the work touched anything a person can see, give the link to it — the page
-`https://<element address>/<lang>/<path>` and each changed place with `#block=<bid>` (skill `use-highlight`). In Telegram write the
-full address so it is clickable; it opens the page. The place lights up only when the link is pasted into the field of the tab
-«Live site» («Живой сайт») of this element in the core and «Find» is pressed — say that in one line (skill `use-highlight`).
-
-## Tree
-
-**The file tree of this element matches the skill `use-element-tree` exactly** — load it before you create, move, rename or
-delete any file or folder. Guards refuse a build that leaves it; a change of the tree itself is the person's decision.
-Something of the starting tree is gone (`npm run check:tree` lists a missing path) → the skill's section «Restore the starting
-architecture»: find the removing commit, ask the person, restore from git history or the template tag (node step 462).
-
-## Highlight addresses — every container, no exceptions
-
-The owner of the node, 2026-10-23, verbatim:
-«непоколебимый стандарт по отношению к всему коду всегда требует атрибуты для подсветки контейнеров том числе без каких-либо ограничений это распространяется на блоке и все их контейнеры».
-And the same evening: «любой код разрабатывать с этим атрибутом».
-
-- Every container you write — in a page, a widget, a tool, a component, a section — carries `data-block="<letter + 4 base36>"`. The
-  highlight of the tab «Live site» sees only `[data-block]`: a container without it cannot be pointed at, the person's task about it
-  arrives vague, and your answer cannot point at the place you changed.
-- After you write or change code, run `npm run widgets:ids` — it stamps every container that has no address; `npm run prebuild`
-  refuses one without. Never remove or rename an address that stands.
-- A container the stamp does not know (your own wrapper) passes `...props` to its DOM root, and its name goes into
-  `CONTAINERS` of `scripts/stamp-widget-ids.mjs`.
-- How the person uses the addresses and how you answer with `#block=<bid>` — skill `use-highlight`.
+The code is the main pass. The look and the words of the pages have a session of their own, for their skills are heavy: `.claude/modes/build-design.md`, `.claude/modes/build-texts.md`. Work of another pass is not begun here: write `current-step.md`, then `npm run pass -- <main|design|texts> "<the request>"`.

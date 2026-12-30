@@ -54,9 +54,8 @@ export const CHECKS = [
   "--no-warnings lib/design-brief-shape.test.mjs",
   // the instruction, the skills, the documents
   "scripts/check-instruction.mjs",
-  "scripts/check-instruction-modes.mjs",
+  "scripts/check-instruction.test.mjs",
   "scripts/check-architecture-rule.mjs",
-  "scripts/check-skill-process.mjs",
   "scripts/check-dev-docs.mjs",
 ]
 

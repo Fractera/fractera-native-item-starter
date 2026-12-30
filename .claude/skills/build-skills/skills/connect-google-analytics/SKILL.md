@@ -1,55 +1,34 @@
 ---
 name: connect-google-analytics
 description: >
-  Builder skill. Google Analytics and Search Console for this element — a setting on «Site settings», never code. Load it when the
-  person asks «add Google Analytics», «connect Search Console», «подключи аналитику», «добавь тег Google», gives a G-… ID or
-  pastes a gtag.js snippet.
+  Builder skill. Connects Google Analytics and Search Console to this element's site by a setting, never by code. Load it when the architect says «add Google Analytics», «connect Search Console», «подключи аналитику», «добавь тег Google», gives a G-… ID, a verification code or a Google tag snippet.
 ---
 
-> A hint, not a law. You know a better way for the case in front of you — do it and say so.
+# Google Analytics and Search Console
 
-**Process: build** — this skill changes the element as a thing: settings that change every page, a file in `public/`, a commit, a rebuild for the file; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
+**Process: build**
 
-## What the person gets
+## Do
 
-| They give | Where it goes | What turns on by itself |
-|---|---|---|
-| Google tag `G-XXXXXXX` (or the whole gtag.js snippet) | «Site settings» → «Analytics»: switch on + «Measurement ID» → «Save» (APP-CONFIG `analytics`) | the tag on every page, no rebuild · the cookie banner · the footer with the policy pages · the «Google Analytics» section on `/cookies` and `/privacy` |
-| Search Console code (`google-site-verification` content) | «Site settings» → SEO → «Google verification» → «Save» (APP-CONFIG `seo.googleVerification`) | the meta tag in the head of every page · the footer with the policy pages |
-| Search Console HTML file `google<hex>.html` | `public/` of this element, a commit, «Deploy» | the file at `https://<address>/google<hex>.html` |
+1. Take only the ID `G-…` or the content of `google-site-verification`. Never paste a script or write an ID into code.
+2. Set it in `APP-CONFIG/app-config.json`: `analytics` (switch on, measurement ID) or `seo.googleVerification`. Exact field names are in `APP-CONFIG/schema.json`.
+3. `npm run pages:refresh`. Analytics brings its tag and the cookie banner. Check that `/cookies` and `/privacy` tell of it.
+4. Behind Cloudflare the public address may show old copies. A deploy refreshes them, only after the architect's own word (skill `deploy-element`). «Refresh copies» on the core's «Domain activation» does it too. Tell the architect.
 
-One answer decides what turns on: `lib/policy-tools.ts` (`needsCookieBanner`, `needsPolicyPages`). Never add a second switch.
+For Search Console use the meta code. Do not add the `google<hex>.html` file: this tree has no `public/` folder for it. If the domain does not open this site (another Cloudflare account, name servers moving, error 1000/1016), say so and stop.
 
-## Steps
+## Check both
 
-1. Take the ID out of what they pasted (`G-` + letters and digits). Do not paste the `<script>` anywhere: `app/[lang]/layout.tsx`
-   already draws it from the setting, with Consent Mode v2 — `denied` until the visitor presses «Accept».
-2. Fill the setting through the page «Site settings» (the person's browser, or yours with their word) — the page saves and
-   redraws the pages; no rebuild.
-3. The public address shows the change only after the Cloudflare copy is refreshed: «Deploy» of this element, or «Refresh copies»
-   on the core's «Domain activation». Say so — otherwise the person opens the site and sees no tag.
-4. Search Console verifies only the address that serves THIS site. If the domain of the resource does not open this element
-   (another Cloudflare account, name servers moving, error 1000/1016) — say it plainly and stop; verification will fail.
+- Page: `curl -s https://<address>/ | grep -o 'gtag/js?id=G-[A-Z0-9]*'` shows the ID.
+- Google: press «Accept», open a second page. `g/collect` carries `tid=<ID>` and `gcs=G101` (`G100` before «Accept»). Then «Realtime» shows the visit.
 
-## How to check (both are needed)
+## Traps
 
-- **The page:** `curl -s https://<address>/en | grep -o 'gtag/js?id=G-[A-Z0-9]*'` shows the ID; with the switch off — nothing.
-  The footer shows Cookies · Privacy; `/en/cookies` has the «Google Analytics» section only while it is on.
-- **Google:** in the browser open the site, press «Accept», open a second page. The request
-  `region1.google-analytics.com/g/collect` carries `tid=<the ID>` and `gcs=G101` (before «Accept» — `G100`). Then GA →
-  «Realtime» of the property whose «Data streams» show THIS measurement ID — active users and page titles appear in a minute.
-
-## Mistakes already paid for
-
-- Realtime «No data» was watched in the wrong property: the account had another property with stream `G-KM49…`. Open «Admin →
-  Data streams» and compare the ID first.
-- The browser extension marked `collect` as `503` while Google counted the visits — trust Realtime, not that status.
-- A click of an automation tool on «Accept» missed the button (an overlay in the corner); the choice was not saved — check
-  `localStorage['fractera-cookie-consent']`.
-- The banner linked to `/<lang>/legal/cookies` (404) — the page lives at `/<lang>/cookies`.
+- «No data»: compare the ID in «Admin → Data streams». You may be looking at another property.
+- A browser extension may mark `collect` as `503` while Google counts the visit. Trust «Realtime».
+- An automated click can miss «Accept». Check `localStorage['fractera-cookie-consent']`.
 
 ## Never
 
-- Write the tag, an ID or a verification code into code or a page file.
-- Turn the cookie banner off while Google Analytics is on.
-- Promise «Search Console is verified» before Google itself says so.
+- Turn the cookie banner off while Analytics is on.
+- Say Search Console is verified before Google says so.

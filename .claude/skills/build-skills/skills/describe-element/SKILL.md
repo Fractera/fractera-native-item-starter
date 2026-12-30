@@ -1,76 +1,53 @@
 ---
 name: describe-element
 description: >
-  Builder skill. Describe this element with an A2A card (A2A v1.0 + the Fractera extension) so neighbours and outside agents find
-  and call it. Load it in the first session, on «Describe this WEB4 element…», and after any change to what the element can do — a
-  new door, skill, need or process.
+  Builder skill. Writes the A2A card of this element so that neighbours find it and call it rightly. Load it in the first session, on «Describe this WEB4 element…», and after a change of what the element can do: a new tool, road, need or process.
 ---
 
-<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: own/development/README.md, «Proof marks») -->
+# Describe this element
 
-# describe-element
+**Process: build**
 
-**Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
+The card's body is `OWN-SERVICE-PROPS/A2A-CARD.json`. Its name, description and version come from the passport, `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`. Do not write them into the card.
 
-Result: `OWN-SERVICE-PROPS/A2A-CARD.json` (the body of the card; name, description and version come from the passport
-`OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`) describes the element truthfully; `npm run check:passport` is green; the node's
-record is refreshed with `npm run describe:publish`. The standard is `lib/a2a/STANDARD.md` in the node's core (fields from
-`a2a.proto`, JSON in camelCase).
+## Read the code first
 
-## 1. Look it up — in the code, not from memory
+- Roads: `app/api/**/route.ts` (method, and the key the handler checks). Tools: `own/tools/registry.json`.
+- A2A: `app/api/a2a/route.ts`, and `A2A_SKILLS` in `lib/a2a/endpoint.ts`.
+- Needs: the `*_URL` variables in `.env.local` and the code that reads them.
+- Own process: `instrumentation.ts`.
 
-| What to find | Where |
-|---|---|
-| doors | `app/api/**/route.ts` (method — the exported `GET`/`POST`…, key — what the handler checks) |
-| the A2A endpoint and its skills | `app/api/a2a/route.ts`, `lib/a2a/endpoint.ts` (`A2A_SKILLS`) |
-| needs from neighbours | the `*_URL` variables in `.env.local` and where the code reads them (`AUTH_SERVICE_URL` → auth, `REMOTE_DATA_URL` → data, `CONFIG_SERVICE_URL` → config) |
-| a process of its own | `instrumentation.ts` (subscriptions to the settings signals at start), signals |
-| a catalogue | are there «find / get / add» doors |
+## Write
 
-## 2. Write the card
+- Passport texts: skill `passport-description`. Say only what the code does today. A planned job is one sentence of `longDescription`, said as planned.
+- One entry in `skills` per capability: `id` (kebab-case), `name`, `description`, `tags`, `examples` (how people ask), `inputModes`, `outputModes` (media types).
+- In `params` of the extension `https://fractera.ai/a2a/ext/node/v1`: `visibility` (`node` for a service element), `doors` (each with `skill`, `protocol`, `method`, `path`, `key`, sample `input` and `output`, `errors`, `callers`), `consumes` (`skill`, `from`, `why`), `process`, `catalog` (`null` if none), `private` (roads not offered to neighbours), `a2aEndpoint`, `a2aSkills`.
+- Take a sample answer from a real answer.
+- A capability served by plain HTTP stays in `skills`, or neighbours cannot find it by those words. Give it the tag `http-door` and end its description with «Not over A2A: an HTTP door — <METHOD path> (extension https://fractera.ai/a2a/ext/node/v1, «doors»)». A skill in `a2aSkills` never has this tag.
+- The passport has no `summary` and no `provides`. Remove them if you find them.
+- Do not write `supportedInterfaces`, `documentationUrl`, `iconUrl` or `telegram.connected`. The served card adds them.
 
-- The card's `name` and `description` are NOT written in `A2A-CARD.json`: the served card takes them from the passport — `name`
-  and `shortDescription` of `OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json`. Write the passport texts — `name`, `shortDescription`,
-  `longDescription`, `accepts`, `returns` — by skill `passport-description`: only what the code does today. A job the element is
-  meant to do and does not do yet is said as planned, in one sentence of `longDescription`, never as a fact.
-- **A skill** per capability: `id` (kebab-case), `name`, `description`, `tags`, `examples` (how people ask in words),
-  `inputModes` / `outputModes` (media types: «I accept / I return»).
-- The extension `https://fractera.ai/a2a/ext/node/v1` → `params`: `visibility` (`network` — a public site; `node` — a service
-  element), `doors` (per door: `skill`, `protocol`, `method`, `path`, `key`, a sample `input`/`output` JSON, `errors`,
-  `callers`), `consumes` (`skill`, `from`, `why`), `process`, `catalog` (`null` if none), `private` (doors not offered to
-  neighbours), `a2aEndpoint`, `a2aSkills`.
-- Do **not** write `supportedInterfaces` into the passport — the card adds it when served.
-- 🪦 The passport has no `summary` and no `provides` (they belonged to the old single-file layout): `describe:publish` hands the core
-  the passport's `shortDescription` and the card's skill `id`s. Never add those two fields; remove them if you find them (node step 551).
-- A sample answer is taken from a real answer of the door, never made up.
-- **A skill that is not served over A2A** (an HTTP door: `/api/me`, the help desk, a settings signal) stays in `skills` — the
-  node's neighbour search (`find`) and the core's `provides` read this list, and a removed skill makes the element invisible by
-  those words — but it carries the tag `http-door` and its description ends with
-  «Not over A2A: an HTTP door — <METHOD path> (extension https://fractera.ai/a2a/ext/node/v1, «doors»)». An outside agent then
-  knows to call it by HTTP, not with an A2A message. A skill in `a2aSkills` never carries `http-door`.
-  `npm run check:a2a-card` (in `prebuild`) refuses both mistakes.
+## Check the served card
 
-## What the served card adds by itself — do not write it
+A change of the card file or the passport file is live at once. A change of code needs a build.
 
-`app/.well-known/agent-card.json/route.ts` adds on every request, on the host the card was asked from: `supportedInterfaces`
-(from `a2aEndpoint`), `documentationUrl` (`/llms.txt`), `iconUrl` (`/icons/icon-512.png`) and `telegram.connected` (from
-the bot folder `SERVICE_DATA_DIR/channel/telegram`: a token and at least one allowed person).
-- `A2A-CARD.json` and the passport are read on every request — a change is live at once; a change of the route is code and
-  shows after «Preview» → «Accept».
-- Check the served card, not the file: `curl -s http://127.0.0.1:<port>/.well-known/agent-card.json` — every field above is
-  there, `telegram.connected` matches the bot page. ✗ 2026-10-07: a lost backslash kept `telegram.connected` always false,
-  and the file looked right.
+`curl -s http://127.0.0.1:<port>/.well-known/agent-card.json`
 
-## 3. Check and publish
+Check the served card, not only the file. Every field is there. `telegram.connected` is true when there is a bot token and at least one allowed person, and false when not.
 
-This is the work of the texts pass (node step 590-5): `humanizer` lives only there — the core's task opens with «Build process,
-texts:»; in another pass write `current-step.md` and switch with `npm run pass -- texts "<the task>"`.
-The passport texts are published: run them through `humanizer` → `npm run check:passport` → fix everything red → show the person the
-texts and wait for their «yes» → commit the passport (and the card) → `npm run describe:publish`. It must print `DESCRIBE_OK`;
-`DESCRIBE_FAILED` names what the core refused (for example a born or template description) — fix that and run it again.
+## Publish
 
-## Do not
+This belongs to the texts pass, where `humanizer` lives. In another pass: write `own/development/current-step.md`, then `npm run pass -- texts "<the task>"`.
 
-- Announce a door or a skill that the code does not have; keep a door in the code that is neither announced nor named in `private`.
+1. Run the passport texts through `humanizer`.
+2. `npm run check:passport` and `npm run check:a2a-card`. Fix all that is red.
+3. Show the texts to the person and wait for their yes.
+4. Commit the passport and the card.
+5. `npm run describe:publish`. It must print `DESCRIBE_OK`. `DESCRIBE_FAILED` names what the core refused, for example a description still from the template. Fix it and run again.
+
+## Never
+
+- Announce a road or a skill that the code does not have.
+- Leave a road both unannounced and not named in `private`.
 - Put secrets, machine addresses or other people's data into the card.
 - Give `visibility: network` to a service element.

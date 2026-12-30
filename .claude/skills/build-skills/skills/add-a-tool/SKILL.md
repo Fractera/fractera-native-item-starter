@@ -1,0 +1,42 @@
+---
+name: add-a-tool
+description: >
+  Builder skill. Adds a tool to this element, changes one or takes one out. Load it when an app needs something this element
+  does not do yet, when a tool must take or answer something else, or when a tool is no longer needed.
+---
+
+# A tool: new, changed, taken out
+
+**Process: build**
+
+A tool is a folder of `own/tools/<group>/`. Its address is made of the names of its folders, so a new tool never needs a new road.
+
+## Before the first line
+
+- Is it the job of this element? The part “Who I am” of `own/INSTRUCTION.md` decides. If not: `npm run tell-core`.
+- What does an app send, and what does it want back? Say both to the architect in one sentence each. Everything else follows from them.
+- Which group? A new one only when no group is of that kind.
+- Does it need an outside service? Then the engine comes first (skill `add-an-engine`).
+
+## A new tool
+
+1. `npm run tool:add -- <group> <tool> "<what it does>" [--group "<what a new group is for>"] [--engine <engine>]`. The folder it writes works at once.
+2. `tool.json`: every field with its type, its limit and a `description` in words, for a refusal is made of them. `needs: ["tz"]` when the work counts days or hours of a person. `wait`: how many seconds an app stays at the door before it gets a number instead of the answer. `"kind": "often"` for thousands of small calls: the journal keeps their sums alone.
+3. `run.mjs`: the work. It gets `input`, `engine(ask)`, `at`, `tz`, `file(name, bytes, type)`, `keep(done)`, `event(name, note)`. It never learns who asks.
+4. `npm run tool:try -- <group>/<tool> --write`: the whole road without a build. Its real answer becomes the example.
+5. The skill for the chat in `own/skills/`: the command wrote its five parts, fill in what can and cannot be done.
+6. `npm run own:version -- <number> "<what is new>"`, then the four parts of the page it made.
+7. The page of the guide (skill `write-the-guide`), `npm run own`, `npm run prebuild`.
+8. After the deploy: `npm run tool:ask -- <group>/<tool> '<a request>'`. The living server is the proof.
+
+## A long work
+
+Longer than a minute: the app gets a number at once. After every finished part `await keep(<what is done>)`: after a power cut `run` begins again and finds it in `kept`. A file has the same name each time, so a part is never made twice.
+
+## A changed tool
+
+Raise `version` in its sheet and make a page of a version. A new field that may be left out is a small step. A field that is gone or now required breaks the apps that ask: write under “The way back” what they must do, and tell the core which apps use it (`npm run callers`).
+
+## A tool that goes
+
+First `npm run callers`: who asked it in the last month. Delete its folder and its skill, make a page of a version. An app that still asks hears that there is no such tool, and what there is instead.

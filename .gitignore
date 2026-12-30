@@ -23,6 +23,9 @@ data/*
 *.sqlite-shm
 *.sqlite-wal
 
+# the skills of own/ where Claude Code looks for them: `npm run own` writes them anew every time
+.claude/skills/own/skills/
+
 # the fonts of the site: `scripts/local-fonts.mjs` copies them from the packages before every build
 public/fonts/
 
