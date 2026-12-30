@@ -22,6 +22,7 @@ export type SiteQuestion = { question: string; answer: string; text: string }
 export const FOLDERS: { dir: string; own: boolean }[]
 export const PICTURES: string
 export function siteRoot(): string
+export function starterSite(root: string, id: string): boolean
 export function plain(text: string): string
 export function anchor(text: string): string
 export function blockOf(text: string): string

@@ -5,7 +5,7 @@ import type { Metadata } from "next"
 import { getAppConfig } from "@/config/app-config"
 import { constructMetadata } from "@/lib/construct-metadata"
 import { elementRoot } from "@/lib/element-root"
-import type { SitePage } from "@/lib/site/pages.mjs"
+import { siteRoot, starterSite, type SitePage } from "@/lib/site/pages.mjs"
 
 export type Passport = { id: string; name: string; shortDescription: string; longDescription: string; repository?: string }
 
@@ -15,8 +15,8 @@ export function passport(): Passport {
   return { id: p.id ?? "", name: p.name ?? "", shortDescription: p.shortDescription ?? "", longDescription: p.longDescription ?? "", repository: p.repository }
 }
 
-/** The starter itself, not an element born of it. */
-export const isStarter = (): boolean => passport().id === "item"
+/** The site of the starter itself, not of an element born of it (`starterSite`). */
+export const isStarter = (): boolean => starterSite(siteRoot(), passport().id)
 
 /** The public address of this site without a slash at its end; empty while the element has none. */
 export const siteUrl = (): string => (getAppConfig().url ?? "").replace(/\/+$/, "")
