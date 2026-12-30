@@ -14,6 +14,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SEAL = 'scripts/tree.seal.json'
 const EXCEPTIONS = 'own/tree-exceptions.json'
 const PASSPORT = 'OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json'
+/** Lines of the passport that the node shows to its person as they are written, in the menu, the header and the Pult: they speak the person's language. */
+const SHOWN = /^\s*"(?:name|shortDescription|longDescription)": /
 
 /** The element's places, a closed list. `free`: any content (its own check reads it). `new`: a new file is welcome, a file of the starter stays as it is. */
 export const PLACES = [
@@ -99,7 +101,7 @@ export function treeWrong({ files, read, seal, starter = false, whole = true }) 
     }
     if (PICTURE.test(f)) continue
     const text = String(read(f)), lines = text.split('\n')
-    if (!ANY_LANGUAGE.test(f)) { const i = lines.findIndex((l) => OTHER_LETTERS.test(l)); if (i >= 0) say(`${f}:${i + 1}`, `is not in English: “${lines[i].trim().slice(0, 60)}”`) }
+    if (!ANY_LANGUAGE.test(f)) { const i = lines.findIndex((l) => OTHER_LETTERS.test(l) && !(f === PASSPORT && SHOWN.test(l))); if (i >= 0) say(`${f}:${i + 1}`, `is not in English: “${lines[i].trim().slice(0, 60)}”`) }
     if (PUBLIC.test(f) && !ANY_MODEL.test(f)) { const i = lines.findIndex((l) => MODEL.test(l)); if (i >= 0) say(`${f}:${i + 1}`, `names the model ${lines[i].match(MODEL)?.[0]}: a model is named in own/engines/<engine>/engine.json alone, so that changing it changes one line`) }
   }
   for (const [at, dirs] of forks) if (dirs.size > 1 && !has.has(at ? `${at}/README.md` : 'README.md')) say(at || '.', `forks into ${dirs.size} folders and has no README.md: whoever comes here must see where each road leads`)

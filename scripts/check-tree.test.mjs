@@ -97,3 +97,9 @@ test('a newborn inside a node whose git leaves it out has no git of its own; wit
   assert.deepEqual(filesOf(at), { files: ['README.md'], whole: true })
   rmSync(node, { recursive: true, force: true })
 })
+
+test('the name and the description of the passport are the words the person sees, in any language; the rest of it is in English', () => {
+  const at = 'OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json', passport = (more) => ({ [at]: `${JSON.stringify({ id: 'kettle', name: 'Чайник Марины', shortDescription: 'Кипятит воду — и говорит, когда готово.', ...more }, null, 2)}\n` })
+  assert.deepEqual(judge(passport({})), [])
+  assert.match(judge(passport({ accepts: 'вода' })).join(' '), /OWN-SERVICE-PROPS\.json:5 is not in English/)
+})
