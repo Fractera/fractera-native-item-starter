@@ -63,9 +63,9 @@ The price is written in micros, and a million micros are one dollar. So 10000 mi
 
 The tool names the service in its own description. Then the program of the tool calls the service in one line: `await engine({ query: input.text })`.
 
-## Type the key into a window
+## Enter the key in a window
 
-If the service needs a key, whoever pays for it gets a window with one field. Never type a key into the chat, because the window sends it straight into the data of the element.
+If the service needs a key, whoever pays for it gets a window with one field. The window sends the key straight to the data of the element, so never write a key in the chat.
 
 To see each step, read [How a key gets to the element](/how-it-works/services-and-keys#how-a-key-gets-to-the-element).
 
@@ -104,7 +104,7 @@ A tool calls this service in the same way as a paid one. So you can later choose
 ## In short
 
 - Each service has one folder, which names its model, its price and who pays.
-- You type a key into a window and never into the chat.
+- You enter a key in the window and never in the chat.
 - Your apps get the same kinds of refusals from all services.
 - A tool calls a free service in the same way as a paid one.
 

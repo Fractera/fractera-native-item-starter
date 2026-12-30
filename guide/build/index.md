@@ -1,17 +1,17 @@
 ---
 name: Build your own
 title: How to Build an AI Tool Server of Your Own, Step by Step
-heading: How the starter becomes your own element
+heading: How the starter becomes your own native element
 answer: Name the job to the agent of your node. It creates a new element from the starter, then you add tools one at a time and accept the result.
 order: 520
 changed: 2026-12-30
 next: /build/add-a-tool, /build/connect-a-service, /build/write-its-guide
 ---
-## From the starter to your own element
+## From the starter kit to a working native element
 
 An element is one program of your node with its own folder, site and agent. The node is the computer or the server where Fractera is installed, and the agent is Claude Code that lives in the element.
 
-The starter has no tools, so it becomes your own element in these steps:
+The starter has no tools, so you add them in these steps:
 
 ```road
 asks | You name the job | You tell the agent of your node which work the new element should do for your apps.
@@ -53,21 +53,21 @@ A native element is an element that does one kind of work for all your apps.
 
 The table separates what comes with the starter from what you build:
 
-| Ready in every native element | Yours, in the folder `own` |
+| What the starter already has | What you build in the folder `own` |
 |---|---|
 | The address of a request and the check of its key | The groups and the tools |
 | The form of answers and refusals | The services, their models and prices |
 | Long work that continues after a power cut | The pages about your element |
-| The records and the totals | The instruction and the skills of your agent |
+| The records of requests and their totals | The instruction and the skills of your agent |
 
 The left column is the same in every native element, and an update renews it. An update never changes the folder `own`, where your agent builds what is yours.
 
-## What stops a build
+## What stops the build of a new version
 
 Checks run before a build, and each of these problems stops it:
 
 ```tree
-A tool without a description, an example or a README | no app could ask for it
+A tool without a description, an example or a README | the apps would not know how to use it
 A changed tool with its old version number | the apps would not learn about the change
 A model named outside the description of a service | another model would require other code
 A change in the common part | the next update would remove it
@@ -95,7 +95,7 @@ The agent works on your own Claude subscription. The services that your tools ca
 
 ### What if I need something that the common part of a native element does not have?
 
-Tell the agent of your element what you need. The agent writes down the exception with its reason and your own words, and the check then allows that one changed file.
+Tell Claude Code inside your element what you need. The agent writes down the exception with its reason and your own words, and the check then allows that one changed file.
 
 ### Can I have several native elements?
 

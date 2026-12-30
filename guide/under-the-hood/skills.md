@@ -27,7 +27,7 @@ The tree shows the five parts that every skill of a tool has:
 
 ```tree
 When | the phrases that the skill is meant for
-What can be done | the work that the tool really does today
+What can be done | the work that the tool does today
 What cannot be done yet | the requests that the agent refuses before the work
 The command | the one command that asks the tool
 What to say | the way the result or the refusal reaches you

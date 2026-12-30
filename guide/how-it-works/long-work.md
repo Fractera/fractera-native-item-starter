@@ -110,7 +110,7 @@ One request has ended
 
 A tool can save every finished part of its work. If the tool does this, after a restart it continues from the first part that is not finished.
 
-The saved parts are not paid for again. So a power cut does not make you pay twice for the work that the tool saved.
+The parts that are already done are not paid for again. So a power cut does not make you pay twice for the work that the tool saved.
 
 ## Stop a request
 

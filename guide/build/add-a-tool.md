@@ -103,7 +103,7 @@ If another tool needs more than the fields of the request, its program can use t
 | `engine(ask)` | Calls the service named in the description |
 | `at`, `tz` | Give the moment and time zone of the person |
 | `file(name, bytes, type)` | Adds a file to the answer |
-| `keep(done)` | Saves what a power cut must not lose |
+| `keep(done)` | Saves a finished part, so a power cut does not lose it |
 | `event(name, note)` | Tells the app about a step of long work |
 
 The program does not know which app asks, so it treats all apps alike. [Long work](/how-it-works/long-work) explains what the app gets while long work is going on.

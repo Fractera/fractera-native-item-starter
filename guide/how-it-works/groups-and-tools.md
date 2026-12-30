@@ -1,7 +1,7 @@
 ---
 name: Groups and tools
 title: How to Describe AI Tools So That Every App Can Use Them
-heading: How tools are arranged and how an app learns what to send
+heading: How tools are arranged and how an app finds out what to send
 answer: Each tool is a folder with a program and a description. An app asks the element for all descriptions and learns which fields to send.
 order: 10
 changed: 2026-12-30
@@ -131,7 +131,7 @@ A group is a folder inside `own/tools`, and its file `group.json` says in one se
 
 ### How do I add a tool?
 
-Tell the agent, which is Claude Code that lives in your element, what the tool should do. The agent makes the folder, the description, the program and the examples. If a tool lacks one of them, it does not pass the check, and the element is not built with it.
+Tell the agent of your element what the tool should do. The agent is Claude Code. The agent makes the folder, the description, the program and the examples. If a tool lacks one of them, it does not pass the check, and the element is not built with it.
 
 ### Does a tool know which app sends the request?
 

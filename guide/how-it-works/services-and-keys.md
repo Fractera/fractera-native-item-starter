@@ -92,7 +92,7 @@ If an app pays with its own key and has not given one, the key is added in four 
 ```road
 asks | A request is refused | The tool find-pages needs a key, and my-app has not given one.
 works | The agent of the app opens a window | The agent, Claude Code in the app, runs the command that the refusal names in “window”.
-works | A person types the key | The window has one field and says what the key is for, so the key never goes through a chat.
+works | A person enters the key in the window | It has one field and says what the key is for, so the key never goes through a chat.
 back | The same request goes through | The request keeps its number, because the first attempt was refused before the work.
 ```
 

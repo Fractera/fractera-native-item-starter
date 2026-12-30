@@ -2,7 +2,7 @@
 name: Write its guide
 title: How to Write a Guide That People and AI Agents Can Follow
 heading: How to write a page about your element
-answer: Write one text file in the folder own/guide that answers one question, or ask the agent of your element to write it.
+answer: Write one text file in the folder own/guide that answers one question, or ask Claude Code inside the element to write it.
 order: 30
 changed: 2026-12-30
 next: /under-the-hood/architecture, /how-it-works

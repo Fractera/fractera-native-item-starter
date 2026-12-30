@@ -23,7 +23,7 @@ written | The version gets its page | The page says what is new, why, how it was
 back | The apps get the news | An app that asked for this event gets a signal and reads what changed since the version it knows.
 ```
 
-If a tool was changed and kept its old number, the check fails and the element is not built. For this reason an app can rely on the number.
+If you change a tool and do not give it a new number, the check fails and the element is not built. For this reason an app can rely on the number.
 
 ## What do the two numbers mean?
 
