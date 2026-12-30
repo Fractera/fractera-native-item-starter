@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readOwn } from '../lib/own/read.mjs'
+import { MADE_OF, readOwn } from '../lib/own/read.mjs'
 import { PARTS, OWN_GROUP, partOf, readCommands, readSkills, toolsOf } from '../lib/own/skills.mjs'
 import { filesOf } from './check-tree.mjs'
 
@@ -61,7 +61,7 @@ export function instructionWrong(root) {
 
   const known = {
     commands: new Set(Object.keys(scripts)), has: (f) => existsSync(join(root, f)),
-    names: new Set((filesOf(root).files ?? walk(root)).map((f) => basename(f))), skills: new Set([...skills.common, ...skills.outside, ...skills.own].map((s) => s.name)),
+    names: new Set([...(filesOf(root).files ?? walk(root)).map((f) => basename(f)), ...Object.values(MADE_OF).flat()]), skills: new Set([...skills.common, ...skills.outside, ...skills.own].map((s) => s.name)),
   }
   const told = [['CLAUDE.md', common], ['own/INSTRUCTION.md', mine]]
   for (const m of MODES) {

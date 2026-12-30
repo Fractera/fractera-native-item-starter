@@ -12,22 +12,20 @@ next: /how-it-works/engines-and-keys, /how-it-works/refusals
 
 {{tools}}
 
-The starter comes with three samples: a cover, a voice-over and a post. They work by code, call no outside model and cost nothing, so the whole road of a request can be tried on the first day.
-
 ## One folder for one tool
 
 ```tree
 own/tools | every tool of the element
-  pictures | a group: the tools an app would look for together
+  <group> | the tools an app would look for together
     group.json | one sentence about the group
-    cover | a tool
+    <tool> | one tool
       tool.json | the sheet
       run.mjs | the script that does the work
       examples.json | requests with their answers, for whoever asks for the first time
       README.md | what a person or an agent reads before changing the tool
 ```
 
-The address of a tool repeats its place. The folder `own/tools/pictures/cover` answers at `/api/callers/<app>/tools/pictures/cover`. The address keeps this length with one group and with ten, and a new tool needs no new road.
+The address of a tool repeats its place. The folder `own/tools/<group>/<tool>` answers at `/api/callers/<app>/tools/<group>/<tool>`. The address keeps this length with one group and with ten, and a new tool needs no new road.
 
 ## How an app finds the right tool
 

@@ -6,16 +6,20 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { readOwn } from '../lib/own/read.mjs'
+import { MADE_OF, readOwn } from '../lib/own/read.mjs'
 import { newEngine, newTool } from './own-add.mjs'
 import { tryTool } from './tool-try.mjs'
 
 const HOME = join(dirname(fileURLToPath(import.meta.url)), '..'), DAY = '2026-12-30'
 const root = mkdtempSync(join(tmpdir(), 'own-add-'))
-cpSync(join(HOME, 'own'), join(root, 'own'), { recursive: true })
+/** The element of this test has its own tool and engine, whatever the real one is made of. */
+const BORN = /[\\/]own[\\/](?:tools|engines|skills)[\\/][^\\/.]+$/
+cpSync(join(HOME, 'own'), join(root, 'own'), { recursive: true, filter: (f) => !BORN.test(f) })
 symlinkSync(join(HOME, 'lib'), join(root, 'lib'), 'junction')
 const put = ({ files }) => { for (const [f, body] of Object.entries(files)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), body) } }
 const text = (f) => readFileSync(join(root, f), 'utf8')
+put(newEngine(root, ['writer', 'Writer', '--what', 'writes a text', '--payer', 'nobody'], DAY))
+put(newTool(root, ['texts', 'post', 'writes a post from a few facts', '--group', 'Short texts'], DAY))
 const free = async () => ({ ok: true, key: 'a-key', payer: 'owner' })
 
 /** The service: it answers as the text of the request tells it to. */
@@ -40,7 +44,15 @@ test('a new tool of a group that is there gives back its text at once', async ()
   assert.match(text('own/tools/texts/README.md'), /- \[`letter`\]\(letter\/README\.md\): writes a letter from a few facts\.\n$/)
   const { status, body } = await tryTool(root, 'texts/letter')
   assert.equal(status, 200)
-  assert.deepEqual(body.answer, { text: 'Fishing at dawn' })
+  assert.deepEqual(body.answer, { text: 'Good morning' })
+})
+
+test('the files the two commands write are the files the reader names', () => {
+  const inside = (files, dir) => Object.keys(files).filter((f) => f.startsWith(`${dir}/`) && !f.slice(dir.length + 1).includes('/')).map((f) => f.slice(dir.length + 1)).sort()
+  const { files } = newTool(root, ['plans', 'plan', 'draws the plan of a house', '--group', 'Plans of a house'], DAY)
+  assert.deepEqual(inside(files, 'own/tools/plans'), [...MADE_OF.group].sort())
+  assert.deepEqual(inside(files, 'own/tools/plans/plan'), [...MADE_OF.tool].sort())
+  assert.deepEqual(inside(newEngine(root, ['drawer', 'Drawer', '--what', 'draws a plan', '--payer', 'nobody'], DAY).files, 'own/engines/drawer'), [...MADE_OF.engine].sort())
 })
 
 test('a new group says what it is for', () => {
@@ -56,7 +68,7 @@ test('what is taken, misspelt or not in English is refused, and nothing is writt
     [['texts', 'note', 'пишет короткую заметку'], /in English/], [['texts', 'note', 'writes a short note', '--engine', 'nobody-knows'], /there is no engine/],
   ])) assert.throws(() => newTool(root, args, DAY), why)
   assert.equal(existsSync(join(root, 'own/tools/texts/note')), false)
-  assert.throws(() => newEngine(root, ['painter', 'Painter', '--what', 'paints a picture', '--payer', 'nobody'], DAY), /is there already/)
+  assert.throws(() => newEngine(root, ['writer', 'Writer', '--what', 'writes a text', '--payer', 'nobody'], DAY), /is there already/)
   assert.throws(() => newEngine(root, ['exa', 'Exa', '--what', 'searches the web'], DAY), /--url/)
   assert.throws(() => newEngine(root, ['exa', 'Exa', '--what', 'searches the web', '--url', 'https://api.exa.ai/search'], DAY), /--price/)
 })

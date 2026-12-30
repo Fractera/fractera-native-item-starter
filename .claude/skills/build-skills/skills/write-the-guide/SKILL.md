@@ -22,9 +22,17 @@ One Markdown file. Its place is its address: `guide/how-it-works/refusals.md` an
 
 A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{own}}`, `{{own-skills}}`, `{{own-instruction}}`. It is filled at every build.
 
+## The tree of files
+
+The page Architecture shows the folders as a tree in a frame: a press opens a folder, down to the last file. It is read from the disk at the build and never typed, and it is never a table. Every group has a number, and a numbered list under the frame says what each area does and what it is for.
+
+## Nothing invented
+
+An example is a real answer of this element, taken the same day, or a live element of the node called by its name. No made-up company, no number that nobody counted.
+
 ## The words
 
-Simple English, short sentences, common words. “You” is the architect of the node. Say what the thing does for them, then how. No promise, no praise, no word about what does not work yet. Every page goes through `humanizer`.
+The skill `voice-of-the-guide` comes first: it has the manner of a page that explains, the manner of a page of reference, the list of words and the reading in translation. No promise, no praise, no word about what does not work yet. Every page goes through `humanizer`.
 
 ## What is no longer true
 

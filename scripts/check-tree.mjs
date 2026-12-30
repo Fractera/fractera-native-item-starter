@@ -82,6 +82,9 @@ export function treeWrong({ files, read, seal, starter = false, whole = true }) 
     if (whole) for (const f of here) if (f !== SEAL && !(f in seal.files) && placeOf(f) === null) say(f, 'is a file nobody knows here: its place is in own/')
   }
 
+  // The starter is empty: a sample in it is a thing every new element would have to delete.
+  if (starter) for (const at of new Set(here.map((f) => f.match(/^own\/(?:tools|engines|skills)\/[^/]+(?=\/)/)?.[0]).filter(Boolean))) say(String(at), 'stands in the starter, and the starter is empty: a tool, an engine and a skill are born in the element that needs them')
+
   const forks = new Map()
   for (const f of here) {
     const parts = f.split('/'), dirs = parts.slice(0, -1)

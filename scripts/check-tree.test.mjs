@@ -11,6 +11,8 @@ const STARTER = {
   'own/README.md': '# own\n', 'own/engines/writer/engine.json': '{ "model": "gpt-5.5" }\n', 'own/tools/texts/post/run.mjs': 'export const run = 1\n', 'own/development/current-step.md': 'Слова человека\n',
   'OWN-SERVICE-PROPS/A2A-CARD.json': '{}', 'public/icons/a.png': 'x', 'scripts/tree.seal.json': '{}',
 }
+/** The starter itself: nothing in own/ but the places. */
+const EMPTY = { 'own/engines/writer/engine.json': null, 'own/tools/texts/post/run.mjs': null }
 const world = (/** @type {Record<string, string | null>} */ change = {}) => {
   const all = { ...STARTER, ...change }, read = (f) => (all[f] === undefined || all[f] === null ? null : Buffer.from(all[f]))
   return { files: Object.keys(all), read }
@@ -60,11 +62,19 @@ test('an exception with the words of the owner is lawful, for its file alone', (
 })
 
 test('the starter writes the seal, so its own change is not red; what no native may have is red there too', () => {
-  assert.deepEqual(judge({ 'proxy.ts': 'export const gate = 0\n', 'lib/new.ts': 'export {}\n' }, { starter: true }), [])
-  assert.equal(judge({ 'app/api/network/[agent]/deal/route.ts': 'export function GET() { return Response.json({}) }\n' }, { starter: true }).length, 1)
-  assert.equal(judge({ 'guide/index.md': '# Привет\n' }, { starter: true }).length, 1)
-  assert.equal(judge({ 'scripts/new.mjs': '// Проверка\n' }, { starter: true }).length, 1)
-  assert.deepEqual(judge({ 'lib/new.test.mjs': '// Проверка\n' }, { starter: true }), [])
+  assert.deepEqual(judge({ ...EMPTY, 'proxy.ts': 'export const gate = 0\n', 'lib/new.ts': 'export {}\n' }, { starter: true }), [])
+  assert.equal(judge({ ...EMPTY, 'app/api/network/[agent]/deal/route.ts': 'export function GET() { return Response.json({}) }\n' }, { starter: true }).length, 1)
+  assert.equal(judge({ ...EMPTY, 'guide/index.md': '# Привет\n' }, { starter: true }).length, 1)
+  assert.equal(judge({ ...EMPTY, 'scripts/new.mjs': '// Проверка\n' }, { starter: true }).length, 1)
+  assert.deepEqual(judge({ ...EMPTY, 'lib/new.test.mjs': '// Проверка\n' }, { starter: true }), [])
+})
+
+test('a sample put into the starter is red, and the same tool in an element is not', () => {
+  assert.deepEqual(judge({}), [])
+  const red = judge({}, { starter: true })
+  assert.equal(red.length, 2)
+  assert.match(red.join(' '), /own\/engines\/writer stands in the starter.*own\/tools\/texts stands in the starter/)
+  assert.deepEqual(judge({ ...EMPTY, 'own/tools/README.md': '# tools\n' }, { starter: true }), [])
 })
 
 test('without git the seal alone is held; without the seal nothing is green', () => {

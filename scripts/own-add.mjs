@@ -53,7 +53,7 @@ Nobody has asked for more yet. The first wish it cannot meet is written here, in
 ## The command
 
 \`\`\`
-npm run tool:ask -- ${full} '{"input":{"text":"Fishing at dawn"}}'
+npm run tool:ask -- ${full} '{"input":{"text":"Good morning"}}'
 \`\`\`
 
 ## What to say
@@ -90,7 +90,7 @@ export function newTool(root, args, day) {
   files[`${dir}/run.mjs`] = engine
     ? `// ${says}\n/** @param {{ input: { text: string }, engine: (ask: any) => Promise<any> }} o */\nexport async function run({ input, engine }) {\n  return { result: await engine({ text: input.text }) }\n}\n`
     : `// ${says}\n/** @param {{ input: { text: string } }} o */\nexport async function run({ input }) {\n  return { text: input.text }\n}\n`
-  files[`${dir}/examples.json`] = pretty([{ when: says.slice(0, -1), ask: { number: `${tool}-1`, input: { text: 'Fishing at dawn' } }, ...(engine ? {} : { answer: { text: 'Fishing at dawn' } }) }])
+  files[`${dir}/examples.json`] = pretty([{ when: says.slice(0, -1), ask: { number: `${tool}-1`, input: { text: 'Good morning' } }, ...(engine ? {} : { answer: { text: 'Good morning' } }) }])
   files[`${dir}/README.md`] = `# ${group}/${tool}\n\n${says} What it takes and gives stands in \`tool.json\`, a request that works in \`examples.json\`.\n`
   files[`own/skills/${skill}/SKILL.md`] = skillOf(skill, `${group}/${tool}`, says)
   return {

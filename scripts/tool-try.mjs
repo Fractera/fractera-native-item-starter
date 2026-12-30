@@ -22,7 +22,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
  */
 export async function tryTool(root, full, { which = 1, paid = () => {}, key = (who, sheet) => keyOf(who, sheet) } = {}) {
   const own = readOwn(root), [group, name] = full.split('/'), shelf = own.groups.find((g) => g.name === group), tool = shelf?.tools.find((t) => t.name === name)
-  if (!shelf || !tool) throw new Error(`there is no own/tools/${full}: there are ${own.groups.flatMap((g) => g.tools.map((t) => `${g.name}/${t.name}`)).join(', ')}`)
+  if (!shelf || !tool) throw new Error(`there is no own/tools/${full}: ${own.groups.length ? `there are ${own.groups.flatMap((g) => g.tools.map((t) => `${g.name}/${t.name}`)).join(', ')}` : 'this element has no tool yet, npm run tool:add writes the first'}`)
   const example = tool.examples[which - 1]
   if (!example) throw new Error(`own/${tool.dir}/examples.json has ${tool.examples.length} examples, not ${which}`)
   const code = (...p) => import(pathToFileURL(join(root, 'own', ...p)).href)

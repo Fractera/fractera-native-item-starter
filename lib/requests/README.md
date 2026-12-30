@@ -19,7 +19,7 @@ One road for every native element. A tool and an engine come from `own/`, everyt
 ## A request
 
 ```json
-{ "input": { "title": "Fishing at dawn" }, "order": "214", "number": "post-31-cover", "at": "2026-12-30T08:10:00+10:00", "tz": "Asia/Vladivostok", "wait": 20 }
+{ "input": { "text": "…" }, "order": "<a matter of yours>", "number": "<your own number>", "at": "2026-12-30T14:30:00+10:00", "tz": "Asia/Vladivostok", "wait": 20 }
 ```
 
 `input` is what the tool needs. `order` is a matter of yours: the totals are gathered by it. `number` is your own number of the request: sent again under it, the work is neither done nor paid a second time. `at` and `tz` are the moment and the zone of your person. `wait` is how many seconds you stay at the door.
@@ -27,9 +27,9 @@ One road for every native element. A tool and an engine come from `own/`, everyt
 ## An answer, a refusal, not yet
 
 ```json
-{ "ok": true, "number": "post-31-cover", "state": "done", "answer": { "file": "cover.svg" }, "files": [{ "name": "cover.svg", "type": "image/svg+xml", "bytes": 1804, "url": "/api/callers/hq/jobs/post-31-cover/cover.svg" }], "engine": "painter", "model": null, "cost": { "micros": 0, "payer": "nobody" }, "ms": 12, "version": "1.0.0" }
-{ "ok": false, "number": "film-7-voice", "refusal": { "code": "no_key", "whose": "asker", "why": "…", "todo": "…", "window": "npm run ask-person -- …" } }
-{ "ok": true, "number": "film-7-voice", "state": "working", "look": "/api/callers/hq/jobs/film-7-voice" }
+{ "ok": true, "number": "n-1", "state": "done", "answer": { "file": "answer.pdf" }, "files": [{ "name": "answer.pdf", "type": "application/pdf", "bytes": 1804, "url": "/api/callers/<you>/jobs/n-1/answer.pdf" }], "engine": "<engine>", "model": null, "cost": { "micros": 0, "payer": "nobody" }, "ms": 12, "version": "1.0.0" }
+{ "ok": false, "number": "n-2", "refusal": { "code": "no_key", "whose": "asker", "why": "…", "todo": "…", "window": "npm run ask-person -- …" } }
+{ "ok": true, "number": "n-3", "state": "working", "look": "/api/callers/<you>/jobs/n-3" }
 ```
 
 ## A tool: `run.mjs`
