@@ -1,5 +1,6 @@
 import path from "node:path"
 import type { NextConfig } from "next"
+import { siteRewrites } from "./lib/site/addresses.mjs"
 import { filesOn } from "./lib/site/files.mjs"
 
 // The root is this folder, named explicitly: inside a node Next sees the lockfile of the node above and would compile the node instead.
@@ -22,15 +23,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/:lang([a-z]{2})/:path*", destination: "/:path*", permanent: true }]
   },
-  // Every page has a copy for machines and a picture for links, both at its own address.
+  // The addresses of the site and the one 404 for all the others (`lib/site/addresses.mjs` says why).
   async rewrites() {
-    return [
-      { source: "/index.md", destination: "/copy" },
-      { source: "/:page*/index.md", destination: "/copy/:page*" },
-      { source: "/snippet.png", destination: "/snippet" },
-      { source: "/:page*/snippet.png", destination: "/snippet/:page*" },
-    ]
+    return siteRewrites(root)
   },
+  // An address is its exact letters: `/Mail` is not `/mail`, and on a disk that knows no difference its 404 would lie down over the page.
+  experimental: { caseSensitiveRoutes: true },
 
   // `/api/health` says when the element was BUILT, not when its process started.
   // `SITE_FILES` is the tree of the page Architecture: the built server has not all of these folders around it.

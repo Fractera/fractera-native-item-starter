@@ -7,7 +7,7 @@ import { sitePages } from "@/lib/site/site"
 
 // THE WHOLE SITE IS THIS ONE ROUTE. A page is a Markdown file of `guide/` or `own/guide/`, its address is its place; every page is built
 // beforehand, and an address without a file is a real 404.
-export const dynamicParams = false
+export const dynamicParams = true // `false` loses the page at the first redraw: lib/site/addresses.mjs
 export const generateStaticParams = () => sitePages().map((p) => ({ slug: p.path.split("/").filter(Boolean) }))
 
 type Props = { params: Promise<{ slug?: string[] }> }

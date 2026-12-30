@@ -4,7 +4,7 @@ import { pageText } from "@/lib/site/texts"
 
 // `/<page>/index.md`, the page as Markdown for an agent (`next.config.ts` leads here).
 export const dynamic = "force-static"
-export const dynamicParams = false
+export const dynamicParams = true // `false` loses the page at the first redraw: lib/site/addresses.mjs
 export const generateStaticParams = () => sitePages().map((p) => ({ slug: p.path.split("/").filter(Boolean) }))
 
 export async function GET(_: Request, { params }: { params: Promise<{ slug?: string[] }> }) {

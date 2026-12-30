@@ -5,7 +5,7 @@ import { siteFrame, sitePages } from "@/lib/site/site"
 
 // `/<page>/snippet.png`, the picture of a link to the page (`next.config.ts` leads here).
 export const dynamic = "force-static"
-export const dynamicParams = false
+export const dynamicParams = true // `false` loses the page at the first redraw: lib/site/addresses.mjs
 export const generateStaticParams = () => sitePages().map((p) => ({ slug: p.path.split("/").filter(Boolean) }))
 
 /** Who meets whom, as the first such drawing of the page says it. */

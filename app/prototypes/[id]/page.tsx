@@ -6,7 +6,7 @@ import { sitePages } from "@/lib/site/site"
 
 // A design is judged on the real home page: the same text in the colours, the fonts and the shapes of `own/prototypes/<id>/tokens.json`.
 // The gate (`proxy.ts`) opens it to the architect alone.
-export const dynamicParams = false
+export const dynamicParams = true // `false` loses the page at the first redraw: lib/site/addresses.mjs
 export const generateStaticParams = () => listPrototypes().map((p) => ({ id: p.id }))
 export const metadata = { robots: { index: false } }
 

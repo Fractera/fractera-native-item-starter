@@ -26,6 +26,7 @@ export const CHECKS = [
   "scripts/own-add.test.mjs",
   // the site
   "scripts/check-site.mjs",
+  "lib/site/addresses.test.mjs",
   "scripts/check-contrast.mjs",
   "scripts/stamp-widget-ids.mjs",
   "scripts/public-face.test.mjs",
