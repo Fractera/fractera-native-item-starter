@@ -36,7 +36,7 @@ What it finds becomes the ground of a door's plan, or an answer to the element o
 
 ## The record — kept, so the next research and the next comparison stand on it
 The question in your person's words · the sources with their dates · the probes and what they showed · the verdict · what was not
-checked and why · the date of the next re-check. A long research writes it into `development-docs/current-step.md` as it goes (skill
+checked and why · the date of the next re-check. A long research writes it into `own/development/current-step.md` as it goes (skill
 `use-development-docs`); the verdict outlives the window:
  ask the core's main agent to keep it in the node's memory (`npm run tell-core`; skill `use-deep-memory`).
 

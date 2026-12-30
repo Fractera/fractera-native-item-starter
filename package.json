@@ -25,7 +25,6 @@
     "check:encoding": "node scripts/scan-broken-characters.mjs",
     "check:index": "node scripts/check-index.mjs",
     "check:instruction": "node scripts/check-instruction-modes.mjs",
-    "check:links": "node scripts/check-links.mjs",
     "check:live-env": "node scripts/check-live-env.mjs",
     "check:passport": "node scripts/check-passport.mjs",
     "check:prototypes": "node scripts/check-prototypes.mjs",

@@ -5,7 +5,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 **When to read:** What this Fractera element can and cannot do while the node's machine is off, asleep or has its lid closed — which pages still open, what visitors see instead of the rest, what happens to sign-in, forms, the agents, Telegram and A2A — and the role of the Cloudflare copy. Load it whenever the person asks «what if I close the laptop», «does the site work at night», «why did the bot not answer», «visitors saw "the owner is offline"», and before you promise anything that needs the computer to be on. The thing you cannot guess: the computer is the server — only the copy of public pages kept in Cloudflare outlives it.
 
-<!-- PROOF · PROVEN 2026-10-07: loaded by its description for «lid closed», answer right · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PROVEN 2026-10-07: loaded by its description for «lid closed», answer right · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # computer-off
 

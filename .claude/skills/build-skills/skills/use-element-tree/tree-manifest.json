@@ -451,7 +451,7 @@
   "DESIGN-CONFIG",
   "PLATFORM-CONFIG",
   "OWN-SERVICE-PROPS",
-  "development-docs"
+  "own/development"
  ],
  "rootFiles": [
   "CLAUDE.md",

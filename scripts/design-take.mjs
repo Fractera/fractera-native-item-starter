@@ -1,4 +1,4 @@
-// npm run design:take -- <development-docs/pre-steps/<…>.look-from-<id>.json> — take a sibling element's look (node step 717-5).
+// npm run design:take -- <own/development/pre-steps/<…>.look-from-<id>.json> — take a sibling element's look (node step 717-5).
 //
 // The owner 2026-11-10: the working pages of a family of elements «выполнены с использованием одного и того же навыка». The core's main
 // agent, on the person's word, puts the look the sibling took into the core into this element's intake (`npm run look -- <this> --like
@@ -20,7 +20,7 @@ const fail = (m) => { console.error(`===DESIGN_TAKE_FAILED=== ${m}`); process.ex
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''))
 
 const arg = process.argv[2]
-if (!arg) fail('npm run design:take -- <development-docs/pre-steps/…look-from-<id>.json> — the file the core put into your intake')
+if (!arg) fail('npm run design:take -- <own/development/pre-steps/…look-from-<id>.json> — the file the core put into your intake')
 const file = resolve(ROOT, arg)
 if (!existsSync(file)) fail(`no file ${arg}`)
 let look

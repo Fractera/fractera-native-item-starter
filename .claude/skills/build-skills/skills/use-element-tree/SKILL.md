@@ -7,7 +7,7 @@ description: >
   как было»).
 ---
 
-<!-- PROOF · PROVEN 2026-10-12 (restore section; loaded, answer right) · report: development-docs/proofs/2026-10-12-six-skills.md (in roman) -->
+<!-- PROOF · PROVEN 2026-10-12 (restore section; loaded, answer right) · report: own/development/proofs/2026-10-12-six-skills.md (in roman) -->
 
 # use-element-tree
 
@@ -26,7 +26,7 @@ names.
 ├── CLAUDE.md                 ← what every session needs; the laws of each mode in .claude/modes/ (552-5)
 ├── OWN-SERVICE-PROPS/        ← the passport, the main door: its JSON, README, server; A2A-CARD.json (the A2A card)
 ├── NODE-CONTRACT.json        ← what the node needs to install and manage this element (never served outside)
-├── development-docs/         ← how this element is being built (git, English only)
+├── own/development/         ← how this element is being built (git, English only)
 │   ├── README.md
 │   ├── current-step.md
 │   ├── steps-new/ · steps-done/
@@ -135,7 +135,7 @@ Every route folder and every `_pages/` has a `README.md` with a full example of 
 - `scripts/check-tree.mjs` (node step 462) — compares this element with the starting tree of its template
   (`.claude/skills/build-skills/skills/use-element-tree/tree-manifest.json`) at every build and prints every missing path. It never fails the build:
   removing a page by the person's word is legal, removing it silently is visible. Verdicts: present · **exception** (the path is in
-  `development-docs/tree-exceptions.json` with the person's words why it is gone) · **debt** (missing, no reason — printed until it
+  `own/development/tree-exceptions.json` with the person's words why it is gone) · **debt** (missing, no reason — printed until it
   is restored or explained).
 
 ## Restore the starting architecture (node step 462)
@@ -155,7 +155,7 @@ Owner, 2026-10-12: «я не уверен в том что однажды как
    never existed in this element (born from an older template) → take it from the template tag:
    `git clone --depth 1 --branch <tag> https://github.com/Fractera/fractera-custom-item-starter.git <scratch>` and copy the path over.
    Then `npm run prebuild` — every guard green, `check:tree` prints `===TREE_OK===`.
-5. **Record an intended removal.** `development-docs/tree-exceptions.json`:
+5. **Record an intended removal.** `own/development/tree-exceptions.json`:
    `{ "paths": { "app/[lang]/(publicLayer)/_pages/chain": "owner 2026-10-12: «Another remove»" } }` — the person's words, verbatim.
    A folder covers everything inside it.
 

@@ -10,7 +10,7 @@ next: /under-the-hood/architecture, /how-it-works
 ## Four parts
 
 ```tree
-The server | One program on your computer. It answers the apps and shows this guide.
+The server | One program on the node's machine. It answers the apps and shows this guide.
 The folder own | The tools, the engines, the pages and the versions that make this element different from every other one.
 The agent | Claude Code with the instruction and the skills of this element. It works inside the element's folder.
 The data | The journal, the keys and the files of the apps. They lie outside the code, so an update never touches them.
@@ -38,7 +38,7 @@ No. The apps talk to the element by themselves, and you talk to its agent. This 
 
 ### Can I change the files by hand?
 
-Yes. They are ordinary files of a repository on your computer. Work inside the folder called own, since everything else is replaced by an update.
+Yes. They are ordinary files of a repository, and it lies on the node's machine. Work inside the folder called own, since everything else is replaced by an update.
 
 ### Can the agent of one element change another one?
 

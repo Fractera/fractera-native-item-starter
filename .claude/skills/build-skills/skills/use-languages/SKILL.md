@@ -7,7 +7,7 @@ description: >
   launch with.
 ---
 
-<!-- PROOF · PROVEN 2026-10-07: loaded for «open ten languages», changed nothing, gave the strategy, asked · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PROVEN 2026-10-07: loaded for «open ten languages», changed nothing, gave the strategy, asked · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # use-languages
 
@@ -55,7 +55,7 @@ never `lang === 'ru' ? … : …`. The person's tools: the core's translations d
 ## What to recommend — say it in these words when languages come up
 
 - **While building — one language.** Texts are rewritten several times; translating early is paid for twice. Build in the
-  default language and write every postponed translation into `development-docs/translation-debt.md` the same day
+  default language and write every postponed translation into `own/development/translation-debt.md` the same day
   (format inside the file); the line is deleted by the same change that adds the translation.
 - **At launch — the minimum that serves the audience**, usually English plus the site's language. Every extra indexed
   language multiplies the pages a search engine must trust, and mass automatic translation of little value is what Google's

@@ -6,7 +6,7 @@ description: >
   X», «the same page in Russian», when a text on a page must be corrected, and when a build is slow.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; the line about the Markdown copy (step 428) NOT proven; proven before it: loaded first for a docs page; data only, same sequence and bid in en/ru, #block= links · report: development-docs/proofs/2026-10-07-page-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; the line about the Markdown copy (step 428) NOT proven; proven before it: loaded first for a docs page; data only, same sequence and bid in en/ru, #block= links · report: own/development/proofs/2026-10-07-page-skills.md -->
 
 # use-page-tree
 

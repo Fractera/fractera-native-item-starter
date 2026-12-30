@@ -7,7 +7,7 @@ description: >
   styling text with a class.
 ---
 
-<!-- PROOF · PROVEN 2026-10-07 and again 2026-10-12 with text-table (after the port to roman) · reports: development-docs/proofs/2026-10-07-page-skills.md, 2026-10-12-six-skills.md (in roman) -->
+<!-- PROOF · PROVEN 2026-10-07 and again 2026-10-12 with text-table (after the port to roman) · reports: own/development/proofs/2026-10-07-page-skills.md, 2026-10-12-six-skills.md (in roman) -->
 
 # use-typography
 

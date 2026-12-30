@@ -5,7 +5,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 **When to read:** How a Fractera node works fully on a home computer without being public on the internet — the agents, the data and the automations at home, with the Telegram bot as a remote control — what it is good for, what it cannot do, and how to switch between private and public. Load it whenever the person says they do not need a website, «only agents», «just for me», «home automation», «keep it private», «I only want to buy services from other agents», asks whether the node is useful without a domain, or asks how to take it off the internet. The thing you cannot guess: a node with no public address is not a lesser node — the Telegram channel needs no domain and no open address, because the computer itself polls Telegram.
 
-<!-- PROOF · PROVEN 2026-10-07: loaded for «only agents, no site», answer right · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PROVEN 2026-10-07: loaded for «only agents, no site», answer right · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # local-node
 

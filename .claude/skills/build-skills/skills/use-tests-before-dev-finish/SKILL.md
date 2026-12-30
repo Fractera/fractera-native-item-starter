@@ -7,7 +7,7 @@ description: >
   task or a worker job.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the law kept (planned checks, spoils), the skill never loaded · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: the law kept (planned checks, spoils), the skill never loaded · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # use-tests-before-dev-finish
 

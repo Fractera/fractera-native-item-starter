@@ -31,7 +31,7 @@ Your person says «страница клиента», «карточка зак�
 > Одна страница для всех или отдельная на каждого? Одна — адрес всегда `/ru/clients`, страница показывает того, кого выбрали; ссылку на
 > конкретного клиента не отправить. Отдельная — `/ru/clients/anna-petrova`: настоящая страница на клиента, её можно отправить ссылкой,
 > сохранить, а если она публичная — найти в поиске.
-Never lead with «dynamic segment» or «slug». Their answer goes verbatim into `development-docs/current-step.md`.
+Never lead with «dynamic segment» or «slug». Their answer goes verbatim into `own/development/current-step.md`.
 
 ## 2. How it is built here
 - **One address** — a static shell and a dynamic widget calling its door (skill `use-dynamic-pages`).

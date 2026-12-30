@@ -128,10 +128,10 @@ for (const f of tracked) {
 // таблицы, — и агент, идущий по ним, получает «Unknown skill». Ловятся: имя с дефисом рядом со словом skill (без дефиса это поле
 // или слово: «skill `id`», «skill groups»), первая колонка таблицы `.claude/skills/README.md`, имена в таблице «Skills by group»
 // и команды `/<группа>:<навык>` (навык обязан лежать в этой группе). Голое имя в штрихах без слова skill не проверяется: его не
-// отличить от слова кода. Смотрятся тексты, которые читает агент: CLAUDE.md, .claude/, scripts/, development-docs/README.md.
+// отличить от слова кода. Смотрятся тексты, которые читает агент: CLAUDE.md, .claude/, scripts/, own/development/README.md.
 // Навыки главного агента ядра (`lib/main-agent/skills/` ядра) — чужие, но настоящие: текст, адресованный ядру, их называет.
 const CORE_SKILLS = ['answer-element', 'ask-element', 'create-element', 'route-to-element', 'supervise-element']
-const reads = (f) => f === 'CLAUDE.md' || f.startsWith('.claude/') || f.startsWith('scripts/') || f === 'development-docs/README.md'
+const reads = (f) => f === 'CLAUDE.md' || f.startsWith('.claude/') || f.startsWith('scripts/') || f === 'own/development/README.md'
 // 706-4: текст ПРИВЕЗЁННОГО навыка (папка с `SOURCE.md` в корне `.claude/skills/`) не правится руками и называет навыки своего мира
 // (у deslop — поле `allowed-tools`); он не проверяется на имена этого элемента.
 const vendoredText = (f) => { const p = f.split('/'); return p[0] === '.claude' && p[1] === 'skills' && p.length > 3 && existsSync(join(ROOT, '.claude', 'skills', p[2], 'SOURCE.md')) }

@@ -4,7 +4,7 @@
 //   npm run development -- --none                                  — no active step
 //
 // The owner of the node, 2026-11-08: «в базовом файле own-service-props.json появляется фрагмент: – текущий шаги разработки 21, 22.1,
-// 22.2, 24. – Текущий шаг 22.1, состояние: планирование». You write it at every event you write `development-docs/current-step.md` on
+// 22.2, 24. – Текущий шаг 22.1, состояние: планирование». You write it at every event you write `own/development/current-step.md` on
 // (skill `use-development-docs`); the core's main agent reads it by code, without waking you (`npm run where` in the core), and asks you
 // only when it disagrees with how your last turn ended (skill `answer-the-leader`).
 // The pen is code: every other key of the passport and its format stay as they were; a bad value writes nothing (exit 1). Never edit the

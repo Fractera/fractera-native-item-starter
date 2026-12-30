@@ -7,7 +7,7 @@ description: >
   a toast.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the law kept in four tasks (shadcn only, refusal of a raw button); the skill itself never loaded · report: development-docs/proofs/2026-10-07-page-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: the law kept in four tasks (shadcn only, refusal of a raw button); the skill itself never loaded · report: own/development/proofs/2026-10-07-page-skills.md -->
 
 # use-shadcn
 

@@ -43,7 +43,7 @@ your route joins it to the person here; only the joined result reaches the scree
 - **Error text** — general words from `lib/i18n/platform-errors.ts`, never the input echoed back.
 - **URLs** — identifiers in the path, data in the body; never a person in a query string.
 - **Prerender** — a person's data is never fetched into a static page; an island asks its door after hydration (skill `use-auth`).
-- **Git and documents** — no personal data in code, commits, `development-docs/` or page data. A summary of any work for another agent
+- **Git and documents** — no personal data in code, commits, `own/development/` or page data. A summary of any work for another agent
   carries no personal data either.
 
 ## 4. When the honest answer is «not here»

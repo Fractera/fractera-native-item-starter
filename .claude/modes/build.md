@@ -27,8 +27,8 @@ could not run is said so — never swapped for an easier one.
 
 ## Steps — every building task goes through them, however small
 
-The documents in `development-docs/` are how building survives an ended session; skill `use-development-docs` has the details.
-A word of the person, a term in this file or a skill that can be read two ways → `development-docs/glossary.md` first; a new
+The documents in `own/development/` are how building survives an ended session; skill `use-development-docs` has the details.
+A word of the person, a term in this file or a skill that can be read two ways → `own/development/glossary.md` first; a new
 term that two places use → into the glossary in the same commit.
 
 1. **On wake into building:** read `current-step.md`, then `pre-steps/` — a non-empty intake is named to the person first.
@@ -60,14 +60,14 @@ term that two places use → into the glossary in the same commit.
 6. **Closing:** `steps-done/<N>.md` (what, how, commits, the evidence of each check, what is not checked, mistakes), the plan
    leaves `steps-new/` and a handled request moves to `pre-steps/handled/` in the same commit, `current-step.md` updated.
    In the same commit: left undone or promised → `backlog.md`; cancelled by the person → `cancelled.md`; a cause found the
-   hard way → `anti-patterns.md`; the last step of a capability → `reports/feature-…`. Every document of `development-docs/`
+   hard way → `anti-patterns.md`; the last step of a capability → `reports/feature-…`. Every document of `own/development/`
    exists from birth, empty or not — never delete one because it is empty.
 
 `current-step.md` is rewritten on every event — a decision (verbatim), a commit (hash), a found defect, before a long
 operation — not only at the end: if the session ended now, nothing from the last half hour may be lost.
 
 **Commit messages and annotated tag messages are written in English only** (owner of the node, 2026-10-09): auditors and fund
-representatives will read this history. The person's verbatim words in another language go into `development-docs/`, not into
+representatives will read this history. The person's verbatim words in another language go into `own/development/`, not into
 a commit message.
 
 ## Skills of the build session
@@ -106,7 +106,7 @@ The owner of the node, 2026-10-23:
 - **A step's substeps name their pass** — `Pass: design`, `Pass: main`, `Pass: texts` — in that order: sections and page skeletons
   first, the logic next, the words last (skill `use-development-docs`).
 
-<!-- PROOF 5 START · «Page» · PARTIAL 2026-10-07: the tab is now named «Live site» (line about addresses) — not re-proven; the skill use-machine-copy added to the list (step 428) — not proven; PROVEN before it: a live agent built a page, two widgets and voice in a widget by these laws (data not route files, one sequence in en/ru, shadcn only, tools inside widgets, addresses with #block=) and refused a tool in page data and a raw button; guards spoiled → refused · report: development-docs/proofs/2026-10-07-page-skills.md -->
+<!-- PROOF 5 START · «Page» · PARTIAL 2026-10-07: the tab is now named «Live site» (line about addresses) — not re-proven; the skill use-machine-copy added to the list (step 428) — not proven; PROVEN before it: a live agent built a page, two widgets and voice in a widget by these laws (data not route files, one sequence in en/ru, shadcn only, tools inside widgets, addresses with #block=) and refused a tool in page data and a raw button; guards spoiled → refused · report: own/development/proofs/2026-10-07-page-skills.md -->
 ## Page
 
 **What we want.** Every page is static: served even by the Cloudflare copy while the node's machine is off, readable without

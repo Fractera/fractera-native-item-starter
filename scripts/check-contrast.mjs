@@ -1,171 +1,68 @@
-// Машинная приёмка КОНТРАСТА (шаг 506, вопрос владельца 2026-08-13:
-// «как подойти системно, чтобы этой ошибки не возникало в будущем?»).
-// Запуск: npm run check:contrast
-//
-// 🔒 КОРЕНЬ НЕ В ПАЛИТРЕ, А В ПРИВЫЧКЕ ГАСИТЬ ТЕКСТ ПРОЗРАЧНОСТЬЮ.
-//
-// Палитра рассчитана верно: `muted-foreground` на `background` даёт отношение
-// выше порога в обеих темах. Но стоит написать `text-muted-foreground/70` — и
-// цвет смешивается с фоном, отношение падает ниже нормы, а на экране разница
-// почти не видна. Так и вышло: `text-foreground/35` у примечания статьи,
-// `text-muted-foreground/70` в оглавлении. Ни один человек этого не заметит,
-// пока не запустит проверку, и чинить это по одному элементу — догонялки без
-// конца, потому что следующая правка добавит новый.
-//
-// Отсюда две проверки, и вместе они закрывают вопрос:
-//   1. САМА ПАЛИТРА — считаем настоящее отношение контраста для пар «текст на
-//      фоне» в светлой и тёмной теме. Если однажды кто-то осветлит токен,
-//      сборка откажет, и это лучше, чем узнать от покупателя.
-//   2. ПРОЗРАЧНОСТЬ НА ТЕКСТЕ — запрещена. Приглушить текст можно другим
-//      токеном (`muted-foreground` для того и есть), а не долей от него.
-//      Прозрачность у РАМОК, ФОНОВ и НАВЕДЕНИЯ остаётся: там она не решает,
-//      прочтёт человек слово или нет.
-//
-// Порог 4.5:1 — норма для обычного текста (WCAG AA). Крупный текст допускает
-// 3:1, но мы не пытаемся угадать по классу, крупный он или нет: строгий порог
-// для всего честнее, чем разрешение, выданное по догадке о размере шрифта.
+// CAN EVERY WORD BE READ? The colours of the theme (config/design/*.css) with this element's own design on top (DESIGN-CONFIG), pair by
+// pair; then every text of the code that is drawn thinner (`text-foreground/85`) or on a tint (`bg-tone-reach/12`). The measure is WCAG AA,
+// 4.5 to 1. `npm run check:contrast`; `unreadable()` is asked by `npm run prototype -- done` too, before a look is shown to a person.
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import fs from "node:fs";
-import path from "node:path";
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const LEAST = 4.5
+const read = (f) => { try { return readFileSync(f, 'utf8') } catch { return '' } }
+const bent = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
+const straight = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const CSS = path.join(ROOT, "config", "design", "design-minimal-001.css");
-const SCAN_DIRS = ["app", "components", "lib"];
+/** #abc, #aabbcc, rgb(), hsl(), oklch() as three parts from 0 to 1; null for a colour this check cannot read. @param {unknown} value */
+export function rgbOf(value) {
+  const v = String(value).trim().toLowerCase(), hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v)?.[1]
+  if (hex) return (hex.length === 3 ? [...hex].map((c) => c + c) : /** @type {string[]} */ (hex.match(/../g))).map((c) => parseInt(c, 16) / 255)
+  const [, name, inside] = /^(rgb|hsl|oklch)a?\(([^/)]+)/.exec(v) ?? []
+  const [a, b, c] = (inside ?? '').split(/[\s,]+/).filter(Boolean).map((x) => parseFloat(x) / (x.endsWith('%') ? 100 : 1))
+  if (!name || ![a, b, c].every(Number.isFinite)) return null
+  if (name === 'rgb') return [a, b, c].map((x) => (inside.includes('%') ? x : x / 255))
+  if (name === 'hsl') return [0, 8, 4].map((k) => { const s = (k + a / 30) % 12; return c - b * Math.min(c, 1 - c) * Math.max(-1, Math.min(s - 3, 9 - s, 1)) })
+  const x = b * Math.cos((c * Math.PI) / 180), y = b * Math.sin((c * Math.PI) / 180)
+  const l = (a + 0.3963377774 * x + 0.2158037573 * y) ** 3, m = (a - 0.1055613458 * x - 0.0638541728 * y) ** 3, s = (a - 0.0894841775 * x - 1.291485548 * y) ** 3
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map((p) => bent(Math.min(1, Math.max(0, p))))
+}
+const light = (rgb) => { const [r, g, b] = rgb.map(straight); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+export const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+const over = (top, share, under) => top.map((c, i) => c * share + under[i] * (1 - share))
 
-const errors = [];
-const warnings = [];
+const PAPERS = ['background', 'card'], INKS = ['foreground', 'muted-foreground', 'destructive', 'tone-reach', 'tone-access', 'tone-data', 'tone-code']
+const PAIRED = ['primary', 'secondary', 'accent', 'destructive', 'muted', 'card', 'popover', 'sidebar', 'sidebar-primary', 'sidebar-accent']
+const PAIRS = [...INKS.flatMap((t) => PAPERS.map((p) => [t, p])), ...PAIRED.map((g) => [`${g}-foreground`, g])]
 
-// ── Цвет: oklch → sRGB → относительная яркость ────────────────────────────────
-
-function oklchToRgb(L, C, hDeg) {
-  const h = (hDeg * Math.PI) / 180;
-  const a = C * Math.cos(h);
-  const b = C * Math.sin(h);
-
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
-
-  const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3;
-
-  const r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-  const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-  const bl = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
-
-  return [r, g, bl].map(v => Math.min(1, Math.max(0, v)));
+const theme = () => {
+  const dir = join(ROOT, 'config', 'design')
+  return Object.fromEntries(readdirSync(dir).filter((f) => f.endsWith('.css')).flatMap((f) => [...read(join(dir, f)).matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)]).map((m) => [m[1], m[2].trim()]))
+}
+/** The colours as the site draws them: a colour with a word on it gets that word black or white by itself (lib/design-css.ts). */
+function drawn(own) {
+  const all = { ...theme(), ...own }
+  for (const [role, v] of Object.entries(own)) { const rgb = rgbOf(v); if (rgb && PAIRED.includes(role) && !role.startsWith('sidebar')) all[`${role}-foreground`] = light(rgb) > 0.6 ? 'oklch(0.145 0 0)' : 'oklch(0.985 0 0)' }
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, rgbOf(v)]).filter(([, v]) => v))
+}
+/** The pairs of a design in which a word is lost. @param {Record<string, string>} own the colours of the element or of a prototype */
+export function unreadable(own) {
+  const c = drawn(own)
+  return PAIRS.filter(([ink, paper]) => c[ink] && c[paper] && contrast(c[ink], c[paper]) < LEAST).map(([ink, paper]) => `${ink} on ${paper} is ${contrast(c[ink], c[paper]).toFixed(2)} to 1, a word needs ${LEAST}`)
+}
+/** The same for a line of classes: a thinner ink, a tinted paper. @param {string} words @param {Record<string, number[]>} c */
+function lostIn(words, c) {
+  const of = (kind) => words.split(/\s+/).map((w) => new RegExp(`^${kind}-([a-z-]+?)(?:/(\\d+))?$`).exec(w)).filter((m) => m && c[m[1]]).map((m) => ({ name: /** @type {any} */ (m)[0], rgb: c[/** @type {any} */ (m)[1]], share: Number(m?.[2] ?? 100) / 100 }))
+  const [ink] = of('text'), [paper] = of('bg')
+  if (!ink || (ink.share === 1 && !paper)) return []
+  const under = ink.name.includes('sidebar') ? ['sidebar'] : PAPERS
+  return under.flatMap((p) => { const ground = paper ? over(paper.rgb, paper.share, c[p]) : c[p], r = contrast(over(ink.rgb, ink.share, ground), ground); return r < LEAST ? [`${ink.name}${paper ? ` on ${paper.name}` : ''} over ${p} is ${r.toFixed(2)} to 1`] : [] })
 }
 
-/** Относительная яркость по WCAG. Вход — линейные каналы sRGB. */
-function luminance([r, g, b]) {
-  const lin = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
-  const toLinear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  const [R, G, B] = [lin(r), lin(g), lin(b)].map(toLinear);
-  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const own = JSON.parse(read(join(ROOT, 'DESIGN-CONFIG', 'design-config.json')) || '{}').colors?.light ?? {}, c = drawn(own), wrong = unreadable(own)
+  const walk = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : [])) : [])
+  for (const f of ['app', 'components'].flatMap((d) => walk(join(ROOT, d)))) read(f).split('\n').forEach((l, i) => {
+    for (const m of l.matchAll(/(["'`])((?:(?!\1).)*)\1/g)) for (const w of lostIn(m[2], c)) wrong.push(`${relative(ROOT, f).split(sep).join('/')}:${i + 1}: ${w}`)
+  })
+  for (const w of wrong) console.error(`  ✗ ${w}`)
+  console.log(wrong.length ? `===CONTRAST_FAILED=== ${wrong.length}` : `===CONTRAST_OK=== ${PAIRS.length} pairs`)
+  process.exit(wrong.length ? 1 : 0)
 }
-
-function contrast(c1, c2) {
-  const [a, b] = [luminance(c1), luminance(c2)].sort((x, y) => y - x);
-  return (a + 0.05) / (b + 0.05);
-}
-
-// ── 1. Палитра ────────────────────────────────────────────────────────────────
-
-const css = fs.existsSync(CSS) ? fs.readFileSync(CSS, "utf8") : "";
-
-/** Токены темы: всё до первого `.dark` — светлая, после — тёмная. */
-function tokensOf(text) {
-  const out = {};
-  for (const m of text.matchAll(/--([a-z-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)?\)/g)) {
-    out[m[1]] = oklchToRgb(Number(m[2]), Number(m[3]), Number(m[4] ?? 0));
-  }
-  return out;
-}
-
-const darkAt = css.indexOf(".dark");
-const light = tokensOf(darkAt > 0 ? css.slice(0, darkAt) : css);
-const dark = darkAt > 0 ? tokensOf(css.slice(darkAt)) : {};
-
-// Пары «что на чём читают». Не весь перебор: сюда попадает только то, что в
-// продукте действительно стоит рядом.
-const PAIRS = [
-  ["foreground", "background"],
-  ["muted-foreground", "background"],
-  ["muted-foreground", "muted"],
-  ["primary", "background"],
-  ["primary-foreground", "primary"],
-  ["destructive", "background"],
-];
-
-const MIN = 4.5;
-
-for (const [theme, tokens] of [["светлая", light], ["тёмная", dark]]) {
-  if (!Object.keys(tokens).length) continue;
-  for (const [fg, bg] of PAIRS) {
-    if (!tokens[fg] || !tokens[bg]) continue;
-    const ratio = contrast(tokens[fg], tokens[bg]);
-    if (ratio < MIN) {
-      errors.push(`палитра (${theme}): ${fg} на ${bg} = ${ratio.toFixed(2)}:1, нужно ${MIN}:1`);
-    } else if (ratio < MIN + 0.5) {
-      warnings.push(`палитра (${theme}): ${fg} на ${bg} = ${ratio.toFixed(2)}:1 — впритык к порогу`);
-    }
-  }
-}
-
-// ── 2. Прозрачность на тексте ─────────────────────────────────────────────────
-
-const TEXT_OPACITY = /\btext-(foreground|muted-foreground|primary|primary-foreground|destructive|secondary-foreground|accent-foreground)\/(\d+)\b/g;
-
-function walk(dir) {
-  const out = [];
-  const full = path.join(ROOT, dir);
-  if (!fs.existsSync(full)) return out;
-  for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(p));
-    else if (/\.tsx?$/.test(entry.name)) out.push(p);
-  }
-  return out;
-}
-
-/**
- * Комментарии заменяются пробелами (длина сохраняется, чтобы номера строк не
- * поехали).
- *
- * 🔒 БЕЗ ЭТОГО СТОРОЖ ЛОВИТ СОБСТВЕННОЕ ОБЪЯСНЕНИЕ. Первый же прогон нашёл
- * «нарушение» в комментарии, который рассказывает, ПОЧЕМУ так делать нельзя.
- * Проект уже проходил это с `check:content`: сторож, запрещающий ГОВОРИТЬ о
- * дефекте, заставляет писать код без объяснений — а объяснение здесь ценнее
- * самой проверки.
- */
-// 🔒 СТРОЧНЫЕ СНИМАЮТСЯ ПЕРВЫМИ, И ПОРЯДОК — ВЕСЬ СМЫСЛ (найдено 2026-08-14).
-// Обратный порядок ОСЛЕПЛЯЛ проверку: в строчном комментарии встречается адрес
-// вида `/api/` со звёздочкой, эта пара открывает блочный комментарий, и снятие
-// съедает НАСТОЯЩИЙ КОД до ближайшего закрытия. Сторож при этом молчит и
-// выглядит зелёным — то есть ведёт себя как отсутствующий, не выглядя таковым.
-function stripComments(text) {
-  return text
-    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p) => p + " ".repeat(m.length - p.length))
-    .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " "));
-}
-
-for (const rel of SCAN_DIRS.flatMap(walk)) {
-  const text = stripComments(fs.readFileSync(path.join(ROOT, rel), "utf8"));
-  for (const m of text.matchAll(TEXT_OPACITY)) {
-    // Наведение и фокус меняют цвет на ВРЕМЯ действия и всегда в сторону
-    // контраста — их не трогаем.
-    const before = text.slice(Math.max(0, m.index - 12), m.index);
-    if (/(hover|focus|active|group-hover):$/.test(before)) continue;
-    const line = text.slice(0, m.index).split("\n").length;
-    errors.push(`${rel}:${line}: \`${m[0]}\` — прозрачность на тексте; возьмите другой токен, а не долю от него`);
-  }
-}
-
-console.log(`палитра: ${Object.keys(light).length} токенов светлой темы, ${Object.keys(dark).length} тёмной`);
-for (const w of warnings) console.log(`  предупреждение: ${w}`);
-for (const e of errors) console.log(`  ОШИБКА: ${e}`);
-
-if (errors.length) {
-  console.log(`\n===CONTRAST_FAILED=== ошибок: ${errors.length}`);
-  process.exit(1);
-}
-console.log(`\n===CONTRAST_OK=== ошибок нет, предупреждений: ${warnings.length}`);

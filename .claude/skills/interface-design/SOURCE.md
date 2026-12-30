@@ -13,7 +13,7 @@
 - **What our rules override:** only this element's primitives (`components/ui/`, skill `use-shadcn`) and colours as tokens of
   `DESIGN-CONFIG`; every container carries `data-block`; words through the dictionaries; «render it» means `npm run eyes` at 1440 and
   390 px (skill `use-eyes`) — no inline render tool and no image generation; `.interface-design/system.md` is not created — the element's
-  design decisions live in `DESIGN-CONFIG` and `development-docs/`. A public page of the site is the design pass's work, not this skill's.
+  design decisions live in `DESIGN-CONFIG` and `own/development/`. A public page of the site is the design pass's work, not this skill's.
 
 Process: build — a vendored skill for the screens a person works in: the admin panel, dashboards, settings.
 Pass: main, design — the admin screens are built in the main pass and reviewed in the design pass.

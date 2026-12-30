@@ -14,7 +14,7 @@ import { writeFile, mkdir } from "node:fs/promises"
 import { join, dirname } from "node:path"
 import { collectRoutes } from "./check-api.mjs"
 
-const OUT = join(process.cwd(), "development-docs", "API-MAP.md")
+const OUT = join(process.cwd(), "own/development", "API-MAP.md")
 
 /**
  * Продукт, которому принадлежит маршрут, выводится из адреса: `/api/p1/...`
@@ -55,4 +55,4 @@ ${rows.map((r) => `| \`${r.url}\` | ${r.methods.join(", ") || "—"} | ${r.name}
 
 await mkdir(dirname(OUT), { recursive: true })
 await writeFile(OUT, body, "utf-8")
-console.log(`===API_MAP_BUILT=== ${rows.length} маршрутов → development-docs/API-MAP.md`)
+console.log(`===API_MAP_BUILT=== ${rows.length} маршрутов → own/development/API-MAP.md`)

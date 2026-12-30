@@ -6,7 +6,7 @@ description: >
   the terminal or in Telegram. Never without that request.
 ---
 
-<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
+<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: own/development/README.md, «Proof marks») -->
 
 # self-review
 
@@ -15,14 +15,14 @@ description: >
 **Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
 
 Result: the person got from 0 to 3 proposals, each resting on something that happened in this session; their answer to each is
-written into `development-docs/owner-decisions-on-skill-changes.md` word for word; what was accepted is applied and committed.
+written into `own/development/owner-decisions-on-skill-changes.md` word for word; what was accepted is applied and committed.
 Nothing is changed without their «yes».
 
 ## Where to look
 
 `npm run review:digest` — a digest of your last session: which skills were loaded, where a command failed and what came next,
 which commands repeated, what the person told you. Do not read the raw session file — it is hundreds of kilobytes; the digest is
-enough. Then the skills from its «Skills» line (their `SKILL.md`) and `development-docs/owner-decisions-on-skill-changes.md`.
+enough. Then the skills from its «Skills» line (their `SKILL.md`) and `own/development/owner-decisions-on-skill-changes.md`.
 
 Before each proposal — `npm run evolution -- <skill>` (`CLAUDE.md` for a rule of section 12): the skill's accepted changes, reverts
 and your person's decisions. The template's earlier decisions are in the journal's «Inherited from the template». The history is
@@ -54,12 +54,12 @@ No reason at all — say so: «nothing to improve». Do not invent a proposal fo
   `.env.local`, body as a UTF-8 file: `{ "from": "<element id>", "where": "<core | agent kit | template | neighbour …>",
   "signal": "<digest line>", "proposal": "<what to change>" }`; the core port — from the address in the «tell the node» line of
   your task or the core's `logs/runtime.json`) and tell the person: «this is not mine — passed to the node's inbox». Decisions on
-  such findings are not written into `development-docs/owner-decisions-on-skill-changes.md`.
+  such findings are not written into `own/development/owner-decisions-on-skill-changes.md`.
 - To the person — in their language, briefly: what happened, what to change, what it gives.
 
 ## After the answer
 
-1. In `development-docs/owner-decisions-on-skill-changes.md`, at the end of «Your person's decisions» — a line per proposal: date ·
+1. In `own/development/owner-decisions-on-skill-changes.md`, at the end of «Your person's decisions» — a line per proposal: date ·
    reason · proposal · the person's answer **word for word** · `this commit` if accepted, `—` if not (`npm run evolution` shows the
    commit from git).
 2. What was accepted — apply to the skill, then one commit of the skill and the decisions file, its message in English:
@@ -72,4 +72,4 @@ No reason at all — say so: «nothing to improve». Do not invent a proposal fo
 
 - Change a skill, `CLAUDE.md` or code without the person's «yes» to that specific proposal.
 - Start a review without a request, run subagents or trial runs of a skill.
-- Delete or rewrite earlier records of `development-docs/owner-decisions-on-skill-changes.md`.
+- Delete or rewrite earlier records of `own/development/owner-decisions-on-skill-changes.md`.

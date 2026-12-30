@@ -7,7 +7,7 @@ description: >
   a page.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; proven before it: loaded for the Preview address question; links #block= ended tasks a and e · report: development-docs/proofs/2026-10-07-page-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; proven before it: loaded for the Preview address question; links #block= ended tasks a and e · report: own/development/proofs/2026-10-07-page-skills.md -->
 
 # use-highlight
 

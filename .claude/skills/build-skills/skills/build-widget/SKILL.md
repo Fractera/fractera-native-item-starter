@@ -6,7 +6,7 @@ description: >
   «filter these», «make it interactive») and before writing any React file under `app/`.
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; the line «Its text for machines» (step 428) NOT proven; proven before it: loaded for a widget question and, after the fix, first for a widget task; #block= links · report: development-docs/proofs/2026-10-07-page-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: the tab is now named «Live site» and «Open in a new tab» is named — that wording is not re-proven; the line «Its text for machines» (step 428) NOT proven; proven before it: loaded for a widget question and, after the fix, first for a widget task; #block= links · report: own/development/proofs/2026-10-07-page-skills.md -->
 
 # build-widget
 

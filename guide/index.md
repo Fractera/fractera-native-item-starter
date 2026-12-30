@@ -59,7 +59,7 @@ A change is built beside the working version, checked, and only then takes its p
 
 ## Where it runs
 
-On your own computer or on your own server, as a part of a Fractera node. A node is a set of small servers that work together: apps for people and services for the apps. A native element is one of the services; it has a folder, an address, a journal and an agent of its own.
+On the machine of a Fractera node: a computer at home or a rented server. A node is a set of small servers that work together: apps for people and services for the apps. A native element is one of the services; it has a folder, an address, a journal and an agent of its own.
 
 ## In short
 

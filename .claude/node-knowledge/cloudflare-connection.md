@@ -5,7 +5,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 **When to read:** How this Fractera node reaches the internet through Cloudflare — the tunnel from the home computer, the temporary address of the first start, the person's own domain with a subdomain per element, the copy of public pages in Cloudflare Workers — what it gives and what it limits. Load it whenever the person asks about the internet, the address of the site, a domain, HTTPS, Cloudflare, «why is my site not opening», error 1016/1033/530, «is it safe», «does it cost money», and before you explain where this element can be reached. The thing you cannot guess: there is no server of ours in the path — the node's own machine is the server, Cloudflare carries it out through an outbound tunnel, and everything about the address is set on the core's pages, not in this element.
 
-<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
+<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: own/development/README.md, «Proof marks») -->
 
 # cloudflare-connection
 

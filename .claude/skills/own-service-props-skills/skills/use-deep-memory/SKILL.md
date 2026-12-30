@@ -15,7 +15,7 @@ description: >
 It is not your job unless section 11 of `CLAUDE.md` says you keep it: the core's main agent keeps, recalls and reminds. Read what they
 want by its purpose, never by a word (82 languages, typos, a phone's autocorrect), pass it on whole — `npm run tell-core -- "<their
 words>"` — and say so in one line. A decision about the step you are building with them goes verbatim into
-`development-docs/current-step.md` (skill `use-development-docs`). «Запиши меня к врачу» or «сохрани файл в проект» is no memory at all.
+`own/development/current-step.md` (skill `use-development-docs`). «Запиши меня к врачу» or «сохрани файл в проект» is no memory at all.
 
 ## Which store — before you design how anything is kept or found
 The owner of the node, 2026-12-04 (Telegram 3579–3585), after the core's main agent nearly built a second mirror of the projects tree

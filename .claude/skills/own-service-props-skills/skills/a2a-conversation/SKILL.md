@@ -11,7 +11,7 @@ description: >
 > at a connector — an agreed API call — so that the next time no model is needed (build). A native element talks only to the
 > elements of its own node.
 
-<!-- PROOF · PROVEN 2026-10-06: answered A2A tasks with npm run a2a -- reply (three live runs) · report: development-docs/proofs/2026-10-06-wake-and-a2a-skills.md -->
+<!-- PROOF · PROVEN 2026-10-06: answered A2A tasks with npm run a2a -- reply (three live runs) · report: own/development/proofs/2026-10-06-wake-and-a2a-skills.md -->
 
 # A2A conversation
 

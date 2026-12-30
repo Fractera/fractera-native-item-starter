@@ -74,6 +74,7 @@ function version(number, title) {
   if (last && newer(number, last) <= 0) throw new Error(`the last version is ${last}: the next one is larger`)
   const tools = own.groups.flatMap((g) => g.tools.map((t) => [`${g.name}/${t.name}`, { version: t.sheet.version, hash: t.hash }])), before = frozen()[last] ?? {}
   const fresh = tools.filter(([full, t]) => before[full]?.version !== t.version).map(([full, t]) => `${full} ${t.version}`)
+  // @node — the day a version was written, no person's hour
   const page = `---\nversion: ${number}\ndate: ${new Date().toISOString().slice(0, 10)}\ntitle: ${title}\ntools: ${fresh.join(', ')}\n---\n\n## What\n\n\n## Why\n\n\n## Proof\n\n\n## The way back\n\n`
   if (!existsSync(join(ROOT, `own/versions/${number}.md`))) writeFileSync(join(ROOT, `own/versions/${number}.md`), page)
   put(FROZEN, pretty({ ...frozen(), [number]: Object.fromEntries(tools) }))

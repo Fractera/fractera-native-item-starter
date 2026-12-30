@@ -7,7 +7,7 @@ description: >
   yourself).
 ---
 
-<!-- PROOF · PROVEN 2026-10-06: npm run passport -- me run first on wake, read whole · report: development-docs/proofs/2026-10-06-wake-and-a2a-skills.md -->
+<!-- PROOF · PROVEN 2026-10-06: npm run passport -- me run first on wake, read whole · report: own/development/proofs/2026-10-06-wake-and-a2a-skills.md -->
 
 # Who I am — from my passport
 

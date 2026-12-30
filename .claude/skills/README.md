@@ -5,7 +5,7 @@ element's one session (node steps 552, 910-2): `build-skills/` and `own-service-
 skills). Each group is a plugin (`.claude-plugin/plugin.json`) with its skills in `skills/<name>/SKILL.md`, and a skill is called by
 its name alone. Vendored skills stay here at the root, one folder per skill, each in its pass.
 
-Proof: ✅ — proven by a live run, the report is in `development-docs/proofs/`; «✅ 2026-10-07» — written, never checked live (in the
+Proof: ✅ — proven by a live run, the report is in `own/development/proofs/`; «✅ 2026-10-07» — written, never checked live (in the
 skill itself: a `<!-- PROOF … -->` mark under its header). Vendored skills are marked only here: their files change only by update.
 
 | Skill | Whose | What | Proof |
@@ -28,7 +28,7 @@ skill itself: a `<!-- PROOF … -->` mark under its header). Vendored skills are
 | `github-element` | ours, `build-skills` | saving the work to the element's own repository: Telegram — at once, terminal — on request; the core's push command and its answers | 🟨 2026-10-07: loaded first, step kept; no plan in steps-new |
 | `before-a-build` | ours, `build-skills` | weigh a rebuild or a deploy before it starts: the case matrix (plane, address, caller), what rides along, now / later / ask | new 2026-11-22 |
 | `use-tests-before-dev-finish` | ours, `build-skills` | proving a change before «done»: planned checks, machine + behaviour, spoil-and-restore, measurements that lie here | 🟨 2026-10-07: law kept, skill not loaded |
-| `use-development-docs` | ours, `build-skills` | carrying building in development-docs/: current-step.md first and on every event, steps small and larger, substep = commit, mid-step tasks, closing; when glossary, backlog, cancelled, reports, anti-patterns are read and written; notes vs empty records | 🟨 2026-10-07: law kept, skill not loaded |
+| `use-development-docs` | ours, `build-skills` | carrying building in own/development/: current-step.md first and on every event, steps small and larger, substep = commit, mid-step tasks, closing; when glossary, backlog, cancelled, reports, anti-patterns are read and written; notes vs empty records | 🟨 2026-10-07: law kept, skill not loaded |
 | `use-auth` | ours, `build-skills` | sign-in by the node's auth element, roles and inheritance, locks of a branch, a page and a door, bypasses, guests, a new role | ✅ 2026-10-07 (report 2026-10-07-node-skills.md) |
 | `use-element-tree` | ours, `build-skills` | the exact file tree of the element and the folders every branch must have; the guards that keep it | ✅ 2026-10-12 |
 | `connect-google-analytics` | ours, `build-skills` | the person gives a Google tag or a Search Console code: only the ID into «Site settings», banner + footer + policy pages turn on by themselves, check the page and GA Realtime of the property with THAT stream | 🟨 the steps were done live on lagrix 2026-10-11 by the node agent; not run by an element agent |

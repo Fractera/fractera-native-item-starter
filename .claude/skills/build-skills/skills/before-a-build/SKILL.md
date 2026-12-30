@@ -22,7 +22,7 @@ thinking happens before it.
 
 ## 1. The case matrix — which cells your change touches
 
-Put it into the step's plan (`development-docs/current-step.md`) before the build; every touched cell gets a proof, an untouched one a
+Put it into the step's plan (`own/development/current-step.md`) before the build; every touched cell gets a proof, an untouched one a
 word why.
 
 - **Plane:** a home computer (the owner at the machine passes what a server refuses) · a dedicated server (nginx in front; a custom

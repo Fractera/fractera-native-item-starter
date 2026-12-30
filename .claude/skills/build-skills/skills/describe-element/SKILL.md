@@ -6,7 +6,7 @@ description: >
   new door, skill, need or process.
 ---
 
-<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
+<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: own/development/README.md, «Proof marks») -->
 
 # describe-element
 

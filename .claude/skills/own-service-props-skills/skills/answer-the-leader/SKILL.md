@@ -20,7 +20,7 @@ The owner of the node, 2026-11-08: «навык который позволит 
 
 1. `npm run development` — the fragment `development` of your passport: steps, the current step, its state, the next action, when it
    was written.
-2. The head of `development-docs/current-step.md` — only its first lines («Active step», the last commit, the next action).
+2. The head of `own/development/current-step.md` — only its first lines («Active step», the last commit, the next action).
 3. They disagree, or the fragment is older than the last line of `current-step.md` — `current-step.md` is right: write the fragment
    again with `npm run development -- …` (skill `use-development-docs`).
 4. `npm run reply-core -- "<step N, its state; the last commit; the next action — at most three lines>"` and finish. Your «done» wakes

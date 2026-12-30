@@ -1,4 +1,4 @@
-# development-docs: the plan, the steps and the proofs of the work on this element
+# own/development: the plan, the steps and the proofs of the work on this element
 
 How this element is being built. Written by the element's agent, in English, as the work happens.
 The person's own words stay verbatim in quotes, with an English gist next to them.

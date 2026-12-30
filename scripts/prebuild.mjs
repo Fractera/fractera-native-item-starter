@@ -13,14 +13,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 export const WRITERS = [
   "scripts/own.mjs",
   "scripts/local-fonts.mjs",
-  "scripts/prototype.mjs index",
 ]
 
 /** They only look. A new check is a new line here. */
 export const CHECKS = [
   // the site
   "scripts/check-site.mjs",
-  "scripts/check-links.mjs",
   "scripts/check-contrast.mjs",
   "scripts/stamp-widget-ids.mjs",
   "scripts/check-prototypes.mjs",

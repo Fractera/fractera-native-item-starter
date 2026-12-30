@@ -1,11 +1,11 @@
 // Guard of the DEVELOPMENT DOCUMENTS (node step 412-1). Run: npm run check:dev-docs (also in prebuild).
 //
 // Two rules, both from the person (2026-10-06):
-// 1. Every entry of `development-docs/` is named in its README — a document nobody lists is never opened.
+// 1. Every entry of `own/development/` is named in its README — a document nobody lists is never opened.
 //    Folders count as one entry (`steps-new/`); dot files (`.gitkeep`) are ignored.
 // 2. English only: «категорически требовать записи всех документов только на английском языке». Search here is literal,
 //    and one Russian word has six case forms. Cyrillic is allowed only inside quotes «…», "…", “…” — the person's own words.
-//    Checked in `development-docs/**/*.md`, in `CLAUDE.md` and in `.claude/modes/*.md` (node step 552-5).
+//    Checked in `own/development/**/*.md`, in `CLAUDE.md` and in `.claude/modes/*.md` (node step 552-5).
 //
 // What it does not see: a Latin-script text in another language, and quoted Russian used instead of an English sentence.
 
@@ -13,22 +13,22 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const DOCS = path.join(ROOT, "development-docs");
+const DOCS = path.join(ROOT, "own/development");
 const problems = [];
 
 if (!fs.existsSync(DOCS)) {
-  console.error("check:dev-docs — development-docs/ is missing");
+  console.error("check:dev-docs — own/development/ is missing");
   process.exit(1);
 }
 
 // Rule 1: every entry is listed in README.md.
 const readme = fs.existsSync(path.join(DOCS, "README.md")) ? fs.readFileSync(path.join(DOCS, "README.md"), "utf8") : null;
-if (readme === null) problems.push("development-docs/README.md is missing");
+if (readme === null) problems.push("own/development/README.md is missing");
 else {
   for (const entry of fs.readdirSync(DOCS, { withFileTypes: true })) {
     if (entry.name.startsWith(".") || entry.name === "README.md") continue;
     const name = entry.isDirectory() ? `${entry.name}/` : entry.name;
-    if (!readme.includes("`" + name + "`")) problems.push(`development-docs/${name} is not listed in development-docs/README.md`);
+    if (!readme.includes("`" + name + "`")) problems.push(`own/development/${name} is not listed in own/development/README.md`);
   }
 }
 
@@ -37,10 +37,10 @@ else {
 // the core shows only existing files, and the glossary, backlog and cancelled list were gone for days with every check green.
 const REQUIRED = [
   "current-step.md", "steps-new/", "steps-done/", "pre-steps/", "glossary.md", "anti-patterns.md", "backlog.md", "cancelled.md",
-  "reports/", "proofs/", "owner-decisions-on-skill-changes.md", "translation-debt.md",
+  "reports/", "proofs/", "owner-decisions-on-skill-changes.md",
 ];
 for (const name of REQUIRED) {
-  if (!fs.existsSync(path.join(DOCS, name))) problems.push(`development-docs/${name} is required and missing (README, «Every document below exists from the element's birth»)`);
+  if (!fs.existsSync(path.join(DOCS, name))) problems.push(`own/development/${name} is required and missing (README, «Every document below exists from the element's birth»)`);
 }
 
 // Rule 2: no Cyrillic outside quotes.

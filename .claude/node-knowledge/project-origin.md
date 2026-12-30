@@ -5,7 +5,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 **When to read:** How a Fractera project is born and stays updatable — only from the person's own fork of github.com/Fractera/web4-node-starter-kit, cloned to the machine the node will stand on; why any other copy is refused; how updates come («Sync fork» for the node, «Update» for an element); how a node is restored on a new computer. Load it whenever the person asks how to install, start, move or copy the project, «can I download it as a zip», «my friend gave me his copy», «how do I get updates», «I have a new computer», or sees ===ORIGIN_OUTDATED=== or «non-original Fractera project». The thing you cannot guess: the origin is checked by the node itself — a project that is not a direct fork of the original never installs, because only a fork keeps the road to updates open.
 
-<!-- PROOF · PARTIAL 2026-10-07: loaded, answer right; the «Update» line changed after the run · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: loaded, answer right; the «Update» line changed after the run · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # project-origin
 

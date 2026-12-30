@@ -67,7 +67,7 @@ const alarm = process.argv.includes('--alarm')
 // … это действие должно жить … у каждого элемента»): the node counts your window and from 55 % tells you so; you decide. `--reset` asks
 // the core's door POST /api/agents/session { action: clear, continue: true } for THIS element: when your turn ends the bridge clears
 // the window and wakes your fresh session with `⟦node · context-reset …⟧` — it reads «## Letter to my next session» in
-// development-docs/current-step.md first. Nobody is asked; write and commit the letter before you run it.
+// own/development/current-step.md first. Nobody is asked; write and commit the letter before you run it.
 if (process.argv.includes('--reset')) {
   const me = ownId()
   const at = coreUrl()
@@ -75,9 +75,9 @@ if (process.argv.includes('--reset')) {
   if (!me) fail('this element has no id (OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json → id)')
   if (!at || !nodeKey) fail('the core is unknown here (NODE_DOMAIN_FILE → logs/runtime.json, SETTINGS_SECRET in .env.local)')
   try {
-    const letter = readFileSync(join(root, 'development-docs', 'current-step.md'), 'utf8')
-    if (!/^## Letter to my next session/m.test(letter)) fail('write «## Letter to my next session» at the top of development-docs/current-step.md and commit it first')
-  } catch (e) { if (e?.code === 'ENOENT') fail('no development-docs/current-step.md — write your letter there first') }
+    const letter = readFileSync(join(root, 'own/development', 'current-step.md'), 'utf8')
+    if (!/^## Letter to my next session/m.test(letter)) fail('write «## Letter to my next session» at the top of own/development/current-step.md and commit it first')
+  } catch (e) { if (e?.code === 'ENOENT') fail('no own/development/current-step.md — write your letter there first') }
   try {
     const r = await fetch(`${at}/api/agents/session`, {
       method: 'POST',

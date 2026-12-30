@@ -1,12 +1,12 @@
 ---
 name: use-development-docs
 description: >
-  Builder skill. Carrying a building step in `development-docs/` so no work is lost when the session ends. Load it only when a
+  Builder skill. Carrying a building step in `own/development/` so no work is lost when the session ends. Load it only when a
   step is bigger than one change: a plan with several results, a step that closes, a new task in the middle of a step, the context
   running out, or before creating any file to track work. Not for a small task or a worker job (`order-summary`).
 ---
 
-<!-- PROOF · PARTIAL 2026-10-07: loaded first after «yes», current-step.md kept on events; no plan in steps-new/; the pre-steps intake (added 2026-10-07) and glossary, backlog, cancelled, reports (added 2026-10-08, step 435-5) and the `Serves:` line (added 2026-10-18, node step 536-2) NOT proven · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PARTIAL 2026-10-07: loaded first after «yes», current-step.md kept on events; no plan in steps-new/; the pre-steps intake (added 2026-10-07) and glossary, backlog, cancelled, reports (added 2026-10-08, step 435-5) and the `Serves:` line (added 2026-10-18, node step 536-2) NOT proven · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # use-development-docs
 
@@ -15,7 +15,7 @@ description: >
 **Process: build** — this skill changes the element as a thing: code, commit, rebuild; confirm with the three lines of `.claude/modes/build.md` («Confirm the request first»).
 > you build; whether the work is carried in these documents is not optional.
 
-What each file holds, who writes it and when it is opened — `development-docs/README.md`; this skill is how to use them.
+What each file holds, who writes it and when it is opened — `own/development/README.md`; this skill is how to use them.
 Everything here is English; the person's own words stay verbatim in quotes «…» with an English gist next to them
 (`npm run check:dev-docs` refuses Cyrillic outside quotes and any file the README does not list).
 
@@ -112,8 +112,8 @@ The owner of the node, 2026-10-23: «вернуться соответствую
 ленте шагов продолжить разработку постепенно закручивая фичу внутри каждого шага». A wish that grows a feature some closed step built
 goes into that step as a new substep, never into a new step for the same feature:
 
-1. Bring the plan back from git into `steps-new/`, whole: `git log --diff-filter=D --format=%H -1 -- development-docs/steps-new/<file>`
-   finds the commit that removed it, `git show <hash>^:development-docs/steps-new/<file> > development-docs/steps-new/<file>` restores
+1. Bring the plan back from git into `steps-new/`, whole: `git log --diff-filter=D --format=%H -1 -- own/development/steps-new/<file>`
+   finds the commit that removed it, `git show <hash>^:own/development/steps-new/<file> > own/development/steps-new/<file>` restores
    it. No plan in git (it was a small step) — write the plan file now from `steps-done/<N>.md`.
 2. Add the substep `<N>-<k>`: the person's words verbatim, what it builds, its checks; make the step active in `current-step.md`.
 3. After the person's «yes» to the substep, build it. The core shows the step in progress again next to its items and in its stage.

@@ -10,7 +10,7 @@ next: /how-it-works/refusals, /stay-in-control
 ---
 ## A tool knows what, an engine knows who
 
-A tool knows what has to be made: a cover of this size with these words. An engine knows who makes it: a service on the internet, a program on your computer or a few lines of code. Models are replaced several times a year while a cover stays a cover, so the two lie in different folders.
+A tool knows what has to be made: a cover of this size with these words. An engine knows who makes it: a service on the internet, a program on the node's machine or a few lines of code. Models are replaced several times a year while a cover stays a cover, so the two lie in different folders.
 
 The engines of this element:
 
@@ -39,7 +39,7 @@ The sheet says `owner`. The owner's key pays for the apps of the same project. A
 
 ### Nobody
 
-The sheet says `nobody`. The engine is a program or a piece of code on your own computer.
+The sheet says `nobody`. The engine is a program or a piece of code on the node's own machine.
 
 ## How an app learns which services are open to it
 

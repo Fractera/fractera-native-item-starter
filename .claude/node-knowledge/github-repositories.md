@@ -5,7 +5,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 **When to read:** How every element of a Fractera node keeps itself on GitHub as its own repository — created by the person's button, named after the fork and the element's address, renamed together with the element, a common token or the element's own, importing another repository, and how the node is restored from them. Load it whenever the person asks where an element is stored, how to export an element as a separate service, «create a repository», «rename the element», «use another repository», «what token», «the red GitHub bar», or how to restore the node. Sending commits is skill `github-element`; selling an element is not this skill. The thing you cannot guess: repositories are created and renamed by the node with the person's token, one element at a time by a button — never by you and never automatically.
 
-<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
+<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: own/development/README.md, «Proof marks») -->
 
 # github-repositories
 

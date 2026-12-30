@@ -15,7 +15,7 @@ import { factsOf, methodsOf } from '../lib/site/facts.mjs'
 import { anchor, headingsOf, isLegal, pageAt, partsOf, pictures, questionsOf, readPages } from '../lib/site/pages.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const FOLDER = /^(?:own|lib|app|scripts|guide|components|config|public|styles|\.claude|development-docs|OWN-SERVICE-PROPS|APP-CONFIG|DESIGN-CONFIG)\/[^\s<…*]*$/
+const FOLDER = /^(?:own|lib|app|scripts|guide|components|config|public|styles|\.claude|OWN-SERVICE-PROPS|APP-CONFIG|DESIGN-CONFIG)\/[^\s<…*]*$/
 const LATER = /coming soon|not (?:built|working|ready|available) yet|work in progress|under construction|lorem ipsum/i
 
 /** The door of an address: a folder in square brackets takes any word. @param {string} root @param {string} address @returns {string | null} */

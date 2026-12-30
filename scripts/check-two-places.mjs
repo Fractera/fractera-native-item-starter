@@ -44,7 +44,7 @@ const known = CORE ? new Set(Object.keys(JSON.parse(readIf('lib/instructions/ski
 const SKIP = new RegExp([
   /\.test\.|\.test-|test-kit|\.d\.m?ts$|\.cases\.json$/, // a test names the wrong line on purpose
   /^(public|data|logs|study|node_modules|\.next|WEB4-ITEMS|WEB4-ITEMS-REGISTRY)\//,
-  /^development-docs\//, // records: what was said on a day stays as it was said
+  /^own\/development\//, // records: what was said on a day stays as it was said
   /(^|\/)(package-lock|npm-shrinkwrap)\.json$|^tsconfig/,
   /^lib\/agent-kit\/skills\/catalog\/|^\.claude\/skills\/(ai-elements|ai-sdk|shadcn|humanizer|interface-design)\//, // other people's texts
   /(^|\/)check-two-places\.mjs$|(^|\/)two-places-(debt|own)\.json$/,

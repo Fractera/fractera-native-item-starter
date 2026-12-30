@@ -7,7 +7,7 @@ description: >
   visitor is.
 ---
 
-<!-- PROOF · PROVEN 2026-10-07: loaded twice; after the fix the door task planned the stranger check right · report: development-docs/proofs/2026-10-07-node-skills.md -->
+<!-- PROOF · PROVEN 2026-10-07: loaded twice; after the fix the door task planned the stranger check right · report: own/development/proofs/2026-10-07-node-skills.md -->
 
 # use-auth
 

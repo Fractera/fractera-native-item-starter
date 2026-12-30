@@ -7,7 +7,7 @@ description: >
   language.
 ---
 
-<!-- PROOF · PROVEN 2026-10-07: loaded on a Telegram wake, answered with reply, first task read whole · report: development-docs/proofs/2026-10-07-page-skills.md -->
+<!-- PROOF · PROVEN 2026-10-07: loaded on a Telegram wake, answered with reply, first task read whole · report: own/development/proofs/2026-10-07-page-skills.md -->
 
 # telegram-channel
 

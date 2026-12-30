@@ -38,4 +38,4 @@ never invent a replacement for the sake of a grade.
 
 ## 5. After the verdict
 The grade, the named sections and the screenshots go to your person; fixes start after their yes — a new section in your design pass
-(`.claude/modes/build-design.md`). The verdict and their word go into `development-docs/current-step.md`. No review runs by itself.
+(`.claude/modes/build-design.md`). The verdict and their word go into `own/development/current-step.md`. No review runs by itself.

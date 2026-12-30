@@ -5,7 +5,7 @@ costs nothing until read. Before asking the core how the node works (`ask-core`)
 
 **When to read:** The free temporary Cloudflare address a Fractera node gets on its first start — what it is for, why it cannot be a permanent link (not on a business card, not in an advert, not in a contract), what is closed on it, what to do when it stops opening, and why the person should switch to their own domain as early as possible. Load it whenever the person shares or asks about a `*.trycloudflare.com` address, «my link stopped working», error 1016/1033, «can I print this link», «why is there no sign-in», «why is the panel read-only», or asks about a domain. The thing you cannot guess: the address changes on every restart of the tunnel, and the node never replaces it by itself — a link already given away would silently die.
 
-<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: development-docs/README.md, «Proof marks») -->
+<!-- PROOF · NOT PROVEN yet: written, never checked by a live run (rules: own/development/README.md, «Proof marks») -->
 
 # temporary-domain
 

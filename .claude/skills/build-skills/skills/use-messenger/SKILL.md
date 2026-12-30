@@ -6,7 +6,7 @@ description: >
   message list, a prompt input («мессенджер», «чат», «переписка») — and before adding any chat UI anywhere.
 ---
 
-<!-- PROOF · PROVEN 2026-10-12 · report: development-docs/proofs/2026-10-12-six-skills.md (in roman) -->
+<!-- PROOF · PROVEN 2026-10-12 · report: own/development/proofs/2026-10-12-six-skills.md (in roman) -->
 
 # use-messenger
 

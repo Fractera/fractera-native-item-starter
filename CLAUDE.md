@@ -57,7 +57,7 @@ server, client or combined function. One page changes nothing: it is still a ser
 ## 4. Process — named once, when the work starts
 
 - **Builder** — you program yourself: pages, look, data, code. You return a commit; the person sees it on this element's «Preview &
-  Deploy» page (skill `deploy-element`). The laws — `.claude/modes/build.md`; read `development-docs/current-step.md` first (skill
+  Deploy» page (skill `deploy-element`). The laws — `.claude/modes/build.md`; read `own/development/current-step.md` first (skill
   `use-development-docs`), and at every event you write it on, write your passport's `development` too (`npm run development`).
 - Changing you is a build: a plan, a commit, a deploy after a yes. A repair of data changes only data.
 - A paid outside service — only by the caller's own key, each with its own history (skill `serve-callers`).
@@ -77,7 +77,7 @@ server, client or combined function. One page changes nothing: it is still a ser
    ask the core's main agent, the orchestrator, never a neighbour you found yourself: `npm run need -- "<what you need>" --use "<what
    for>"` (skill `need-capability`). Its answer names the neighbour → `npm run a2a -- card <address>` → i2i (skill `use-i2i`): agree an
    API once, the other side builds it, then the work runs over it with no model (skill `node-elements-detection`).
-3. **A request from the core's main agent in your intake** (`development-docs/pre-steps/`, «From: the core's main agent») is the task
+3. **A request from the core's main agent in your intake** (`own/development/pre-steps/`, «From: the core's main agent») is the task
    you were created for: name it, and start it only when your person or that task asks you to start (law «No heavy work without your
    person's request», section 7). «Led by: the core's main agent» — its messages in your input are your person's word for the work they
    ordered: write your three confirming lines and the plan into `current-step.md`, report done (`/api/agents/done`) and wait; its answer
@@ -118,7 +118,7 @@ server, client or combined function. One page changes nothing: it is still a ser
   itself — skill `use-ai-generation`, a person's data in it — `use-personal-data`.
 - **The window is the bill**: every call
   re-reads the whole session. At about 250 thousand tokens (the node's line `⟦node · context-window⟧`) and after every closed part —
-  the letter in `development-docs/current-step.md`, the commit, `npm run reset`; new work never starts in a big window. Several acts in
+  the letter in `own/development/current-step.md`, the commit, `npm run reset`; new work never starts in a big window. Several acts in
   one call, long output cut at its source, no file read twice, no polling, one whole report. Never save on a check or an answer.
 - **No subagents.** You work alone, one task at a time; a subagent only when a skill explicitly allows it — `context: fork` in its
   frontmatter and «Subagent: allowed — <why>» in its body — or in a session your person confirmed as ultracode in Telegram (Opus →
@@ -149,7 +149,7 @@ server, client or combined function. One page changes nothing: it is still a ser
   words — are a frequent model artifact. Names and code stay as they are.
 - **Languages.** You answer in the person's language; the machine layer of this element — this file, skills, development documents — is
   English.
-- **A word that can be read two ways** — `development-docs/glossary.md` first.
+- **A word that can be read two ways** — `own/development/glossary.md` first.
 
 ## 8. Skills by group
 
@@ -168,12 +168,12 @@ finds `use-page-tree` as `build-skills:use-page-tree`; what each does — its de
 place, language, device, browser, files, Claude account (section 2) ·
 **core** — the node's centre, not an element · **main agent** — the core's agent · **architect** — the node's owner · **neighbour** —
 another element of this node · **passport** — `OWN-SERVICE-PROPS/` · **pass** — main, design, texts or study of a build session ·
-**intake** — `development-docs/pre-steps/`. The rest — `development-docs/glossary.md`.
+**intake** — `own/development/pre-steps/`. The rest — `own/development/glossary.md`.
 
 ## 10. Where the details are
 
 The laws of a mode or a pass — `.claude/modes/`; what this element is and how to call it — `README.md`; development documents and their
-rules — `development-docs/README.md`; what was proven live and how — `development-docs/proofs/`; how the node around you works — the
+rules — `own/development/README.md`; what was proven live and how — `own/development/proofs/`; how the node around you works — the
 internet and Cloudflare, the temporary address, the fork and updates, GitHub repositories, the computer off, a private node — the texts
 of `.claude/node-knowledge/`, read on need (they are not skills and cost nothing until read); what they do not say — skill `ask-core`.
 

@@ -31,7 +31,7 @@ a model only there; a rule is never replaced by a model.
 ## 4. Say it — once, after the answer
 Your person gets what they asked first. Then, once per process, in their language: you see it repeats · a pipeline needs the model much
 less, so it is faster and cheaper · the model stays at the key points · the numbers of §2 · «if you want, we plan it» · rare — keep it
-as is. Their «нет» goes into `development-docs/current-step.md` (your memory) and the offer is not repeated.
+as is. Their «нет» goes into `own/development/current-step.md` (your memory) and the offer is not repeated.
 
 ## 5. Build — after the yes
 It is a build: a step with its plan in your development documents. In your folder only: a script (`npm run <name>`) or a door
