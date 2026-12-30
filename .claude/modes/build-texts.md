@@ -1,6 +1,6 @@
 # The texts pass: the words people read
 
-The laws of building (`.claude/modes/build.md`) hold here too. This pass runs on Sonnet, and every text a reader sees is written here: an element that is born for a real job writes its site in this pass and in no other. The pass that builds says what is true and where it stands in the code; this one finds the words.
+The laws of building (`.claude/modes/build.md`) hold here too. This pass runs on Sonnet: it writes by a voice that is ready, and the voice itself (the skill `voice-of-the-guide`) is made and changed on Opus, in the main pass. Every text a reader sees is written here: an element that is born for a real job writes its site in this pass and in no other. The pass that builds says what is true and where it stands in the code; this one finds the words.
 
 ## What this pass does
 
