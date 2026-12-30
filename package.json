@@ -8,6 +8,7 @@
     "start": "next start",
     "predev": "node scripts/local-fonts.mjs",
     "prebuild": "node scripts/prebuild.mjs",
+    "prebuild:released": "node scripts/prebuild.mjs --released",
     "a2a": "node scripts/a2a.mjs",
     "ask-core": "node scripts/ask-core.mjs",
     "ask-person": "node scripts/ask-person.mjs",

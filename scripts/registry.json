@@ -79,6 +79,7 @@
       "what": "How the code becomes a running server.",
       "commands": {
         "prebuild": { "what": "Runs every check below. One red check, and nothing is built.", "takes": "nothing", "gives": "the red checks in full, or one green line" },
+        "prebuild:released": { "what": "The same list without its tests: a machine that installs a released version runs it, since the tests passed where the version was released.", "takes": "nothing", "gives": "the red checks in full, or one green line" },
         "build": { "what": "Builds the server and the pages.", "takes": "nothing", "gives": "the build" },
         "start": { "what": "Starts the built server.", "takes": "nothing", "gives": "a server at the port of this element" },
         "predev": { "what": "Copies the fonts of the site out of their packages.", "takes": "nothing", "gives": "the files of the fonts" },

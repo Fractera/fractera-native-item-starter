@@ -1,6 +1,8 @@
 // EVERY CHECK OF THIS ELEMENT, BEFORE EVERY BUILD: `npm run prebuild` (npm runs it by itself before `npm run build`).
 // The list below is the whole of it. What writes files runs first, one after another; the checks only read, so they run side by side.
 // A green check says nothing; a red one is printed whole. One red check and there is no build.
+// `--released`: a machine that only installs a released version leaves the tests out. They passed where the version was released, and a test
+// that knows the clock or the speed of one machine must not stop another one.
 import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
 import { cpus } from "node:os"
@@ -59,6 +61,11 @@ export const CHECKS = [
   "scripts/check-dev-docs.mjs",
 ]
 
+/** Does this line prove the code (a test), or does it look at this folder? */
+const isProof = (line) => /\.test\.mjs(?: |$)/.test(line)
+/** The checks of this run. @param {boolean} released */
+export const checksOf = (released) => (released ? CHECKS.filter((line) => !isProof(line)) : CHECKS)
+
 const run = (line) => new Promise((done) => {
   const at = Date.now()
   let said = ""
@@ -69,14 +76,15 @@ const run = (line) => new Promise((done) => {
   child.on("close", (code) => done({ line, code: code ?? 1, said, ms: Date.now() - at }))
 })
 
-async function all() {
+async function all(released) {
+  const checks = checksOf(released), left = CHECKS.length - checks.length
   const started = Date.now()
   const red = []
   for (const line of WRITERS) {
     const r = await run(line)
     if (r.code !== 0) red.push(r)
   }
-  const waiting = [...CHECKS]
+  const waiting = [...checks]
   const lanes = Math.max(2, Math.min(cpus().length, Number(process.env.PREBUILD_LANES) || 6))
   await Promise.all(Array.from({ length: lanes }, async () => {
     for (let line = waiting.shift(); line; line = waiting.shift()) {
@@ -86,9 +94,9 @@ async function all() {
     }
   }))
   for (const r of red) console.error(`\n✗ ${r.line}\n${r.said.trim()}`)
-  const total = WRITERS.length + CHECKS.length
-  console.log(`\n${red.length ? "===PREBUILD_FAILED===" : "===PREBUILD_OK==="} ${total - red.length} of ${total} checks, ${((Date.now() - started) / 1000).toFixed(1)} s`)
+  const total = WRITERS.length + checks.length
+  console.log(`\n${red.length ? "===PREBUILD_FAILED===" : "===PREBUILD_OK==="} ${total - red.length} of ${total} checks, ${((Date.now() - started) / 1000).toFixed(1)} s${left ? `; ${left} tests passed where this version was released` : ""}`)
   process.exit(red.length ? 1 : 0)
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await all()
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await all(process.argv.includes("--released"))

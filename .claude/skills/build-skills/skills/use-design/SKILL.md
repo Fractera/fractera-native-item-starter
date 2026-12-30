@@ -1,7 +1,7 @@
 ---
 name: use-design
 description: >
-  Builder skill. Changes the look of this element's site: colours of both themes, fonts, type scale, corners, spacing, width and the design brief. Load it when the architect says «make it darker», «bigger text», «our brand colours» or «rounder corners», wants the look of a sibling, and before you write a colour, font or radius into code.
+  Builder skill. Changes the look of this element's site: colours, fonts, type scale, corners, spacing, width and the design brief. Load it when the architect says «make it darker», «bigger text», «our brand colours» or «rounder corners», wants the look of a sibling, and before you write a colour, font or radius into code.
 ---
 
 # The look of the site

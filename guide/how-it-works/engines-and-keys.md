@@ -53,21 +53,21 @@ The element answers engine by engine
   "ok": true,
   "who": "hq",
   "engines": [
-    { "engine": "painter", "service": "Sample painter", "open": true, "payer": "nobody", "groups": ["pictures"] },
+    { "engine": "painter", "service": "Sample painter", "page": null, "open": true, "payer": "nobody", "groups": ["pictures"] },
     {
-      "engine": "speaker", "service": "Sample speaker", "open": false, "groups": ["sound"],
+      "engine": "speaker", "service": "Sample speaker", "page": "https://fractera.ai", "open": false, "groups": ["sound"],
       "refusal": {
         "code": "no_key",
         "why": "“hq” pays for Sample speaker with its own key and has not given one yet",
         …
       }
     },
-    { "engine": "writer", "service": "Sample writer", "open": true, "payer": "nobody", "groups": ["texts"] }
+    { "engine": "writer", "service": "Sample writer", "page": null, "open": true, "payer": "nobody", "groups": ["texts"] }
   ]
 }
 ```
 
-The answer says whether a key is there. The key itself is never shown.
+The answer says whether a key is there. The key itself is never shown. `page` is the page of the service where a key is got and an empty account is filled.
 
 ## How a key gets to the element
 
