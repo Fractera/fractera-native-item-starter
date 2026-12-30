@@ -26,6 +26,7 @@ export const CHECKS = [
   "scripts/own-add.test.mjs",
   // the site
   "scripts/check-site.mjs",
+  "scripts/check-parts.test.mjs", // the check itself reads the built pages: the last step of `npm run build`
   "lib/site/addresses.test.mjs",
   "scripts/check-contrast.mjs",
   "scripts/stamp-widget-ids.mjs",

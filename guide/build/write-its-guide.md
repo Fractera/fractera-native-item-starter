@@ -67,6 +67,7 @@ back | The drawing comes back | To the same chat.
 |---|---|
 | `road` | Steps, one after another |
 | `exchange` | A request and what came back |
+| `compare` | One thing before and after, with the number of connections |
 | `fan` | Many on one side, one in the middle, many on the other |
 | `tree` | Folders, or a list with explanations |
 

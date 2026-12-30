@@ -7,6 +7,16 @@ order: 0
 changed: 2026-12-30
 next: /how-it-works, /build, /stay-in-control
 ---
+```compare
+Every app connects by itself
+First app, Second app, Third app -> A model, A paid service, A program
+---
+With a native element
+First app, Second app, Third app -> Native element -> A model, A paid service, A program
+---
+All apps send their requests in the same way. Only the element knows which service works behind a tool, so a new service means one change instead of three.
+```
+
 ## What is a native element?
 
 A native element is a program on your node that does one kind of work for all your apps. The node is the computer or the server where Fractera is installed.
@@ -14,11 +24,6 @@ A native element is a program on your node that does one kind of work for all yo
 If several apps need the same thing, for example web search or file storage, use a native element. You connect the service once, in the element, and every app sends its requests there.
 
 If you choose another service later, you change it only in the element. The apps continue to work without any changes.
-
-```fan
-First app, Second app, Third app -> Native element -> A model, A paid service, A program
-All apps send their requests in the same way. Only the element knows which service works behind a tool.
-```
 
 ## What do you get?
 

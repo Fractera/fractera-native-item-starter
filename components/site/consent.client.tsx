@@ -36,7 +36,7 @@ export function Consent({ id }: { id: string }) {
     setOpen(false)
   }
   return (
-    <section data-block="dhq8t" aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card font-sans text-sm shadow-lg">
+    <section data-block="dhq8t" data-cookie-strip aria-label="Cookies" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card font-sans text-sm shadow-lg">
       <div data-block="mjswg" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 sm:px-6 lg:px-8">
         <span className="min-w-56 flex-1">May this site measure its visits? <a href="/cookies" className="underline underline-offset-2">Cookies</a></span>
         <span className="flex gap-2">

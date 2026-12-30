@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/check-parts.mjs",
     "start": "next start",
     "predev": "node scripts/local-fonts.mjs",
     "prebuild": "node scripts/prebuild.mjs",
@@ -26,6 +26,7 @@
     "check:encoding": "node scripts/scan-broken-characters.mjs",
     "check:instruction": "node scripts/check-instruction.mjs",
     "check:live-env": "node scripts/check-live-env.mjs",
+    "check:parts": "node scripts/check-parts.mjs",
     "check:passport": "node scripts/check-passport.mjs",
     "check:prototypes": "node scripts/check-prototypes.mjs",
     "check:site": "node scripts/check-site.mjs",

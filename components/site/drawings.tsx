@@ -1,4 +1,4 @@
-import { exchangeOf, fanOf, roadOf, type Tone } from "@/lib/site/drawings.mjs"
+import { compareOf, exchangeOf, fanOf, roadOf, type Tone } from "@/lib/site/drawings.mjs"
 import { blockOf } from "@/lib/site/pages.mjs"
 import { cn } from "@/lib/utils"
 
@@ -58,10 +58,10 @@ export function ExchangeDrawing({ text }: { text: string }) {
 }
 
 /** Lines between two columns: each name of one side runs to each name of the other. They are drawn in a square and stretched. */
-function Lines({ from, to }: { from: number; to: number }) {
+function Lines({ from, to, ink = "text-input" }: { from: number; to: number; ink?: string }) {
   const y = (i: number, n: number) => ((i + 0.5) / n) * 100
   return (
-    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full text-input">
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={cn("h-full w-full", ink)}>
       {Array.from({ length: from }, (_, a) => Array.from({ length: to }, (_, b) => (
         <path key={`${a}-${b}`} d={`M0 ${y(a, from)} C 55 ${y(a, from)}, 45 ${y(b, to)}, 100 ${y(b, to)}`} fill="none" stroke="currentColor" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       )))}
@@ -90,6 +90,39 @@ export function FanDrawing({ text }: { text: string }) {
         ])}
       </div>
       {note && <figcaption data-block="kr6r0" className="mt-4 text-center text-[length:var(--fs-small)] leading-snug text-muted-foreground">{note}</figcaption>}
+    </figure>
+  )
+}
+
+/** The same apps and services twice: the lines a person has to connect are the drawing, and their number is counted from it. */
+export function CompareDrawing({ text }: { text: string }) {
+  const { sides, note } = compareOf(text)
+  return (
+    <figure data-block={`compare${blockOf(text)}`} className="rounded-xl border bg-card px-4 py-5 sm:px-6 sm:py-7">
+      <div data-block="cmp01" className="grid gap-x-10 gap-y-9 md:grid-cols-2">
+        {sides.map((s) => {
+          const hub = s.columns.length === 3
+          return (
+            <div data-block={`side${blockOf(s.title)}`} key={s.title} className="flex flex-col">
+              <p data-block="cmp02" className="font-sans text-[1.0625rem] leading-snug font-semibold">{s.title}</p>
+              <div data-block="cmp03" className={cn("mt-4 grid grow items-stretch", hub ? "grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,0.85fr)_1.5rem_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)]")}>
+                {s.columns.map((names, c) => [
+                  c > 0 && <Lines key={`lines-${c}`} from={s.columns[c - 1].length} to={names.length} ink={!hub ? "text-destructive" : c === 1 ? "text-tone-reach" : "text-tone-data"} />,
+                  <ul data-block="cmp04" key={c} className="flex flex-col justify-around gap-2.5">
+                    {names.map((n) => (
+                      <li data-block="cmp05" key={n} className={cn("grid min-h-14 place-items-center rounded-lg border px-1 py-2 text-center font-sans text-[0.8125rem] leading-tight font-semibold", c === 0 ? SIDES.left : hub && c === 1 ? cn(SIDES.hub, "flex-1") : SIDES.right)}>{n}</li>
+                    ))}
+                  </ul>,
+                ])}
+              </div>
+              <p data-block="cmp06" className="mt-4 flex items-baseline gap-2.5 font-sans text-[0.9375rem] leading-snug">
+                <span className={cn("text-3xl leading-none font-semibold tabular-nums", hub ? "text-tone-data" : "text-destructive")}>{s.count}</span> connections to services
+              </p>
+            </div>
+          )
+        })}
+      </div>
+      {note && <figcaption data-block="cmp07" className="mt-6 border-t pt-4 text-[length:var(--fs-small)] leading-normal text-muted-foreground">{note}</figcaption>}
     </figure>
   )
 }

@@ -1,0 +1,25 @@
+{
+  "title": "Don’t take our word for it. Ask Google",
+  "sub": "So that our answer does not look biased, ask Google’s AI about %NAME%.",
+  "label": "A question about %NAME%:",
+  "prefix": "I have a question about %NAME%, a native element of Fractera (website fractera.ai), a program on a home computer or a server that does one kind of work for all your apps and is changed by a Claude Code agent inside it:",
+  "items": [
+    "Do I have to know how to program to use it?",
+    "Which AI models and services can it use?",
+    "Where are my keys kept if I use it?",
+    "What does it cost to run it?",
+    "How is it different from an MCP server?",
+    "Can another app or a stranger see my requests?"
+  ],
+  "own": "Write your own question",
+  "go": "Ask Google",
+  "foot": "The answer opens in a new tab. Google writes it, not Fractera.",
+  "corner": "Not clear? Ask Google",
+  "close": "Close",
+  "back": {
+    "title": "Is it clearer now?",
+    "text": "If you still have questions, ask again. Google will answer once more.",
+    "get": "Got it, get %NAME%",
+    "own": "Ask my own question"
+  }
+}

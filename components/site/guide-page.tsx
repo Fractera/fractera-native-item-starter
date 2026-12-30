@@ -1,4 +1,6 @@
 import Link from "next/link"
+import type { ReactNode } from "react"
+import { AskSection } from "@/components/ask-google/ask-section"
 import { SiteFoot, SiteHead } from "@/components/site/frame"
 import { GitHubMark } from "@/components/site/github-mark"
 import { Markdown } from "@/components/site/markdown"
@@ -8,9 +10,10 @@ import { buttonVariants } from "@/components/ui/button"
 import { Eyebrow, H1, H2, H3, Lead, P, Small } from "@/components/ui/typography"
 import { getAppConfig } from "@/config/app-config"
 import { article, breadcrumbs, organization, questions, software, website } from "@/lib/jsonld"
+import { partsOn, type ArticlePart } from "@/lib/site/page-parts.mjs"
 import { pathOf, siteUrl } from "@/lib/site/meta"
 import { blockOf, crumbs, headingsOf, isLegal, pageAt, partsOf, questionsOf, type SitePage } from "@/lib/site/pages.mjs"
-import { sitePages, siteFrame, type SiteFrame } from "@/lib/site/site"
+import { askWords, sitePages, siteFrame, type SiteFrame } from "@/lib/site/site"
 import { cn } from "@/lib/utils"
 
 // The day of the last change is written in the file of the page, so it is the same day for every reader.
@@ -81,62 +84,68 @@ function facts(page: SitePage, pages: SitePage[], frame: SiteFrame): object[] {
   ]
 }
 
-/** One page of the guide, from the top to the bottom. The parts and their order are the same everywhere. */
+/** One page of the guide, from the top to the bottom. Which parts it has and in which order is the list of `lib/site/page-parts.mjs`; here is how each is drawn. */
 export function GuidePage({ page, prototype }: { page: SitePage; prototype?: string }) {
-  const pages = sitePages(), frame = siteFrame(), home = page.path === "/", legal = isLegal(page)
-  const { main, short } = partsOf(page.body), asked = questionsOf(page.body), way = crumbs(page, pages), next = legal ? [] : after(page, pages)
+  const pages = sitePages(), frame = siteFrame(), legal = isLegal(page)
+  const { lead, main, short } = partsOf(page.body), asked = questionsOf(page.body), way = crumbs(page, pages), next = legal ? [] : after(page, pages)
+  const drawn: Record<ArticlePart, ReactNode> = {
+    crumbs: (
+      <nav data-block="s5o0u" aria-label="Breadcrumb" className="font-sans text-sm text-muted-foreground">
+        <Link href="/" className="hover:underline">Guide</Link>
+        {way.map((p) => <span key={p.path}> / <Link href={p.path} className="hover:underline">{p.name}</Link></span>)}
+        <span aria-current="page"> / {page.name}</span>
+      </nav>
+    ),
+    road: <Road page={page} pages={pages} />,
+    heading: <H1 data-block="rk9xe" className={page.road.length ? "" : "mt-6"}>{page.heading}</H1>,
+    kind: <P data-block="e6lfr" className="mt-3 text-muted-foreground">Step-by-step guide</P>,
+    answer: <Lead data-block="w5uy9" className="mt-5">{page.answer}</Lead>,
+    changed: page.changed && <Small data-block="q4qd5" className="mt-4 font-sans">Updated <time dateTime={page.changed}>{day(page.changed)}</time></Small>,
+    buttons: <Buttons frame={frame} />,
+    starter: <Night id="starter" title={frame.starter.title} text={frame.starter.text} />,
+    illustration: page.picture
+      ? <figure data-block="l6bey" className="mt-9"><Picture name={page.picture.file} alt={page.picture.alt} first /></figure>
+      : lead && <div data-block="ld7q1" className="mt-9"><Markdown text={lead} /></div>,
+    contents: <Contents main={main} />,
+    body: <div data-block="mp5r0" className="mt-10"><Markdown text={main} /></div>,
+    short: short && (
+      <section data-block="p39vl" aria-labelledby="in-short" className="mt-14 rounded-2xl border bg-card px-5 py-6 sm:px-7">
+        <H2 data-block="a59hj" id="in-short" className="mb-3">In short</H2>
+        <Markdown text={short} />
+      </section>
+    ),
+    action: <Night id="action" title={frame.action.title} text={frame.action.text} frame={frame} />,
+    questions: asked.length > 0 && (
+      <section data-block="aebjc" aria-labelledby="questions" className="mt-14">
+        <H2 data-block="q13xz" id="questions" className="mb-2">Questions</H2>
+        {asked.map((q) => (
+          <div data-block={`question${blockOf(q.question)}`} key={q.question} className="border-b py-5 last:border-b-0">
+            <H3 data-block={blockOf(q.question)} className="mb-1.5">{q.question}</H3>
+            <Markdown text={q.text} />
+          </div>
+        ))}
+      </section>
+    ),
+    ask: <AskSection w={askWords()} />,
+    next: next.length > 0 && (
+      <nav data-block="k5xee" aria-labelledby="next" className="mt-12">
+        <H2 data-block="g7hq1" id="next" className="mb-3">Read next</H2>
+        {next.map((p) => (
+          <Link key={p.path} href={p.path} className="group block border-t py-4">
+            <span className="font-semibold text-tone-reach group-hover:underline">{p.name}</span>
+            <span className="mt-0.5 block text-[length:var(--fs-small)] leading-normal text-muted-foreground">{p.answer}</span>
+          </Link>
+        ))}
+      </nav>
+    ),
+  }
   return (
     <div data-block="rht6t" data-page={page.path} data-file={page.file} data-prototype={prototype}>
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:bg-card focus:p-3">Go to the text</a>
       <SiteHead page={page} pages={pages} frame={frame} />
       <main data-block="ahjt2" id="content" className="mx-auto w-full max-w-(--app-w) px-5 pt-7 pb-20 sm:px-6 md:pt-12">
         <article data-block="n1ee7">
-          {!home && (
-            <nav data-block="s5o0u" aria-label="Breadcrumb" className="font-sans text-sm text-muted-foreground">
-              <Link href="/" className="hover:underline">Guide</Link>
-              {way.map((p) => <span key={p.path}> / <Link href={p.path} className="hover:underline">{p.name}</Link></span>)}
-              <span aria-current="page"> / {page.name}</span>
-            </nav>
-          )}
-          <Road page={page} pages={pages} />
-          <H1 data-block="rk9xe" className={page.road.length ? "" : "mt-6"}>{page.heading}</H1>
-          {home && <P data-block="e6lfr" className="mt-3 text-muted-foreground">Step-by-step guide</P>}
-          {page.answer && <Lead data-block="w5uy9" className="mt-5">{page.answer}</Lead>}
-          {page.changed && <Small data-block="q4qd5" className="mt-4 font-sans">Updated <time dateTime={page.changed}>{day(page.changed)}</time></Small>}
-          {!legal && <Buttons frame={frame} />}
-          {home && <Night id="starter" title={frame.starter.title} text={frame.starter.text} />}
-          {page.picture && <figure data-block="l6bey" className="mt-9"><Picture name={page.picture.file} alt={page.picture.alt} first /></figure>}
-          <Contents main={main} />
-          <div data-block="mp5r0" className="mt-10"><Markdown text={main} /></div>
-          {short && (
-            <section data-block="p39vl" aria-labelledby="in-short" className="mt-14 rounded-2xl border bg-card px-5 py-6 sm:px-7">
-              <H2 data-block="a59hj" id="in-short" className="mb-3">In short</H2>
-              <Markdown text={short} />
-            </section>
-          )}
-          {!legal && <Night id="action" title={frame.action.title} text={frame.action.text} frame={frame} />}
-          {asked.length > 0 && (
-            <section data-block="aebjc" aria-labelledby="questions" className="mt-14">
-              <H2 data-block="q13xz" id="questions" className="mb-2">Questions</H2>
-              {asked.map((q) => (
-                <div data-block={`question${blockOf(q.question)}`} key={q.question} className="border-b py-5 last:border-b-0">
-                  <H3 data-block={blockOf(q.question)} className="mb-1.5">{q.question}</H3>
-                  <Markdown text={q.text} />
-                </div>
-              ))}
-            </section>
-          )}
-          {next.length > 0 && (
-            <nav data-block="k5xee" aria-labelledby="next" className="mt-12">
-              <H2 data-block="g7hq1" id="next" className="mb-3">Read next</H2>
-              {next.map((p) => (
-                <Link key={p.path} href={p.path} className="group block border-t py-4">
-                  <span className="font-semibold text-tone-reach group-hover:underline">{p.name}</span>
-                  <span className="mt-0.5 block text-[length:var(--fs-small)] leading-normal text-muted-foreground">{p.answer}</span>
-                </Link>
-              ))}
-            </nav>
-          )}
+          {partsOn(page).map((p) => p.where === "article" && <div data-block={`part${p.id}`} data-part={p.id} key={p.id}>{drawn[p.id]}</div>)}
         </article>
       </main>
       <SiteFoot page={page} pages={pages} frame={frame} />

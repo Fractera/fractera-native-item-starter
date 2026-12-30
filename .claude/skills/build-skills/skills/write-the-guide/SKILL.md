@@ -26,6 +26,13 @@ A list the code knows better than you is a mark, never typed by hand: `{{tools}}
 
 The page Architecture shows the folders as a tree in a frame: a press opens a folder, down to the last file. It is read from the disk at the build and never typed, and it is never a table. Every group has a number, and a numbered list under the frame says what each area does and what it is for. A new folder of `own/` gets its words from the title of its `README.md`; the words of the common areas stand in `guide/areas.json`.
 
+## What every page carries
+
+One list: `lib/site/page-parts.mjs`. The menu with its panels, the question, the answer, the day, the two buttons, “This is a starter”, the drawing, the contents, the text, “In short”, “Try it in action”, the questions, the chat through Google, “Read next”, the foot, the round button. The page is drawn by this list, and `npm run check:parts` looks for each part in the built pages: a page without one of them is never published. Never say that a page is finished before this check is green.
+
+- **The drawing of the home** explains the subject, it does not decorate. It stands before the first heading, with words under it. `compare` shows one thing before and after.
+- **The chat through Google** has words of its own in every element: `own/guide/ask.json`, by the keys of `guide/ask.json`. `prefix` tells Google which element is meant, what it does and where it is described. `items` are the six questions a person asks before they take it. The logo of Google stands nowhere, and nothing is promised about its answer.
+
 ## Nothing invented
 
 An example is a real answer of this element, taken the same day, or a live element of the node called by its name. No made-up company, no number that nobody counted.

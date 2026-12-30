@@ -2,6 +2,7 @@ import "server-only"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { cache } from "react"
+import type { AskWords } from "@/components/ask-google/google"
 import { getAppConfig } from "@/config/app-config"
 import { resolveSocialLinks, socialHref, socialUrls } from "@/config/app-config.defaults"
 import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
@@ -13,16 +14,19 @@ type Words = { title: string; text: string }
 type FrameFile = { starter: Words; action: Words; install: { text: string; href: string }; fractera: [string, string][]; ofStarter: [string, string][]; networks: [string, string][]; link: { open: string; more: string; ticks: string[] } }
 export type SiteFrame = FrameFile & { name: string; guide: string; logo: string; repository: string | null; analytics: string | null; mark: string; ticks: string[]; own: [string, string][]; sameAs: string[] }
 
-const read = (dir: string): Partial<FrameFile> => {
-  const file = join(siteRoot(), dir, "site.json")
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Partial<FrameFile>) : {}
+/** A file of words: `own/guide/<name>` wins over `guide/<name>`, field by field. */
+function words<T>(name: string): Partial<T> {
+  return FOLDERS.reduce<Partial<T>>((all, f) => {
+    const file = join(siteRoot(), f.dir, name)
+    return existsSync(file) ? { ...all, ...(JSON.parse(readFileSync(file, "utf8")) as Partial<T>) } : all
+  }, {})
 }
 const named = <T,>(value: T, name: string): T => JSON.parse(JSON.stringify(value).split("%NAME%").join(name)) as T
 
 /** What stands around every page: the name of the guide, its buttons and its links. `own/guide/site.json` wins over `guide/site.json`. */
 export const siteFrame = cache((): SiteFrame => {
   const cfg = getAppConfig(), p = passport()
-  const file = FOLDERS.reduce<Partial<FrameFile>>((all, f) => ({ ...all, ...read(f.dir) }), {}) as FrameFile
+  const file = words<FrameFile>("site.json") as FrameFile
   return {
     ...named(file, p.name), name: p.name, guide: `${p.name} Guide`, repository: p.repository ?? null,
     // The starter is Fractera's own site: its foot leads to all of Fractera and its picture says what is free. An element of a person carries the short row alone.
@@ -33,6 +37,12 @@ export const siteFrame = cache((): SiteFrame => {
     logo: usesLogoIcons(cfg) ? logoIconUrl(48) : "/icons/favicon-48.png",
     analytics: cfg.analytics.enabled && cfg.analytics.googleAnalyticsId ? cfg.analytics.googleAnalyticsId : null,
   }
+})
+
+/** The words of the chat through Google. Its way to the starter is the button «Install», unless the file names another. */
+export const askWords = cache((): AskWords => {
+  const { name, install } = siteFrame()
+  return named({ start: install.href, ...words<AskWords>("ask.json") } as AskWords, name)
 })
 
 const ANALYTICS = (id: string) => `## Google Analytics

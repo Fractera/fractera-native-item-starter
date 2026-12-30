@@ -96,6 +96,7 @@
         "check:tree": { "what": "The common part is the same as in the starter, and everything new lies in the folder own." },
         "check:instruction": { "what": "The instruction, the skills and this list name only what exists, and every tool has a skill." },
         "check:site": { "what": "The pages are whole, true and linked, and no page has fallen behind the code." },
+        "check:parts": { "what": "Every built page carries every part a page must have: the menu, the chat, the drawing, the questions. The last step of a build." },
         "check:contrast": { "what": "Every word can be read on its colour, by day and by night." },
         "check:widget-ids": { "what": "Every part of a screen has an address." },
         "check:prototypes": { "what": "Every tried look is whole and stays in its folder." },

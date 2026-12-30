@@ -28,7 +28,7 @@ export function parsePage(text: string): { head: Record<string, string>; body: s
 export const LEGAL: number
 export function readPages(root?: string, words?: Record<string, string | (() => string)>): SitePage[]
 export function isLegal(page: SitePage): boolean
-export function partsOf(body: string): { main: string; short: string; questions: string }
+export function partsOf(body: string): { lead: string; main: string; short: string; questions: string }
 export function pageAt(path: string, pages?: SitePage[]): SitePage | null
 export function chapters(pages?: SitePage[]): { page: SitePage; pages: SitePage[] }[]
 export function partNamed(page: SitePage, heading: string): string
