@@ -2,6 +2,7 @@ import "server-only"
 import { compareOf, fanOf } from "@/lib/site/drawings.mjs"
 import { linkMark } from "@/lib/site/link-mark.mjs"
 import { pathOf } from "@/lib/site/meta"
+import { pictureOf } from "@/lib/site/pictures"
 import { pageAt, sitePictures, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
 import { siteFrame, sitePages } from "@/lib/site/site"
 
@@ -11,6 +12,14 @@ function fanIn(page?: SitePage): string[][] {
   return kind === "fan" ? fanOf(fence).columns : kind === "compare" ? (compareOf(fence).sides.at(-1)?.columns ?? []) : []
 }
 
+/** The drawing a page opens with: the cover of the home, and on any other page its picture of 1280 × 720. A photograph of a screen has another shape and is no cover. */
+function coverOf(page: SitePage): string | null {
+  const shown = page.cover ?? page.picture
+  if (!shown) return null
+  const { width, height } = pictureOf(shown.file)
+  return page.cover || (width === 1280 && height === 720) ? (sitePictures().get(shown.file) ?? null) : null
+}
+
 /** What the picture of a link to this page is made of (`link-picture.mjs`). */
 export function linkOf(page: SitePage) {
   const frame = siteFrame(), own = fanIn(page)
@@ -18,7 +27,7 @@ export function linkOf(page: SitePage) {
     heading: page.heading, answer: page.answer, name: frame.guide, logo: frame.mark, open: frame.repository ? frame.link.open : undefined,
     button: frame.install.text, more: frame.link.more, ticks: frame.ticks,
     road: page.path === "/" ? [] : page.road, fan: own.length ? own : fanIn(pageAt("/", sitePages()) ?? undefined),
-    cover: page.cover ? (sitePictures().get(page.cover.file) ?? null) : null, root: siteRoot(),
+    cover: coverOf(page), root: siteRoot(),
   }
 }
 
