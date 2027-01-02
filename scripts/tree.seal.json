@@ -172,7 +172,7 @@
   "components/site/github-mark.tsx": "688846cd2c862d9f",
   "components/site/guide-page.tsx": "2537277d9ee2c5d2",
   "components/site/markdown.tsx": "9abc845af63c5c26",
-  "components/site/menu.client.tsx": "0f52147069fb66a6",
+  "components/site/menu.client.tsx": "b03342f767aafdb1",
   "components/site/picture.tsx": "19e58101867b9938",
   "components/site/road.tsx": "17635065bc26ca8a",
   "components/task-report/task-report.client.tsx": "146906ae95482e9f",
