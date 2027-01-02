@@ -158,8 +158,8 @@ export function VersionsDrawing({ text }: { text: string }) {
             <dl data-block="vr4ch" className="mt-3 grid gap-x-4 gap-y-1 text-[0.9375rem] leading-6 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-y-3">
               {KINDS.map((kind) => [kind, v.changes.filter((c) => c.kind === kind)] as const).filter(([, l]) => l.length > 0).map(([kind, l]) => (
                 <Fragment key={kind}>
-                  <dt className={cn("mt-2 font-sans font-semibold first:mt-0 sm:mt-0", CHANGED[kind])}>{kind}</dt>
-                  <dd>
+                  <dt data-block={`kind${blockOf(kind)}`} className={cn("mt-2 font-sans font-semibold first:mt-0 sm:mt-0", CHANGED[kind])}>{kind}</dt>
+                  <dd data-block={`said${blockOf(kind)}`}>
                     <ul data-block={`changes${blockOf(kind)}`} className="grid gap-2">
                       {l.map((c, i) => (
                         <li data-block={`change${blockOf(`${c.what} ${c.words}`)}`} key={i}>
