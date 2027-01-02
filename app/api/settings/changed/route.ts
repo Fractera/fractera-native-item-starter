@@ -1,4 +1,4 @@
-// @api take the CONFIG signal that settings changed and refresh pages
+// @api take the news that the settings changed and redraw the pages
 // POST /api/settings/changed: CONFIG says "new version", or the node says "redraw" (element catalogue, end of install).
 // The node key comes in `X-Settings-Key`. The settings are fetched over MCP (`lib/settings-listener.ts`).
 // Built pages are redrawn without a rebuild (`revalidatePath`) and stay static. The element's look is in its own DESIGN-CONFIG.

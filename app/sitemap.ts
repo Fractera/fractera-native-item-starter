@@ -1,3 +1,4 @@
+// @api list the pages that a search engine may keep
 import type { MetadataRoute } from "next"
 import { isIndexed, siteUrl } from "@/lib/site/meta"
 import { isLegal, PICTURES } from "@/lib/site/pages.mjs"

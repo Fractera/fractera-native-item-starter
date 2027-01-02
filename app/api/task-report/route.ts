@@ -1,4 +1,4 @@
-// @api the build's task report for the preview window on this machine
+// @api give the report of a new version to the preview window
 import { NextRequest, NextResponse } from "next/server"
 import report from "@/TASK-REPORT.json"
 

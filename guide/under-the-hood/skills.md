@@ -4,8 +4,8 @@ title: AI Agent Skills: What a Native Element Does by a Phrase
 heading: What the agent does when you ask it in the chat
 answer: The agent asks the tools of this element when you write in your own words, and each skill tells the agent how to do one piece of work.
 order: 30
-changed: 2026-12-30
-next: /under-the-hood/scripts, /build/add-a-tool
+changed: 2027-01-02
+next: /under-the-hood/scripts, /under-the-hood/add-a-tool
 ---
 ## Ask this element in the chat
 

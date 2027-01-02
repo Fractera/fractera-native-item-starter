@@ -1,18 +1,18 @@
 ---
-name: How it works
+name: A request, step by step
 title: How an AI Tool Server Handles a Request, in Six Steps
 heading: What happens between a request and its answer
 answer: An app sends a request to one address, and the element checks the key, finds the tool and does the work. The app gets a result or a refusal.
-order: 500
-changed: 2026-12-30
+order: 50
+changed: 2027-01-02
 road: 1, 2, 3, 4, 5, 6
-next: /how-it-works/groups-and-tools, /how-it-works/services-and-keys, /how-it-works/refusals, /how-it-works/long-work
+next: /under-the-hood/groups-and-tools, /under-the-hood/services-and-keys, /under-the-hood/refusals, /under-the-hood/long-work
 ---
 ## Follow one request from the app to the answer
 
 A request is a message in which an app asks a tool of your element to do some work. The element is a program on your node, which is the computer or the server where Fractera is installed.
 
-A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/under-the-hood/add-a-tool) shows. The app in the examples is called `my-app`.
 
 ```road
 asks | The app sends a request | The address names the app, the group and the tool, and the request carries what the tool needs. | callers my-app tools texts count-words

@@ -4,8 +4,8 @@ title: What an AI Microservice Is Made Of
 heading: What is inside a native element?
 answer: A native element has a server, a folder called own, an agent and the data of your apps. Read this part to understand or change it.
 order: 800
-changed: 2026-12-30
-next: /under-the-hood/architecture, /under-the-hood/instructions, /under-the-hood/skills, /under-the-hood/scripts
+changed: 2027-01-02
+next: /under-the-hood/architecture, /under-the-hood/routes, /under-the-hood/requests, /under-the-hood/build
 ---
 ## What are the four parts?
 
@@ -30,12 +30,31 @@ All native elements use the same form of address, the same refusals and the same
 
 The common part comes with the starter, so a correction there applies to all elements. The folder `own` belongs to your element, and an update leaves this folder unchanged.
 
-To learn more about one part, open the page that answers your question:
+## Which page answers your question?
 
-- [Architecture](/under-the-hood/architecture) shows the folders and files of the element.
+The first pages show what the element is made of:
+
+- [Architecture](/under-the-hood/architecture) shows the folders and files.
+- [Routes](/under-the-hood/routes) lists every address and who uses it.
 - [The instruction](/under-the-hood/instructions) shows word for word what the agent is told.
 - [Skills](/under-the-hood/skills) describes what the agent can do.
 - [Commands](/under-the-hood/scripts) describes what the agent uses to do its work.
+
+If you write an app that sends requests, read these pages:
+
+- [A request, step by step](/under-the-hood/requests) follows one request to its answer.
+- [Groups and tools](/under-the-hood/groups-and-tools) says how an app learns what to send.
+- [Services, keys and who pays](/under-the-hood/services-and-keys) explains the cost of a request.
+- [Refusals](/under-the-hood/refusals) names every reason and the next step.
+- [Long work and events](/under-the-hood/long-work) is for work that takes minutes.
+
+To control the element or to change it, use these:
+
+- [Usage and cost](/under-the-hood/usage-and-cost) says who used the element and what it cost.
+- [Versions](/under-the-hood/versions) explains how to change a tool and how to go back.
+- [Build your own](/under-the-hood/build) leads from the starter to an element of your own.
+- [Add a tool](/under-the-hood/add-a-tool) and [Connect a service](/under-the-hood/connect-a-service) are two parts of that work.
+- [Write its guide](/under-the-hood/write-its-guide) is about the pages of this site.
 
 ## In short
 

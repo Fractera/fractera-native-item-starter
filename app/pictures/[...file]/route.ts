@@ -1,3 +1,4 @@
+// @api serve a picture that stands on a page of the guide
 import { readFileSync, statSync } from "node:fs"
 import { sitePictures } from "@/lib/site/pages.mjs"
 

@@ -1,4 +1,4 @@
-// @api tell an asker which services its keys open
+// @api tell an app which services its keys open
 import { NextRequest } from "next/server"
 import { say, stranger } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

@@ -1,4 +1,4 @@
-// @api list the tools of one group for an asker
+// @api list the tools of one group with their descriptions
 import { NextRequest } from "next/server"
 import { refuse, say, stranger } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

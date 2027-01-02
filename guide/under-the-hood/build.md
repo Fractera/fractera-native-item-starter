@@ -3,9 +3,9 @@ name: Build your own
 title: How to Build an AI Tool Server of Your Own, Step by Step
 heading: How the starter becomes your own native element
 answer: Name the job to the agent of your node. It creates an element from the starter, then you agree on its pages and screens before the code is written.
-order: 520
+order: 120
 changed: 2027-01-02
-next: /build/add-a-tool, /build/connect-a-service, /build/write-its-guide
+next: /under-the-hood/add-a-tool, /under-the-hood/connect-a-service, /under-the-hood/write-its-guide
 ---
 ## From the starter kit to a working native element
 
@@ -28,14 +28,16 @@ If you read on the page what the element will do, you can change it with one sen
 
 The work goes in stages, and each stage ends with your word:
 
-| The stage | What you decide |
-|---|---|
-| The home page | What the element is, for whom it works and how the page looks |
-| The place | Where a person meets the element, for example in the settings of an app |
-| The screens | What a person sees, from the first action to the last |
-| The connection | How a person gives a key or a permission once |
-| The daily use | What happens every day, and what a refusal looks like |
-| The cases | One person, one wish and the way to the result |
+| The stage | What you decide | Where it stands on the site |
+|---|---|---|
+| The home page | What the element is, for whom it works and how the page looks | Description |
+| The place | Where a person meets the element, for example in the settings of an app | How it works |
+| The screens | What a person sees, from the first action to the last | How it works |
+| The connection | How a person gives a key or a permission once | Set up |
+| The daily use | What happens every day, and what a refusal looks like | How it works |
+| The cases | One person, one wish and the way to the result | Cases |
+
+Two more sections come with the starter: Install, and Under the hood with the architecture, the addresses, the skills and the commands.
 
 An agreed screen goes into the guide on the same day, with numbered notes beside it. Until the element works as the home page says, do not give the address of the page to other people.
 

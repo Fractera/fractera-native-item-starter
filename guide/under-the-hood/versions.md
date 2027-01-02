@@ -3,9 +3,9 @@ name: Versions
 title: How to Change an AI Tool Without Breaking Your Apps
 heading: How to change a tool while your apps go on working
 answer: Each change of a tool gets a new number, so your apps can read what is new. To go back, ask the agent for the previous version.
-order: 10
-changed: 2026-12-30
-next: /how-it-works/groups-and-tools, /stay-in-control
+order: 110
+changed: 2027-01-02
+next: /under-the-hood/groups-and-tools, /under-the-hood/usage-and-cost
 ---
 A version is a numbered state of your element, one program with its own folder, site and agent on your node. The node is the computer or the server where Fractera is installed.
 

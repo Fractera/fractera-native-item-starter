@@ -1,4 +1,4 @@
-// @api tell an asker its own total and its own matters
+// @api tell an app how much it asked and what that cost
 import { NextRequest } from "next/server"
 import { noPeriod, period, say, stranger } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

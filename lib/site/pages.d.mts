@@ -26,6 +26,7 @@ export const PICTURES: string
 export function siteRoot(): string
 export function ownRoot(): string
 export function starterSite(root: string, id: string): boolean
+export function starterIn(root: string): boolean
 export function plain(text: string): string
 export function anchor(text: string): string
 export function blockOf(text: string): string

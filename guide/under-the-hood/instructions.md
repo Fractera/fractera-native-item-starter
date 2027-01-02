@@ -4,8 +4,8 @@ title: AI Agent Instructions: What a Native Element's Agent Is Told
 heading: What is the agent told, and how do you change it?
 answer: At the start of every session the agent reads two texts, one common and one about this element. To change the second, tell the agent in its chat.
 order: 20
-changed: 2026-12-30
-next: /under-the-hood/skills, /stay-in-control
+changed: 2027-01-02
+next: /under-the-hood/skills, /under-the-hood/usage-and-cost
 ---
 ## The two texts
 

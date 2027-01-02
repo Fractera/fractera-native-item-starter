@@ -5,22 +5,29 @@ import { SiteMenu, type MenuChapter } from "@/components/site/menu.client"
 import { Eyebrow } from "@/components/ui/typography"
 import { chapters, isLegal, type SitePage } from "@/lib/site/pages.mjs"
 import { pathOf } from "@/lib/site/meta"
+import { HOOD, sectionAt } from "@/lib/site/sections.mjs"
 import type { SiteFrame } from "@/lib/site/site"
 import { cn } from "@/lib/utils"
 
 const LINE = 5
-/** The chapters that fit the line of the head: the element's own when it has them, else those of the starter; the service one is last. */
+/** The chapters that fit the line of the head, in their order: the six sections of `sections.mjs` have their place first, the element's other chapters take what is left. */
 function line(pages: SitePage[]): SitePage[] {
-  const all = chapters(pages).map((c) => c.page), service = all.filter((p) => p.path === "/under-the-hood"), rest = all.filter((p) => !service.includes(p))
-  const own = rest.filter((p) => p.own)
-  return [...(own.length ? own : rest).slice(0, LINE), ...service]
+  const all = chapters(pages).map((c) => c.page).filter((p) => p.path !== HOOD), sections = all.filter((p) => sectionAt(p.path))
+  const shown = [...sections, ...all.filter((p) => !sections.includes(p))].slice(0, LINE)
+  return [...all.filter((p) => shown.includes(p)), ...pages.filter((p) => p.path === HOOD)]
+}
+
+const ROW = "flex min-h-13 items-center justify-between gap-3 text-[1.0625rem] font-semibold"
+/** A page that stands alone in the list of all pages: the home, or a chapter with nothing inside it. */
+function Alone({ page, path }: { page: { path: string; name: string }; path: string }) {
+  return <Link href={page.path} aria-current={path === page.path ? "page" : undefined} className={cn(ROW, "border-b underline-offset-8 last:border-b-0 hover:underline aria-[current=page]:underline")}>{page.name}</Link>
 }
 
 /** One chapter of the list of all pages: it opens by a press, the one the reader is in stands open. */
 function Chapter({ chapter, path }: { chapter: MenuChapter; path: string }) {
   return (
     <details name="chapters" open={chapter.here} className="group border-b last:border-b-0"> {/* @no-js a chapter opens without a script */}
-      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 text-[1.0625rem] font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className={cn(ROW, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
         {chapter.name} <ChevronDown className="size-4.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <ul data-block="ik01t" className="grid gap-0.5 pb-3">
@@ -41,6 +48,7 @@ const short = (p: SitePage) => ({ path: p.path, name: p.name, heading: p.heading
 
 export function SiteHead({ page, pages, frame }: { page: SitePage; pages: SitePage[]; frame: SiteFrame }) {
   const all = chapters(pages).map((c): MenuChapter => ({ ...short(c.page), answer: c.page.answer, here: page.path === c.page.path || page.path.startsWith(`${c.page.path}/`), pages: c.pages.map(short) }))
+  const home = pages.find((p) => p.path === "/")
   const shown = line(pages).flatMap((p) => all.filter((c) => c.path === p.path))
   return (
     <header data-block="eq5zq" data-part="menu" className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar font-sans text-[0.9375rem] leading-snug text-sidebar-foreground">
@@ -49,7 +57,7 @@ export function SiteHead({ page, pages, frame }: { page: SitePage; pages: SitePa
           <img src={frame.logo} alt="" width={26} height={26} className="size-6.5 shrink-0 rounded-md" />
           <span className="truncate">{frame.guide}</span>
         </Link>
-        <SiteMenu key={page.path} chapters={shown} path={page.path} />
+        <SiteMenu key={page.path} home={home ? short(home) : null} chapters={shown} path={page.path} />
         {/* The list of all pages: on a phone, without a script, and on a computer when the line above does not hold every chapter. The key closes it when another page opens. */}
         <details key={`all${page.path}`} className={cn("ms-auto", shown.length === all.length && "lg:hidden noscript:block!")}> {/* @no-js the menu opens without a script, and a crawler reads every link of the site */}
           <summary className="-me-2 flex min-h-11 cursor-pointer list-none items-center gap-2 px-2 whitespace-nowrap [&::-webkit-details-marker]:hidden">
@@ -57,7 +65,8 @@ export function SiteHead({ page, pages, frame }: { page: SitePage; pages: SitePa
           </summary>
           <nav data-block="rcvbl" aria-label="All pages" className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b bg-popover text-popover-foreground shadow-lg">
             <div data-block="az50f" className="mx-auto max-w-2xl px-5 py-2 sm:px-6">
-              {all.map((c) => <Chapter key={c.path} chapter={c} path={page.path} />)}
+              {home && <Alone page={home} path={page.path} />}
+              {all.map((c) => (c.pages.length ? <Chapter key={c.path} chapter={c} path={page.path} /> : <Alone key={c.path} page={c} path={page.path} />))}
             </div>
           </nav>
         </details>

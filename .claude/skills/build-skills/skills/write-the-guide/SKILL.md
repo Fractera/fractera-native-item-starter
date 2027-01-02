@@ -11,16 +11,44 @@ description: >
 
 The site of a native element is its guide. The pages every native element has lie in `guide/`. Yours lie in `own/guide/`: on the same address your page wins.
 
+## The map of the site
+
+The architect, 2 January 2027, named the sections every element shows, in this order. `lib/site/sections.mjs` is the one list, and the addresses never change.
+
+| Section | Address | What stands there | Who writes it |
+|---|---|---|---|
+| Description | `/` | what it is, for whom, what a person gets, who pays | you, stage 1 |
+| How it works | `/how-it-works` | function by function, each shown in pictures | you, stages 2, 3 and 5 |
+| Install | `/install` | how the element comes onto a node | comes with the starter |
+| Set up | `/set-up` | what a person gives once, and how they see that it holds | you, stage 4 |
+| Cases | `/cases` | one person, one wish, from their phrase to the result | you, stage 6 |
+| Under the hood | `/under-the-hood` | the architecture, the routes, the skills, the scripts | comes with the starter, filled from your files |
+
+- A section with many questions is a folder: `own/guide/set-up/index.md` and its pages beside it. A page for apps, such as “Use it from your app”, goes under `own/guide/under-the-hood/`.
+- A chapter outside the six is made only when none of them can hold it: in the menu it stands after them.
+- A page for whoever builds the element never stands in front of a person who uses it: its place is under the hood.
+
+## A function is told as a ladder
+
+`/how-it-works` goes from function to function, and each one is told in the same order:
+
+1. H1: the page.
+2. H2: where the button that turns this function on is, and what a person sees after the press.
+3. H3, “How it works in pictures”: the screens with their numbered notes, in the order of the person's actions.
+4. Then the next function from its own H2. When there are many, each function is a page of its own.
+
+A function that apps alone meet has no screen: in the place of the pictures stands a real request with its answer (`exchange`). The check is red for a page of this section that shows neither. It does not count the functions of a page: that is yours to see.
+
 ## A page
 
-One Markdown file. Its place is its address: `guide/how-it-works/refusals.md` answers at `/how-it-works/refusals`, and in `own/guide/` it is the same. The head of a page and its parts: `guide/README.md`. Look at a page that is there and do the same.
+One Markdown file. Its place is its address: `guide/under-the-hood/refusals.md` answers at `/under-the-hood/refusals`, and in `own/guide/` it is the same. The head of a page and its parts: `guide/README.md`. Look at a page that is there and do the same.
 
 1. The first two sentences answer the question. Whoever reads nothing else knows enough.
 2. Then step by step. A step that is seen gets what is seen: a real answer of a tool, or a photograph of a real screen (`npm run eyes`). Nothing is drawn from the head.
 3. “In short”: three or four lines.
 4. “Questions”: what a person asks after they have read it.
 
-A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{files}}`, `{{areas}}`, `{{own-skills}}`, `{{own-instruction}}`. It is filled at every build.
+A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{files}}`, `{{areas}}`, `{{routes}}`, `{{pages}}`, `{{own-skills}}`, `{{own-instruction}}`. It is filled at every build.
 
 ## A screen and its notes
 
@@ -36,7 +64,7 @@ A screen on a page is an instruction. The reader looks at it, finds the same pla
 
 ## The tree of files
 
-The page Architecture shows the folders as a tree in a frame: a press opens a folder, down to the last file. It is read from the disk at the build and never typed, and it is never a table. Every group has a number, and a numbered list under the frame says what each area does and what it is for. A new folder of `own/` gets its words from the title of its `README.md`; the words of the common areas stand in `guide/areas.json`.
+The page Routes lists every address in the same way: its words are the line `// @api …` of each file, and an address of `own/addresses/` may have such a line too. The page Architecture shows the folders as a tree in a frame: a press opens a folder, down to the last file. It is read from the disk at the build and never typed, and it is never a table. Every group has a number, and a numbered list under the frame says what each area does and what it is for. A new folder of `own/` gets its words from the title of its `README.md`; the words of the common areas stand in `guide/areas.json`.
 
 ## What every page carries
 
@@ -89,4 +117,4 @@ The words of a page are written in the texts pass, on Sonnet (`npm run pass -- t
 
 ## The check
 
-`npm run check:site` says which page is broken, which has fallen behind the code and which nobody leads to. Then look at it: `npm run eyes -- <address>` at 390 and at 1280 points. A page that was only read as a file has not been seen.
+`npm run check:site` says which section is missing, which page is broken, which has fallen behind the code and which nobody leads to. Then look at it: `npm run eyes -- <address>` at 390 and at 1280 points. A page that was only read as a file has not been seen.

@@ -1,7 +1,9 @@
 # guide: the pages that every native element has
 
-A page is one Markdown file, and its address is its place: `how-it-works/refusals.md` answers at `/how-it-works/refusals`. The pages of this element alone lie in `own/guide/`; on the same address the element's own page wins.
+A page is one Markdown file, and its address is its place: `under-the-hood/refusals.md` answers at `/under-the-hood/refusals`. The pages of this element alone lie in `own/guide/`; on the same address the element's own page wins.
 
+- The six sections of the site, in their order: `lib/site/sections.mjs`. A page with `for: starter` in its head stands on the site of the starter alone; an element writes its own page at that address.
+- `moved.json` leads the old addresses of pages to the new ones.
 - The head of a page and its parts: `lib/site/pages.mjs`.
 - The drawings, written as lines of text: `lib/site/drawings.mjs`.
 - The marks `{{tools}}`, `{{refusals}}` and others, filled from the code: `lib/site/facts.mjs`.

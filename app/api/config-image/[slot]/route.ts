@@ -1,4 +1,4 @@
-// @api serve a settings image slot at one stable address
+// @api serve a picture of the settings, for example the logo
 import { NextResponse } from "next/server";
 import { configImagePair, defaultSlotImage, type ImageSlot } from "@/lib/config-images";
 import { getAppConfig } from "@/config/app-config";

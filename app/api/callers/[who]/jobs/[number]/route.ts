@@ -1,4 +1,4 @@
-// @api show an asker where its long work stands
+// @api show an app where its long work stands, or stop it
 import { NextRequest } from "next/server"
 import { say, stranger } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

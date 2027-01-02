@@ -1,4 +1,4 @@
-// @api the element's own agent puts its answer into an A2A task
+// @api the agent of this element puts its answer to a task here
 import { timingSafeEqual } from "node:crypto"
 import { newA2aId } from "@/lib/a2a/ids"
 import { NextRequest, NextResponse } from "next/server"

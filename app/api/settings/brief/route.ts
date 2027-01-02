@@ -1,4 +1,4 @@
-// @api the core reads and patches this element design brief
+// @api the core reads and changes what you said about the look
 import { NextRequest } from "next/server"
 
 import { readBrief, writeBrief } from "@/lib/design-brief"

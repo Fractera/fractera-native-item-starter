@@ -1,4 +1,4 @@
-// @api tell the browser the origin of its node core
+// @api tell the browser the address of the node this element belongs to
 import { NextResponse } from "next/server"
 import { nodeCoreOrigin } from "@/lib/own-site"
 

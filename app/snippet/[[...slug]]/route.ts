@@ -1,3 +1,4 @@
+// @api draw the picture that a messenger shows beside a link
 import { linkOf } from "@/lib/site/link"
 import { linkPicture } from "@/lib/site/link-picture.mjs"
 import { pageAt } from "@/lib/site/pages.mjs"

@@ -3,9 +3,9 @@ name: Connect a service
 title: How to Connect an AI Service or Another Model to Your Tools
 heading: How to connect a service or a model to a tool
 answer: Connect a service once, in one folder that names its model, price and payer. The tool calls it by name, so you can replace it in the element.
-order: 20
-changed: 2026-12-30
-next: /how-it-works/services-and-keys, /how-it-works/refusals, /build/write-its-guide
+order: 140
+changed: 2027-01-02
+next: /under-the-hood/services-and-keys, /under-the-hood/refusals, /under-the-hood/write-its-guide
 ---
 A service is what works behind a tool: an AI model, a paid API or a program. Connect one when your tool needs it, and the element keeps its model, its price and who pays in one folder.
 
@@ -67,7 +67,7 @@ The tool names the service in its own description. Then the program of the tool 
 
 If the service needs a key, whoever pays for it gets a window with one field. The window sends the key straight to the data of the element, so never write a key in the chat.
 
-To see each step, read [How a key gets to the element](/how-it-works/services-and-keys#how-a-key-gets-to-the-element).
+To see each step, read [How a key gets to the element](/under-the-hood/services-and-keys#how-a-key-gets-to-the-element).
 
 ## What does an app get when a service refuses?
 

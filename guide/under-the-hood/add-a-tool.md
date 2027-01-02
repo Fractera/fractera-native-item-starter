@@ -3,9 +3,9 @@ name: Add a tool
 title: How to Add a Tool to an AI Tool Server, Step by Step
 heading: How do you add your first tool?
 answer: To add a tool, you tell the agent what it should do. One command makes its folder, and then the agent describes the tool, writes the work and tries it.
-order: 10
-changed: 2026-12-30
-next: /build/connect-a-service, /how-it-works/groups-and-tools, /stay-in-control/versions
+order: 130
+changed: 2027-01-02
+next: /under-the-hood/connect-a-service, /under-the-hood/groups-and-tools, /under-the-hood/versions
 ---
 A tool is what an app can ask your element to do, and an app is the element that sends the request. An element is one program on your node, with its own folder, site and agent, and the node is the computer or the server where Fractera is installed.
 
@@ -106,7 +106,7 @@ If another tool needs more than the fields of the request, its program can use t
 | `keep(done)` | Saves a finished part, so a power cut does not lose it |
 | `event(name, note)` | Tells the app about a step of long work |
 
-The program does not know which app asks, so it treats all apps alike. [Long work](/how-it-works/long-work) explains what the app gets while long work is going on.
+The program does not know which app asks, so it treats all apps alike. [Long work](/under-the-hood/long-work) explains what the app gets while long work is going on.
 
 ## Try the tool before a build
 
@@ -150,7 +150,7 @@ npm run own:version -- 1.1.0 "A tool that counts words"
 
 The agent fills in the page of the version: what is new, why, how it was tested and how to go back. The element is not built without this page, and after the next build the tool answers the apps.
 
-[Versions](/stay-in-control/versions) shows what the apps can read about each change.
+[Versions](/under-the-hood/versions) shows what the apps can read about each change.
 
 ## In short
 

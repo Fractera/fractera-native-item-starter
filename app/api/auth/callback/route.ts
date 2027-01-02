@@ -1,4 +1,4 @@
-// @api take a sign-in code from the node centre and set a ticket
+// @api take a sign-in code from the node and sign the person in
 import { NextRequest, NextResponse } from "next/server"
 import { authUrl as nodeAuthUrl } from "@/lib/node-services"
 import { TICKET_COOKIE } from "@/lib/auth/ticket"

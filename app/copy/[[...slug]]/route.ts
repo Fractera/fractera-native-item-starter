@@ -1,3 +1,4 @@
+// @api give one page of the guide as plain text for an agent
 import { pageAt } from "@/lib/site/pages.mjs"
 import { sitePages } from "@/lib/site/site"
 import { pageText } from "@/lib/site/texts"

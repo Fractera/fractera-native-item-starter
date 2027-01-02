@@ -3,9 +3,9 @@ name: Write its guide
 title: How to Write a Guide That People and AI Agents Can Follow
 heading: How to write a page about your element
 answer: Write one text file in the folder own/guide that answers one question, or ask Claude Code inside the element to write it.
-order: 30
+order: 150
 changed: 2027-01-02
-next: /under-the-hood/architecture, /how-it-works
+next: /under-the-hood/architecture, /under-the-hood/requests
 ---
 ## One page answers one question
 
@@ -18,6 +18,40 @@ The agent is Claude Code that lives in the element. To get a new page, you can s
 > “Write a page: how to count the words of a text.”
 
 The agent writes the page by the skill `voice-of-the-guide`, which holds the rules of the language and the list of words.
+
+## The site has six sections
+
+Every native element has the same six sections, so a reader finds the same thing in the same place:
+
+| Section | What it answers | Who writes it |
+|---|---|---|
+| Description | What the element is, for whom and what it gives | You and the agent |
+| How it works | What each function does and where to find it | You and the agent |
+| Install | How the element comes to a node | The starter |
+| Set up | What a person gives once, such as a key or a sign-in | You and the agent |
+| Cases | One person, one wish and the way to the result | You and the agent |
+| Under the hood | The architecture, the addresses, the skills and the commands | The starter |
+
+While you build the element, the check lists the sections that are not written. When the element has a tool and its home page is open to search, a missing section stops the build.
+
+## How to explain a function
+
+The page “How it works” goes from function to function, always in the same order:
+
+```
+## Where do you turn on the reading aloud?
+Say where the button is and what a person sees after the first press.
+
+### How it works in pictures
+![The settings with the switch Read aloud](/pictures/read-aloud.webp)
+
+1. **The switch.** Press it once to turn the reading on.
+2. **The voice.** Choose who reads the text.
+```
+
+Then the next function begins with its own heading “Where …”. If an element has many functions, each one gets a page of its own inside this section.
+
+If only apps meet a function and there is no screen, show a real request with its answer instead. A page of this section without a screen and without a request does not pass the check.
 
 ## A page is one file
 
@@ -39,7 +73,7 @@ title: How to Count the Words of a Text
 heading: How to count the words of a text
 answer: Send a text, and the element returns the number of its words.
 order: 10
-changed: 2026-12-30
+changed: 2027-01-02
 ---
 ```
 
@@ -117,6 +151,7 @@ For this reason, such a list stays the same as the code. The file `lib/site/fact
 The check looks for these problems in every page:
 
 ```tree
+A section that is missing in a working element | a reader would not find the answer
 A link, a picture, a file or a command that is not there | the page is older than the code
 A page without a summary, or with fewer than three questions | the page is not finished
 A title longer than 60 letters | a search would cut the title
@@ -133,6 +168,7 @@ For example, you can tell any agent: “Read the guide of this element and help 
 
 ## In short
 
+- The site has six sections, and four of them are written for your element.
 - A page is one text file, and the place of the file gives its address.
 - Drawings are lines of text, and lists come from the code.
 - Words and pictures of your own pages reach the site without a build.

@@ -1,4 +1,4 @@
-// @api the architect gets a design prototype screenshot for its preview
+// @api give you a picture of a design before you choose it
 import { NextRequest, NextResponse } from "next/server"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"

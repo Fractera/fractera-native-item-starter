@@ -1,4 +1,4 @@
-// @api answer agent-to-agent JSON-RPC calls from neighbours holding the node key
+// @api answer the calls of agents that hold the key of the node
 import { NextRequest, NextResponse } from "next/server"
 import { rpcError } from "@/lib/a2a/endpoint"
 import { handleA2A } from "@/lib/a2a/sdk-server"

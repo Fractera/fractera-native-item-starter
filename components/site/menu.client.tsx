@@ -19,11 +19,24 @@ const widthOf = (c: MenuChapter) => (c.pages.length > COLUMN ? WIDE : NARROW)
 /** How far a panel moves to the left from its button, so that it stays under the button and inside the window. */
 const shiftOf = (left: number, width: number, screen: number) => Math.round(Math.max(EDGE, Math.min(left, screen - EDGE - width)) - left)
 
+const BUTTON = "h-10 bg-transparent px-3 text-[0.9375rem] font-normal text-sidebar-foreground underline-offset-8 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus:bg-transparent focus:text-sidebar-foreground"
+
+/** A page with nothing inside it is a plain link of the same look: a panel would hold one card. */
+function Plain({ page, here }: { page: MenuPage; here: boolean }) {
+  return (
+    <NavigationMenuItem>
+      <NavigationMenuLink asChild className={cn(BUTTON, "flex-row items-center rounded-md aria-[current=page]:underline")}>
+        <Link href={page.path} aria-current={here ? "page" : undefined}>{page.name}</Link>
+      </NavigationMenuLink>
+    </NavigationMenuItem>
+  )
+}
+
 /**
- * The chapters in the head of a computer: each opens a panel with its first page as the large card and every page inside it as a line.
+ * The sections in the head of a computer: the home and a section of one page are links, any other opens a panel with its first page as the large card and every page inside it as a line.
  * It is the navigation menu of shadcn without its shared viewport: every panel hangs under its own button, so the hand goes straight down to it. A closed panel is not in the HTML; the list of the phone (`frame.tsx`) is, with every link of the site.
  */
-export function SiteMenu({ chapters, path }: { chapters: MenuChapter[]; path: string }) {
+export function SiteMenu({ home, chapters, path }: { home: MenuPage | null; chapters: MenuChapter[]; path: string }) {
   const [shift, setShift] = useState(0)
   const place = (opened: string) => {
     const c = chapters.find((x) => x.path === opened), button = c && document.querySelector(`[data-chapter="${CSS.escape(opened)}"]`)
@@ -34,12 +47,13 @@ export function SiteMenu({ chapters, path }: { chapters: MenuChapter[]; path: st
   return (
     <NavigationMenu data-block="mn4u1" aria-label="Chapters" delayDuration={80} viewport={false} onValueChange={place} className="hidden flex-none lg:flex noscript:hidden!">
       <NavigationMenuList className="gap-0.5">
-        {chapters.map((c) => (
+        {home && <Plain page={home} here={path === home.path} />}
+        {chapters.map((c) => c.pages.length === 0 ? <Plain key={c.path} page={c} here={c.here} /> : (
           <NavigationMenuItem key={c.path} value={c.path}>
             <NavigationMenuTrigger
               data-chapter={c.path}
               aria-current={c.here || undefined}
-              className="h-10 bg-transparent px-3 text-[0.9375rem] font-normal text-sidebar-foreground underline-offset-8 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus:bg-transparent focus:text-sidebar-foreground aria-[current=true]:underline data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:focus:bg-sidebar-accent"
+              className={cn(BUTTON, "aria-[current=true]:underline data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:focus:bg-sidebar-accent")}
             >
               {c.name}
             </NavigationMenuTrigger>

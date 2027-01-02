@@ -1,3 +1,4 @@
+// @api say to other agents what this element is and where it answers
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { NextRequest, NextResponse } from "next/server"

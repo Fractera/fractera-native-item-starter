@@ -6,6 +6,8 @@
 //   the chat    `ask.json` has every word of the chat through Google, six questions, and the name of the element in the line that goes to Google
 //   the tree    every file of the element is in it and nothing else, every number has its line under the frame, every area has its words
 //   the code    a file, a command, a door or a refusal named on a page exists in this element
+//   the map     the six sections of `lib/site/sections.mjs` are there and have something in them; `/how-it-works` shows every function
+//   the routes  every address of the element has its words, `// @api …`
 //   the words   English alone, nothing is promised for later, no dash instead of a sentence; the element is «a starter», never «a template»
 // A page of the guide is documentation: when the code moves on, this check says which page has fallen behind.
 import { execFileSync } from 'node:child_process'
@@ -15,11 +17,14 @@ import { fileURLToPath } from 'node:url'
 import { DOOR } from '../lib/requests/events.mjs'
 import { REFUSALS } from '../lib/requests/refusals.mjs'
 import { compareOf, exchangeOf, fanOf, filesOf as rowsOf, roadOf } from '../lib/site/drawings.mjs'
-import { factsOf, methodsOf } from '../lib/site/facts.mjs'
+import { readOwn } from '../lib/own/read.mjs'
+import { factsOf } from '../lib/site/facts.mjs'
 import { areasOf, filesOn } from '../lib/site/files.mjs'
-import { anchor, FOLDERS, headingsOf, isLegal, pageAt, partsOf, pictures, questionsOf, readPages } from '../lib/site/pages.mjs'
+import { anchor, FOLDERS, headingsOf, isLegal, pageAt, partsOf, pictures, plain, questionsOf, readPages, starterIn } from '../lib/site/pages.mjs'
+import { methodsOf, routesOn } from '../lib/site/routes.mjs'
 import { addressOn } from '../lib/site/own-address.mjs'
 import { screensIn } from '../lib/site/screens.mjs'
+import { sectionAt, SECTIONS } from '../lib/site/sections.mjs'
 import { filesOf } from './check-tree.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -54,7 +59,7 @@ const drawings = (text) => [...text.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].m
 
 /** What is wrong with the pages of an element, a line for each. @param {string} root @returns {string[]} */
 export function siteWrong(root) {
-  const words = { '%NAME%': 'Native Element', '%SITE%': 'Native Element Guide', '{{analytics}}': '', ...factsOf(root) }
+  const words = { ...factsOf(root), '{{analytics}}': '', '%NAME%': 'Native Element', '%SITE%': 'Native Element Guide' }
   const pages = readPages(root, words), shots = pictures(root), out = []
   const commands = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
   const titles = new Map(), name = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')).name
@@ -73,6 +78,7 @@ export function siteWrong(root) {
   const git = filesOf(root).files?.filter((f) => lstatSync(join(root, f), { throwIfNoEntry: false })?.isFile() && !PLAN.test(f)), here = git ? filesOn(root).filter((f) => !f.endsWith('/')) : []
   for (const f of git ?? []) if (!here.includes(f)) out.push(`the tree of files has lost ${f}: lib/site/files.mjs reads .gitignore otherwise than git`)
   for (const f of here) if (!git?.includes(f)) out.push(`the tree of files shows ${f}, and git ignores it`)
+  for (const r of routesOn(root)) if (!r.words) out.push(`${r.file}: the address ${r.at} has no words for the page Routes: a line “// @api what it does”`)
   for (const p of pages) {
     const say = (ok, what) => { if (!ok) out.push(`${p.file}: ${what}`) }
     const legal = isLegal(p), prose = withoutDrawings(p.body)
@@ -127,7 +133,8 @@ export function siteWrong(root) {
     }
     for (const s of screensIn(prose)) say(s.notes.every((n, i) => n.startsWith(`${i + 1}. **`) && /^\d+\. \*\*[^*]+\*\* \S/.test(n)), `the notes of the screen ${s.file} are 1. **The name.** One sentence. and go by the numbers on the picture`)
     if (p.picture) { say(shots.has(p.picture.file), `the picture ${p.picture.file} is not there`); say(p.picture.alt.length > 12, `the picture ${p.picture.file} is not described in words`) }
-    for (const path of p.next) say(pageAt(path, pages), `«next» names ${path}, and there is no such page`)
+    // A common page may name a section that this element has not written yet: the line comes onto the page together with the section.
+    for (const path of p.next) say(pageAt(path, pages) || (!p.own && sectionAt(path)), `«next» names ${path}, and there is no such page`)
     // the code
     for (const [, code] of prose.matchAll(/`([^`\n]+)`/g)) {
       const [, command] = /^npm run ([\w:.-]+)/.exec(code) ?? []
@@ -147,6 +154,27 @@ export function siteWrong(root) {
   return out
 }
 
+/** Is a function seen on this page: a screen with its numbered notes, or, when apps alone meet it, a real request with its answer. */
+const shows = (page) => screensIn(withoutDrawings(page.body)).length > 0 || drawings(page.body).some((d) => d.kind === 'exchange')
+/**
+ * The map of the site against `sections.mjs`. An element that works, its own home open to a search and a tool in it, owes every section: what lacks is red.
+ * While it is being built the same lines only say what is still to be written. The starter owes them always.
+ * @param {string} root @returns {{ owed: boolean, lacks: string[] }}
+ */
+export function mapOf(root) {
+  const pages = readPages(root), home = pageAt('/', pages), starter = starterIn(root), lacks = []
+  const owed = starter || Boolean(home?.own && !home.closed && readOwn(root).groups.some((g) => g.tools.length))
+  for (const s of SECTIONS) {
+    const page = pageAt(s.path, pages), inside = pages.filter((p) => p.path.startsWith(`${s.path}/`)), by = s.fills ? `, stage ${s.fills} of the skill grow-with-the-architect` : ''
+    if (!page || (s.path === '/' && !page.own && !starter)) { lacks.push(`the section “${s.name}” (${s.path}) is not written: ${s.says}${by}`); continue }
+    if (page.closed && !home?.closed) lacks.push(`the section “${s.name}” (${s.path}) is closed to a search, “search: no”, and the home is open`)
+    if (plain(withoutDrawings(partsOf(page.body).main)).split(/\s+/).length < 40 && !inside.length) lacks.push(`the section “${s.name}” (${s.path}) is almost empty: ${s.says}${by}`)
+    // The first page of the chapter may only lead to the functions, each on a page of its own.
+    if (s.path === '/how-it-works') for (const p of inside.length ? inside : [page]) if (!shows(p)) lacks.push(`${p.file}: a function is told and not shown. It needs a screen with its numbered notes, or a real request with its answer when apps alone meet it`)
+  }
+  return { owed, lacks }
+}
+
 /**
  * Pages changed since the last commit under an old day. An element answers for its own pages alone: the common ones come with their day.
  * @param {{ file: string, own: boolean, changed: string | null }[]} pages @param {string[]} touched files that differ from the last commit @param {number} now @param {boolean} starter
@@ -164,7 +192,8 @@ function touchedIn(root) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = process.argv[2] ?? ROOT, id = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')).id
-  const wrong = [...siteWrong(root), ...oldDays(readPages(root), touchedIn(root), Date.now(), id === 'item')]
+  const map = mapOf(root), wrong = [...siteWrong(root), ...(map.owed ? map.lacks : []), ...oldDays(readPages(root), touchedIn(root), Date.now(), id === 'item')]
   if (wrong.length) { console.log(`The guide has fallen behind (${wrong.length}):\n${wrong.map((w) => `  ${w}`).join('\n')}`); process.exit(1) }
-  console.log(`check-site: ${readPages(ROOT).length} pages are whole and true`)
+  if (map.lacks.length) console.log(`The element is still being built. Its site waits for (${map.lacks.length}):\n${map.lacks.map((w) => `  ${w}`).join('\n')}`)
+  console.log(`check-site: ${readPages(root).length} pages are whole and true`)
 }

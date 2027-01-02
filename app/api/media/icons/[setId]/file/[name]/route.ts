@@ -1,5 +1,5 @@
 import { dataUrl as nodeDataUrl } from "@/lib/node-services"
-// @api stream one generated application icon from its set
+// @api give one icon of this site from the storage
 import { storeHeaders } from "@/lib/fractera/data-service"
 import { NextRequest, NextResponse } from "next/server"
 

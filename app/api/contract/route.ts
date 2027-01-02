@@ -1,4 +1,4 @@
-// @api tell a neighbour everything this element can do
+// @api tell an app everything that this element can do
 import { NextRequest } from "next/server"
 import { knocks, refuse, say } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

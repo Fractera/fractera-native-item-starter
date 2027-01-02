@@ -1,4 +1,4 @@
-// @api tell the node what everybody asked and what it cost
+// @api tell the node what all apps asked and what it cost
 import { NextRequest } from "next/server"
 import { knocks, noPeriod, period, refuse, say } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

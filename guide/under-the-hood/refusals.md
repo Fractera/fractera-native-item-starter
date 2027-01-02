@@ -3,16 +3,16 @@ name: Refusals
 title: AI Service Error Codes: What Each Refusal Means
 heading: What a refused request means and what to do
 answer: A refusal says why there is no result, who has to act and what to do next. Read who has to act first, then follow the next step.
-order: 30
-changed: 2026-12-30
+order: 80
+changed: 2027-01-02
 road: 2
-next: /how-it-works/long-work, /stay-in-control
+next: /under-the-hood/long-work, /under-the-hood/usage-and-cost
 ---
 ## How to read a refusal
 
 The refusal is an answer to a request that says why there is no result. It comes from a native element, a program on your node that has its own folder and does work for your apps. The node is the computer or the server where Fractera is installed.
 
-A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`. The tool `find-pages` uses a paid service, so it needs a key.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/under-the-hood/add-a-tool) shows. The app in the examples is called `my-app`. The tool `find-pages` uses a paid service, so it needs a key.
 
 The sample below shows the refusal of a request to `find-pages` when the key is missing:
 

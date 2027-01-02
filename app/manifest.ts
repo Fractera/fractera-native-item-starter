@@ -1,3 +1,4 @@
+// @api tell a phone the name and the icon of this site
 import type { MetadataRoute } from "next"
 import { getAppConfig } from "@/config/app-config"
 import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"

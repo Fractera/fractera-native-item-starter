@@ -1,4 +1,4 @@
-// @api give an asker one file of its own answer
+// @api give an app one file of its own answer
 import { createReadStream, statSync } from "node:fs"
 import { Readable } from "node:stream"
 import { NextRequest, NextResponse } from "next/server"

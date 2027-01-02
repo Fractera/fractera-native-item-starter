@@ -1,4 +1,4 @@
-// @api report liveness and which build of this application answers
+// @api say that the element works and which version of it answers
 import { NextRequest, NextResponse } from "next/server";
 import { fromOutside } from "@/lib/a2a/boundary";
 

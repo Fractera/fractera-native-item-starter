@@ -4,8 +4,8 @@ title: npm Commands of an AI Microservice, One by One
 heading: Which commands a native element has
 answer: Each command of a native element does one thing, and its last line tells you how the command ended.
 order: 40
-changed: 2026-12-30
-next: /under-the-hood/architecture, /build
+changed: 2027-01-02
+next: /under-the-hood/architecture, /under-the-hood/build
 ---
 ## How to run a command
 

@@ -1,3 +1,4 @@
+// @api tell a search engine which pages it may read
 import type { MetadataRoute } from "next"
 import { getAppConfig } from "@/config/app-config"
 import { siteUrl } from "@/lib/site/meta"

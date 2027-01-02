@@ -1,4 +1,4 @@
-// @api give an asker the list of its own requests
+// @api give an app the list of its own requests
 import { NextRequest } from "next/server"
 import { noPeriod, period, say, stranger } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

@@ -3,10 +3,10 @@ name: Services, keys and who pays
 title: AI Models and API Keys: Which One Works and Who Pays
 heading: Which AI model does the work and who pays for it
 answer: A service does the work behind a tool. Its description names the model, the price and whose key pays: the app's, yours or nobody's.
-order: 20
-changed: 2026-12-30
+order: 70
+changed: 2027-01-02
 road: 2, 4
-next: /how-it-works/refusals, /stay-in-control
+next: /under-the-hood/refusals, /under-the-hood/usage-and-cost
 ---
 ## A tool says what to do, a service does it
 
@@ -53,7 +53,7 @@ The service is a program or a piece of code on the node itself. No app and no ow
 
 An app sends a request to the address `GET /api/callers/<app>/access`. The answer says for each service whether the app can use it, but the key itself is never shown.
 
-A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`. The service name Example Search and its price are made up for this guide.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/under-the-hood/add-a-tool) shows. The app in the examples is called `my-app`. The service name Example Search and its price are made up for this guide.
 
 The sample shows which services are open to `my-app`, and the sign … marks what was left out:
 

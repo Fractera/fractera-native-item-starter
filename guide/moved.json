@@ -1,0 +1,13 @@
+{
+  "/how-it-works": "/under-the-hood/requests",
+  "/how-it-works/groups-and-tools": "/under-the-hood/groups-and-tools",
+  "/how-it-works/services-and-keys": "/under-the-hood/services-and-keys",
+  "/how-it-works/refusals": "/under-the-hood/refusals",
+  "/how-it-works/long-work": "/under-the-hood/long-work",
+  "/stay-in-control": "/under-the-hood/usage-and-cost",
+  "/stay-in-control/versions": "/under-the-hood/versions",
+  "/build": "/under-the-hood/build",
+  "/build/add-a-tool": "/under-the-hood/add-a-tool",
+  "/build/connect-a-service": "/under-the-hood/connect-a-service",
+  "/build/write-its-guide": "/under-the-hood/write-its-guide"
+}

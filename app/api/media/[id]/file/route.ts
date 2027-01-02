@@ -1,5 +1,5 @@
 import { dataUrl as nodeDataUrl } from "@/lib/node-services"
-// @api stream one stored media file to the visitor
+// @api give a visitor one picture or file from the storage
 import { storeHeaders } from "@/lib/fractera/data-service"
 import { NextRequest, NextResponse } from "next/server"
 

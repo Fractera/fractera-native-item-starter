@@ -1,18 +1,18 @@
 ---
-name: Stay in control
+name: Usage and cost
 title: AI Usage and Cost Tracking for Every App You Run
 heading: Who used your element and what it cost
 answer: Each request leaves one record with the app, the tool, the result and the cost, so you can see who used the element and what it cost.
-order: 510
-changed: 2026-12-30
+order: 100
+changed: 2027-01-02
 road: 6
-next: /stay-in-control/versions, /how-it-works/services-and-keys
+next: /under-the-hood/versions, /under-the-hood/services-and-keys
 ---
 ## What does one record say?
 
 A record is what the element writes down about one request, whether the request was answered or refused. The element is one program of your node with its own folder, site and agent, and the node is the computer or the server where Fractera is installed.
 
-A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. Two apps send requests to it, `my-app` and `second-app`.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/under-the-hood/add-a-tool) shows. Two apps send requests to it, `my-app` and `second-app`.
 
 The sample shows when a request came, which tool it used, how it ended, how long it took, what it cost and who paid:
 

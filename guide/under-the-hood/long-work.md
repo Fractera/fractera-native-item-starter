@@ -3,14 +3,14 @@ name: Long work and events
 title: Long-Running AI Jobs: Wait, Come Back or Be Told
 heading: What does your app do when the work takes minutes?
 answer: Your app can wait for the answer, come back for it later or ask to be told when something happens to the request.
-order: 40
-changed: 2026-12-30
+order: 90
+changed: 2027-01-02
 road: 5
-next: /stay-in-control, /how-it-works/refusals
+next: /under-the-hood/usage-and-cost, /under-the-hood/refusals
 ---
 If the work behind a tool takes minutes, your app does not have to wait for it. The app is the element that sends the request, and an element is one program of your node with its own folder, site and agent. The node is the computer or the server where Fractera is installed.
 
-A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`. The work of `count-words` is short, and long work answers in the same form.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/under-the-hood/add-a-tool) shows. The app in the examples is called `my-app`. The work of `count-words` is short, and long work answers in the same form.
 
 ## Three ways to get an answer
 

@@ -124,7 +124,7 @@ export function headLacks(html, page) {
 export function siteLacks(root, dist) {
   const passport = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8'))
   const config = (() => { try { return JSON.parse(readFileSync(join(root, 'APP-CONFIG', 'app-config.json'), 'utf8')) } catch { return {} } })()
-  const words = { '%NAME%': config.name || passport.name, '%SITE%': `${config.name || passport.name} Guide`, '{{analytics}}': '', ...factsOf(root) }
+  const words = { ...factsOf(root), '{{analytics}}': '', '%NAME%': config.name || passport.name, '%SITE%': `${config.name || passport.name} Guide` }
   const pages = readPages(root, words), out = [], address = addressOn(root, passport)
   for (const page of pages) {
     const file = join(root, dist, 'server', 'app', `${page.path === '/' ? 'index' : page.path.slice(1)}.html`)

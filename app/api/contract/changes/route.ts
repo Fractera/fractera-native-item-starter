@@ -1,4 +1,4 @@
-// @api tell a neighbour what is new since its version
+// @api tell an app what is new since the version it knows
 import { NextRequest } from "next/server"
 import { newer } from "@/lib/own/read.mjs"
 import { knocks, refuse, say } from "@/lib/requests/door"

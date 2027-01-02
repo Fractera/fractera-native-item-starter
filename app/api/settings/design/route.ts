@@ -1,4 +1,4 @@
-// @api the core reads and patches this element's own design
+// @api the core reads and changes the look of this element
 import { NextRequest } from "next/server"
 import { z } from "zod"
 

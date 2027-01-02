@@ -1,4 +1,4 @@
-// @api keep what an asker wants to be told first
+// @api keep what an app wants to be told first
 import { NextRequest } from "next/server"
 import { say, stranger } from "@/lib/requests/door"
 import { requests } from "@/lib/requests/here"

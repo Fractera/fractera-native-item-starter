@@ -3,10 +3,10 @@ name: Groups and tools
 title: How to Describe AI Tools So That Every App Can Use Them
 heading: How tools are arranged and how an app finds out what to send
 answer: Each tool is a folder with a program and a description. An app asks the element for all descriptions and learns which fields to send.
-order: 10
-changed: 2026-12-30
+order: 60
+changed: 2027-01-02
 road: 3
-next: /how-it-works/services-and-keys, /how-it-works/refusals
+next: /under-the-hood/services-and-keys, /under-the-hood/refusals
 ---
 ## The tools of this element
 
@@ -35,7 +35,7 @@ The address of a tool repeats its place, so the folder `own/tools/<group>/<tool>
 
 ## How an app reads the list
 
-A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/build/add-a-tool) shows. The app in the examples is called `my-app`.
+A new element has no tools. The examples on this page are real answers of a native element with two tools, `count-words` in the group `texts` and `find-pages` in the group `web`, which were added as the page [Add a tool](/under-the-hood/add-a-tool) shows. The app in the examples is called `my-app`.
 
 An app is another element of your node that sends requests. The sample shows how an app gets the groups and tool descriptions in one answer, where the sign … marks what was left out:
 

@@ -1,4 +1,4 @@
-// @api answer at an address known before the tools
+// @api answer at an address that apps knew before the tools
 import { NextRequest } from "next/server"
 import { ADDRESSES } from "@/own/index.mjs"
 import { knock } from "@/lib/requests/addresses.mjs"

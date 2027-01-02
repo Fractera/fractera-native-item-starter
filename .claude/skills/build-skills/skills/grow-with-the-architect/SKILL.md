@@ -14,14 +14,16 @@ A page comes before a screen, and a screen comes before the code behind it. One 
 
 ## The stages
 
-| | What is made | What the architect gives |
-|---|---|---|
-| 1 | **The home page**: the first version of the description and the illustration | The picture, and their word about the page |
-| 2 | **The place of the element**: where a person meets it, in the settings, in another part of “Личный Штаб” (Personal HQ) or in an app | The choice of the place |
-| 3 | **What is seen**, from the very first action of a person onward, with no function behind it | Their word about each screen |
-| 4 | **The connection**: what a person gives once, such as a key, a sign-in or a permission, and how they see that it holds | Their word |
-| 5 | **The use** after the connection: the daily actions, a refusal, an empty place | Their word |
-| 6 | **The cases**: one person, one wish, from their phrase to the result, one page each | The cases, in their words |
+| | What is made | What the architect gives | The section it fills |
+|---|---|---|---|
+| 1 | **The home page**: the first version of the description and the illustration | The picture, and their word about the page | Description, `/` |
+| 2 | **The place of the element**: where a person meets it, in the settings, in another part of “Личный Штаб” (Personal HQ) or in an app | The choice of the place | How it works: where the button is |
+| 3 | **What is seen**, from the very first action of a person onward, with no function behind it | Their word about each screen | How it works: in pictures |
+| 4 | **The connection**: what a person gives once, such as a key, a sign-in or a permission, and how they see that it holds | Their word | Set up, `/set-up` |
+| 5 | **The use** after the connection: the daily actions, a refusal, an empty place | Their word | How it works, `/how-it-works` |
+| 6 | **The cases**: one person, one wish, from their phrase to the result, one page each | The cases, in their words | Cases, `/cases` |
+
+The six sections of the site and the order inside a function: skill `write-the-guide`, “The map of the site”. An agreed screen stands in its section the same day. `npm run check:site` lists the sections nobody has written yet; when the home is open to a search and the element has a tool, a missing one stops the build.
 
 Each stage is a substep of the plan (skill `use-development-docs`). The code behind a screen is planned after that screen is agreed and starts after its own yes.
 
@@ -49,9 +51,10 @@ Ask the architect for theirs first and offer your own after. A case tells again 
 
 ## The chapter that grows from the first day
 
-Beside the stages, from stage 1 on, one chapter of the site says how the element is made: `/under-the-hood`. Its pages are filled from the files at every build, so your work is the files themselves:
+Beside the stages, from stage 1 on, the section `/under-the-hood` says how the element is made. Its pages are filled from the files at every build, so your work is the files themselves:
 
 - **Architecture**, with the tree of files. This part is obligatory. Every folder of `own/` says in the title of its `README.md` what lies there and when to open it, in the same commit that makes the folder.
+- **Routes**, every address by who uses it. An address of `own/addresses/` gets its words from a line `// @api …`.
 - **Skills**: what each is for, from its own description.
 - **Scripts**: what each takes and gives, from `scripts/registry.json`.
 

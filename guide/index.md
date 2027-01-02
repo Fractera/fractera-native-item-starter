@@ -6,7 +6,7 @@ answer: A native element is a program on your node that does one kind of work fo
 order: 0
 cover: switchboard.webp | Pencil sketch of a small wooden switchboard: three cords end in one orange plug, as all your apps reach their services through one AI tool server
 changed: 2027-01-02
-next: /how-it-works, /build, /stay-in-control
+next: /install, /under-the-hood/requests, /under-the-hood/build
 ---
 ```compare
 Every app connects by itself

@@ -52,8 +52,8 @@ With your consent this site measures its visits with Google Analytics (measureme
 
 Until you press “Accept” nothing of Google is loaded. After it Google sets two cookies: \`_ga\` tells one visitor from another, \`_ga_…\` keeps the state of the visit; both live for two years. “Cookie settings” at the bottom of every page asks you again.`
 
-/** The pages with every empty place filled: the name of the element, the name of its site, what the legal pages say of analytics, what the code says of itself. */
+/** The pages with every empty place filled. The lists of the code go first, for a heading in them may carry the name. What is filled: the name of the element, the name of its site, what the legal pages say of analytics, what the code says of itself. */
 export const sitePages = cache((): SitePage[] => {
   const f = siteFrame()
-  return readPages(siteRoot(), { "%NAME%": f.name, "%SITE%": f.guide, "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "", ...factsOf(siteRoot()) }, ownRoot())
+  return readPages(siteRoot(), { ...factsOf(siteRoot()), "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "", "%NAME%": f.name, "%SITE%": f.guide }, ownRoot())
 })

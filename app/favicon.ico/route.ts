@@ -1,3 +1,4 @@
+// @api serve the small icon that a browser shows in its tab
 // `/favicon.ico`: the settings decide the tab icon, and a change needs no rebuild.
 // ✗ Do not add a file `app/favicon.ico`: Next puts its link first in `<head>` with `sizes="any"`, so it beats `/icons/favicon-32.png`.
 // Then the owner's logo never shows in the tab.

@@ -4,8 +4,8 @@ title: AI Microservice Architecture: The Tree of Files
 heading: Which folders and files a native element is made of
 answer: A native element is a folder of files on your node. Some of these files are yours, and the others come with the starter.
 order: 10
-changed: 2026-12-30
-next: /how-it-works, /how-it-works/groups-and-tools
+changed: 2027-01-02
+next: /under-the-hood/requests, /under-the-hood/groups-and-tools
 ---
 ## The tree of files
 
