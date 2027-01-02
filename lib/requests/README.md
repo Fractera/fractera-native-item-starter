@@ -36,7 +36,7 @@ One road for every native element. A tool and an engine come from `own/`, everyt
 
 `run({ input, number, at, tz, kept, engine, keep, file, event, ready, give, signal })` returns the answer, `{ wait: <moment>, answer }` when it waits for the world, or throws. `engine(ask)` calls the first engine of the sheet, `engine(ask, "name")` another one. `keep(x)` writes down what a cut must not lose: write BEFORE an act outside that you are about to do it. `check({ input, at, tz })` may refuse in words before the work; `look({ number, kept, give })` is called when the asker looks at a request that waits.
 
-A tool does not know who asks. A sheet with `"kind": "often"` is for thousands of small calls: no number, no file, sums in the journal.
+A tool does not know who asks, unless its sheet says `"needs": ["who"]`: for a tool that keeps something of each asker, a box, a list, a setting. Then `run`, `check` and `look` get `who`, the id behind the key of the door. It is never taken from the request, so nobody reaches the things of another. A sheet with `"kind": "often"` is for thousands of small calls: no number, no file, sums in the journal.
 
 ## Where it lies
 

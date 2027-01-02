@@ -21,8 +21,8 @@ A tool is a folder of `own/tools/<group>/`. Its address is made of the names of 
 ## A new tool
 
 1. `npm run tool:add -- <group> <tool> "<what it does>" [--group "<what a new group is for>"] [--engine <engine>]`. The folder it writes works at once.
-2. `tool.json`: every field with its type, its limit and a `description` in words, for a refusal is made of them. `needs: ["tz"]` when the work counts days or hours of a person. `wait`: how many seconds an app stays at the door before it gets a number instead of the answer. `"kind": "often"` for thousands of small calls: the journal keeps their sums alone.
-3. `run.mjs`: the work. It gets `input`, `engine(ask)`, `at`, `tz`, `file(name, bytes, type)`, `keep(done)`, `event(name, note)`. It never learns who asks.
+2. `tool.json`: every field with its type, its limit and a `description` in words, for a refusal is made of them. `needs`: `"tz"` when the work counts days or hours of a person, `"who"` when the tool keeps something of each asker. `wait`: how many seconds an app stays at the door before it gets a number instead of the answer. `"kind": "often"` for thousands of small calls: the journal keeps their sums alone.
+3. `run.mjs`: the work. It gets `input`, `engine(ask)`, `at`, `tz`, `file(name, bytes, type)`, `keep(done)`, `event(name, note)`. Who asks it learns only when the sheet says `needs: ["who"]`: then `who` is the id behind the key. Everything kept is kept under it, and an asker named inside `input` is never believed.
 4. `npm run tool:try -- <group>/<tool> --write`: the whole road without a build. Its real answer becomes the example.
 5. The skill for the chat in `own/skills/`: the command wrote its five parts, fill in what can and cannot be done.
 6. `npm run own:version -- <number> "<what is new>"`, then the four parts of the page it made.
