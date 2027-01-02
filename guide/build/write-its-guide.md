@@ -120,7 +120,7 @@ The check looks for these problems in every page:
 A link, a picture, a file or a command that is not there | the page is older than the code
 A page without a summary, or with fewer than three questions | the page is not finished
 A title longer than 60 letters | a search would cut the title
-A promise for later | a page tells only what works now
+A phrase that only promises something | the page must say what the element does
 ```
 
 The command `npm run check:site` names the page and says what is wrong with it.

@@ -9,7 +9,7 @@ next: /build/add-a-tool, /build/connect-a-service, /build/write-its-guide
 ---
 ## From the starter kit to a working native element
 
-An element is one program of your node with its own folder, site and agent. The node is the computer or the server where Fractera is installed, and the agent is Claude Code that lives in the element.
+An element is one program of your node with its own folder, site and agent. A native element does one kind of work for all your apps. The node is the computer or the server where Fractera is installed, and the agent is Claude Code that lives in the element.
 
 The starter has no tools, so you build yours in these steps. The guide of the element grows together with the element, and you see each step on a page of its site:
 
@@ -37,7 +37,7 @@ The work goes in stages, and each stage ends with your word:
 | The daily use | What happens every day, and what a refusal looks like |
 | The cases | One person, one wish and the way to the result |
 
-An agreed screen goes into the guide on the same day, with numbered notes beside it. Until the element works as the home page says, give the address of the page to nobody.
+An agreed screen goes into the guide on the same day, with numbered notes beside it. Until the element works as the home page says, do not give the address of the page to other people.
 
 ## What to say
 
@@ -64,8 +64,6 @@ If your element already finds pages on the web, the table shows what each new wi
 | A better or cheaper search | A service, while the tools stay as they are |
 | To keep files for all apps | Another native element, because the work is different |
 
-A native element is an element that does one kind of work for all your apps.
-
 ## What is ready and what is yours
 
 The table separates what comes with the starter from what you build:
@@ -91,7 +89,7 @@ A change in the common part | the next update would remove it
 A page that names a missing file or command | the guide would mislead its readers
 ```
 
-The command `npm run prebuild` runs every check in about fifteen seconds. If a check fails, it says in words what to do.
+The command `npm run prebuild` runs every check in less than a minute. If a check fails, it says in words what to do.
 
 ## In short
 
