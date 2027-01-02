@@ -4,7 +4,7 @@
 // `--released`: a machine that only installs a released version leaves the tests out. They passed where the version was released, and a test
 // that knows the clock or the speed of one machine must not stop another one.
 import { spawn } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { cpus } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -18,7 +18,7 @@ export const WRITERS = [
   "scripts/check-tree.mjs --seal", // the last one: it holds what the others wrote
 ]
 
-/** They only look. A new check is a new line here. */
+/** They only look. A new check of every native is a new line here; what one element alone checks stands in its own/checks.json. */
 export const CHECKS = [
   // the common part and own/
   "scripts/check-tree.mjs",
@@ -38,6 +38,10 @@ export const CHECKS = [
   "lib/requests/keys.test.mjs",
   "lib/requests/journal.test.mjs",
   "lib/requests/requests.test.mjs",
+  "lib/requests/addresses.test.mjs",
+  "lib/own/read.test.mjs",
+  "lib/cron/own-clock.test.mjs",
+  "scripts/prebuild.test.mjs",
   "lib/node-key.test.mjs",
   "lib/neighbour.test.mjs",
   "lib/a2a/guard.test.mjs",
@@ -65,8 +69,22 @@ export const CHECKS = [
 
 /** Does this line prove the code (a test), or does it look at this folder? */
 const isProof = (line) => /\.test\.mjs(?: |$)/.test(line)
-/** The checks of this run. @param {boolean} released */
-export const checksOf = (released) => (released ? CHECKS.filter((line) => !isProof(line)) : CHECKS)
+/**
+ * The element's own checks: own/checks.json, a list of lines such as "own/mail/store.test.mjs". It is made only when it is needed.
+ * @param {string} [root] @returns {{ checks: string[], wrong: string[], unlisted: string[] }} unlisted: tests of own/ that nobody runs
+ */
+export function ownChecks(root = ROOT) {
+  const at = join(root, "own", "checks.json"), wrong = /** @type {string[]} */ ([])
+  let checks = /** @type {any} */ ([])
+  if (existsSync(at)) try { checks = JSON.parse(readFileSync(at, "utf8")) } catch (e) { wrong.push(`own/checks.json is not JSON: ${/** @type {any} */ (e).message}`) }
+  if (!Array.isArray(checks)) { wrong.push("own/checks.json is a list of lines"); checks = [] }
+  for (const line of checks) if (typeof line !== "string" || !/^own\/[\w./-]+\.mjs(?: --?[\w=-]+)*$/.test(line) || line.includes("..")) wrong.push(`own/checks.json: “${line}” is not a line like own/<folder>/<name>.mjs`)
+  const good = checks.filter((line) => typeof line === "string"), named = new Set(good.map((line) => line.split(" ")[0]))
+  const tests = (() => { try { return readdirSync(join(root, "own"), { recursive: true }).map((f) => `own/${String(f).replaceAll("\\", "/")}`) } catch { return [] } })().filter((f) => f.endsWith(".test.mjs"))
+  return { checks: good, wrong, unlisted: tests.filter((f) => !named.has(f)).sort() }
+}
+/** The checks of this run. @param {boolean} released @param {string[]} [own] */
+export const checksOf = (released, own = ownChecks().checks) => [...CHECKS, ...own].filter((line) => !released || !isProof(line))
 
 const run = (line) => new Promise((done) => {
   const at = Date.now()
@@ -79,9 +97,9 @@ const run = (line) => new Promise((done) => {
 })
 
 async function all(released) {
-  const checks = checksOf(released), left = CHECKS.length - checks.length
+  const own = ownChecks(), checks = checksOf(released, own.checks), left = CHECKS.length + own.checks.length - checks.length
   const started = Date.now()
-  const red = []
+  const red = own.wrong.map((said) => ({ line: "own/checks.json", code: 1, said, ms: 0 }))
   for (const line of WRITERS) {
     const r = await run(line)
     if (r.code !== 0) red.push(r)
@@ -95,6 +113,7 @@ async function all(released) {
       if (r.code !== 0) red.push(r)
     }
   }))
+  if (own.unlisted.length) console.log(`tests of own/ that are not in own/checks.json and did not run: ${own.unlisted.join(", ")}`)
   for (const r of red) console.error(`\n✗ ${r.line}\n${r.said.trim()}`)
   const total = WRITERS.length + checks.length
   console.log(`\n${red.length ? "===PREBUILD_FAILED===" : "===PREBUILD_OK==="} ${total - red.length} of ${total} checks, ${((Date.now() - started) / 1000).toFixed(1)} s${left ? `; ${left} tests passed where this version was released` : ""}`)

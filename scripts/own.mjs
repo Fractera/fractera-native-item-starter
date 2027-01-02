@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/. Run by the prebuild and by hand after a change of a tool, engine or version:
-//   npm run own                                 own/index.mjs (the static map of the server), the two registries, the tools and the keys in the element's card
+//   npm run own                                 own/index.mjs (the static map of the server), own/refusals.mjs, own/addresses.json, the two registries, the tools and the keys in the element's card
 //   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md with today's versions of the tools: what, why, the proof, the way back are written by you
 //                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
 // 🔒 A changed tool cannot keep its old number: its folder is compared with what own/versions/registry.json froze for the last version.
@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { newer, readOwn } from '../lib/own/read.mjs'
 import { OWN_GROUP } from '../lib/own/skills.mjs'
-import { REFUSALS } from '../lib/requests/refusals.mjs'
+import { COMMON } from '../lib/requests/refusals-common.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const EXT = 'https://fractera.ai/a2a/ext/node/v1'
@@ -39,6 +39,8 @@ export function mapOf(own) {
   const lines = ['// Written by `npm run own` out of the folders of own/. Do not edit: change the folder and run it again.']
   own.groups.forEach((g) => g.tools.forEach((t) => lines.push(`import * as ${idOf('tool', g.name, t.name)} from './${t.dir}/run.mjs'`)))
   own.engines.forEach((e) => lines.push(`import * as ${idOf('engine', e.name)} from './${e.dir}/call.mjs'`))
+  if (own.clock) lines.push("import * as clock from './clock.mjs'")
+  for (const name of own.addresses) lines.push(`import * as ${idOf('address', name)} from './addresses/${name}.mjs'`)
   lines.push('', '/** @type {Record<string, any>} */', 'export const GROUPS = {')
   for (const g of own.groups) {
     lines.push(`  ${JSON.stringify(g.name)}: { what: ${JSON.stringify(g.what)}, tools: {`)
@@ -47,15 +49,20 @@ export function mapOf(own) {
   }
   lines.push('}', '', '/** @type {Record<string, any>} */', 'export const ENGINES = {')
   for (const e of own.engines) lines.push(`  ${JSON.stringify(e.name)}: { sheet: ${JSON.stringify(e.sheet)}, ...${idOf('engine', e.name)} },`)
+  lines.push('}', '', '/** @type {{ tick: (o: { at: Date }) => any } | null} */', `export const CLOCK = ${own.clock ? 'clock' : 'null'}`)
+  lines.push('', '/** @type {Record<string, any>} */', 'export const ADDRESSES = {')
+  for (const name of own.addresses) lines.push(`  ${JSON.stringify(name)}: ${idOf('address', name)},`)
   lines.push('}', '', '/** @type {any[]} */', `export const VERSIONS = ${JSON.stringify(own.versions.map(({ version, date, title, tools, what }) => ({ version, date, title, tools, what })))}`, '')
   return lines.join('\n')
 }
+/** The element's own refusals for the code: a file of its own, for the list of refusals is read by the tools that own/index.mjs brings in. @param {ReturnType<typeof readOwn>} own */
+export const refusalsText = (own) => `// Written by \`npm run own\` out of own/refusals.json. Do not edit.\n/** @type {Record<string, any>} */\nexport const OWN_REFUSALS = ${JSON.stringify(own.refusals, null, 2)}\n`
 const idOf = (...parts) => parts.join('_').replace(/-/g, '$')
 
 /** The tools and the keys of the engines in the element's card: the node finds an element by its card, and the window of a key reads who pays from it. @param {any} card @param {ReturnType<typeof readOwn>} own */
 export function cardOf(card, own) {
   const p = card.capabilities.extensions.find((e) => e.uri === EXT).params, mine = (x) => String(x ?? '').startsWith('tool:')
-  const errors = Object.fromEntries(Object.entries(REFUSALS).map(([code, r]) => [code, r.means]))
+  const errors = Object.fromEntries(Object.entries({ ...own.refusals, ...COMMON }).map(([code, r]) => [code, r.means]))
   const tools = own.groups.flatMap((g) => g.tools.map((t) => ({ g, t, id: `tool:${g.name}/${t.name}`, path: `/api/callers/:who/tools/${g.name}/${t.name}` })))
   card.skills = [...card.skills.filter((s) => !mine(s.id)), ...tools.map(({ g, t, id, path }) => ({
     id, name: `${g.name}: ${t.name}`, description: `${t.sheet.what} Not over A2A: an HTTP door — POST ${path.replace(':who', '<your id>')} with your key in X-Node-Key.`,
@@ -101,6 +108,8 @@ function index() {
   if (wrong.length) { for (const w of wrong) console.error(`  ✗ ${w}`); console.error(`===OWN_FAILED=== ${wrong.length}`); process.exit(1) }
   const r = registryOf(own), card = JSON.parse(read('OWN-SERVICE-PROPS/A2A-CARD.json'))
   put('own/index.mjs', mapOf(own))
+  put('own/refusals.mjs', refusalsText(own))
+  put('own/addresses.json', pretty(own.addresses))
   put('own/tools/registry.json', pretty(r.tools))
   put('own/engines/registry.json', pretty(r.engines))
   put('OWN-SERVICE-PROPS/A2A-CARD.json', pretty(cardOf(card, own)))

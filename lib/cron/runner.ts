@@ -6,6 +6,8 @@ import { wakeOwnAgent } from "./wake"
 import { noticeMainChat } from "./notice"
 import { ownSiteUrl } from "../own-site"
 import { setClock } from "../clock.mjs"
+import { CLOCK } from "@/own/index.mjs"
+import { ownClock } from "./own-clock.mjs"
 
 // The element's only timer: once a minute the server runs the CRON.json events that are due. No new processes, no retries, no polling of others.
 // A run missed while the computer is off is lost. Log: `data/cron-runs.jsonl`, one line per run; the core's calendar reads it.
@@ -39,6 +41,7 @@ function automationOn(): boolean {
   }
 }
 let lastOn: boolean | null = null
+const ownMinute = ownClock(CLOCK)
 
 function ranSlots(): Set<string> {
   try {
@@ -67,6 +70,7 @@ async function checkMinute(minute: Date) {
   }
   if (!on) return
   setClock() // a clock told or changed while the server runs is heard by the next minute
+  void ownMinute(minute) // own/clock.mjs: it goes on by itself, the schedule does not wait for it
   const plan = readPlan()
   if (!plan) return
   const ran = ranSlots()

@@ -60,13 +60,19 @@ const walk = (dir) => {
 try { walk(APP) } catch { /* no app/ folder means no doors */ }
 const named = doors.map((d) => norm(String(d?.path ?? '')))
 const hidden = (Array.isArray(ext.private) ? ext.private : []).map((p) => norm(String(p)))
+/** One file answers at every address of own/addresses, so it stands in the card under their names and not under its own. */
+const ADDRESSES = '[name]/[[...path]]'
+const addresses = (() => { try { return JSON.parse(readFileSync(join(process.cwd(), 'own', 'addresses.json'), 'utf8')) } catch { return [] } })()
+const at = routeFiles.flatMap((f) => {
+  const folder = relative(APP, f).split(sep).slice(0, -1).join('/')
+  return folder === `api/${ADDRESSES}` ? addresses.map((name) => ({ f: join('own', 'addresses', `${name}.mjs`), url: `/api/${name}` })) : [{ f: relative(process.cwd(), f), url: norm('/' + folder) }]
+})
 let checked = 0
-for (const f of routeFiles) {
-  const url = norm('/' + relative(APP, f).split(sep).slice(0, -1).join('/'))
+for (const { f, url } of at) {
   if (!/(^|\/)api(\/|$)/.test(url)) continue
   checked++
   if (url === '/api/a2a' || named.includes(url) || hidden.some((h) => url === h || url.startsWith(`${h}/`))) continue
-  errors.push(`door ${url} (${relative(process.cwd(), f).split(sep).join('/')}) is not named in the card: run npm run door:add, or add a line to private if it is not for neighbours`)
+  errors.push(`door ${url} (${f.split(sep).join('/')}) is not named in the card: run npm run door:add, or add a line to private if it is not for neighbours`)
 }
 console.log(`doors in app: ${checked}`)
 

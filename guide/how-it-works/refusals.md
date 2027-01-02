@@ -92,7 +92,7 @@ The app sees each of its own refusals. You, as the owner of the node, see how ma
 
 ### Can a tool have refusals of its own?
 
-A tool chooses a code from the shared list and explains its own case in a sentence. All native elements use the same list, so an app never meets a code that is new to it.
+A tool first takes a code from the list that all native elements share and explains its own case in a sentence. An element can add a code of its own for a case that the shared list does not know. Such a code has the same parts, and it stands in the list above and in the answer of `GET /api/contract`.
 
 ### What does the element do when it is overloaded?
 
