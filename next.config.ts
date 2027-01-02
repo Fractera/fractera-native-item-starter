@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   // The pages of the site and the letters of the link pictures are read from the disk: the built server carries its own copy, so a page
   // redrawn while the next version is being built takes the words of ITS version.
   outputFileTracingIncludes: {
-    "/**": ["./guide/**", "./.claude/skills/**", "./own/guide/**", "./own/prototypes/**", "./config/design/*.css", "./DESIGN-CONFIG/*.json", "./OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json", "./node_modules/@fontsource/source-serif-4/files/*-normal.woff", "./public/icons/icon-192.png"],
+    "/**": ["./guide/**", "./.claude/skills/**", "./own/guide/**", "./own/prototypes/**", "./own/versions/**", "./own/commands.json", "./STARTER-VERSIONS.md", "./config/design/*.css", "./DESIGN-CONFIG/*.json", "./OWN-SERVICE-PROPS/OWN-SERVICE-PROPS.json", "./node_modules/@fontsource/source-serif-4/files/*-normal.woff", "./public/icons/icon-192.png"],
   },
   turbopack: { root },
 

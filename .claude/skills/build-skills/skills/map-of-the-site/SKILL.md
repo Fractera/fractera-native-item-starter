@@ -19,6 +19,7 @@ The architect, 2 January 2027, named the sections every element shows, in this o
 | Cases | `/cases` | one person, one wish, from their phrase to the result | you, stage 6 |
 | Under the hood | `/under-the-hood` | the architecture, the routes, the skills, the scripts | comes with the starter, filled from your files |
 
+- The four sections you write stand from the birth as outlines: headings, and under each a hint that says what belongs there. Copy the outline of `guide/` into `own/guide/`, put words in the place of every hint and take the line `skeleton: yes` out. Until then it is closed to search and counts as not written.
 - A section with many questions is a folder: `own/guide/set-up/index.md` and its pages beside it. A page for apps, such as “Use it from your app”, goes under `own/guide/under-the-hood/`.
 - A chapter outside the six is made only when none of them can hold it: in the menu it stands after them.
 - A page for whoever builds the element never stands in front of a person who uses it: its place is under the hood.

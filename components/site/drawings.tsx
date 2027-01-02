@@ -1,4 +1,4 @@
-import { compareOf, exchangeOf, fanOf, roadOf, type Tone } from "@/lib/site/drawings.mjs"
+import { compareOf, exchangeOf, fanOf, hintOf, roadOf, versionsOf, type Change, type Tone } from "@/lib/site/drawings.mjs"
 import { blockOf } from "@/lib/site/pages.mjs"
 import { cn } from "@/lib/utils"
 
@@ -124,5 +124,46 @@ export function CompareDrawing({ text }: { text: string }) {
       </div>
       {note && <figcaption data-block="cmp07" className="mt-6 border-t pt-4 text-[length:var(--fs-small)] leading-normal text-muted-foreground">{note}</figcaption>}
     </figure>
+  )
+}
+
+/** A place that is still empty says what belongs in it. The dashed frame is the sign: nothing on this site but an empty place has one. */
+export function HintDrawing({ text }: { text: string }) {
+  return (
+    <div data-block={`hint${blockOf(text)}`} className="my-5 grid gap-3 rounded-xl border border-dashed border-input px-4 py-4 sm:px-5">
+      {hintOf(text).map((h) => (
+        <p data-block={`hint${blockOf(h.title)}line`} key={h.title} className="text-[1rem] leading-normal">
+          <span className="block font-sans text-[0.9375rem] font-semibold">{h.title}</span>{h.words}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+const CHANGED: Record<Change["kind"], string> = { Added: "text-tone-data", Changed: "text-tone-access", Removed: "text-destructive" }
+
+/** What changed from version to version: the number leads, and each change says by its first word what became of the thing. */
+export function VersionsDrawing({ text }: { text: string }) {
+  return (
+    <ol data-block={`versions${blockOf(text)}`} className="my-6 rounded-xl border bg-card px-4 sm:px-5">
+      {versionsOf(text).map((v) => (
+        <li data-block={`version${blockOf(v.number)}`} key={v.number} className="border-b py-4 last:border-b-0">
+          <p data-block="vr2hd" className="flex flex-wrap items-baseline gap-x-3 font-sans">
+            <span className="text-lg font-semibold tabular-nums">{v.number}</span><span className="text-sm text-muted-foreground">{v.day}</span>
+          </p>
+          <p data-block="vr3tt" className="mt-0.5 text-[1rem] leading-normal">{v.title}</p>
+          {v.changes.length > 0 && (
+            <ul data-block="vr4ch" className="mt-3 grid gap-2.5">
+              {v.changes.map((c, i) => (
+                <li data-block={`change${blockOf(`${c.what} ${c.words}`)}`} key={i} className="grid gap-x-4 text-[0.9375rem] leading-6 sm:grid-cols-[5rem_minmax(0,1fr)]">
+                  <span className={cn("font-sans font-semibold", CHANGED[c.kind])}>{c.kind}</span>
+                  <span>{c.what && <span translate="no" className="block font-mono text-[0.84375rem] font-medium [overflow-wrap:anywhere]">{c.what}</span>}{c.words}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
   )
 }

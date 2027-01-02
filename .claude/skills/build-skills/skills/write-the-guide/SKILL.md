@@ -22,7 +22,7 @@ One Markdown file. Its place is its address: `guide/under-the-hood/refusals.md` 
 3. “In short”: three or four lines.
 4. “Questions”: what a person asks after they have read it.
 
-A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{files}}`, `{{areas}}`, `{{routes}}`, `{{pages}}`, `{{own-skills}}`, `{{own-instruction}}`. It is filled at every build.
+A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{files}}`, `{{areas}}`, `{{routes}}`, `{{pages}}`, `{{own-skills}}`, `{{own-commands}}`, `{{own-instruction}}`. It is filled at every build.
 
 ## A screen and its notes
 

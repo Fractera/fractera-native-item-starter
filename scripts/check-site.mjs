@@ -6,7 +6,7 @@
 //   the chat    `ask.json` has every word of the chat through Google, six questions, and the name of the element in the line that goes to Google
 //   the tree    every file of the element is in it and nothing else, every number has its line under the frame, every area has its words
 //   the code    a file, a command, a door or a refusal named on a page exists in this element
-//   the map     the six sections of `lib/site/sections.mjs` are there and have something in them; `/how-it-works` shows every function
+//   the map     the six sections of `lib/site/sections.mjs` are written, an outline is not; `/how-it-works` shows every function
 //   the routes  every address of the element has its words, `// @api …`
 //   the words   English alone, nothing is promised for later, no dash instead of a sentence; the element is «a starter», never «a template»
 // A page of the guide is documentation: when the code moves on, this check says which page has fallen behind.
@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DOOR } from '../lib/requests/events.mjs'
 import { REFUSALS } from '../lib/requests/refusals.mjs'
-import { compareOf, exchangeOf, fanOf, filesOf as rowsOf, roadOf } from '../lib/site/drawings.mjs'
+import { compareOf, exchangeOf, fanOf, filesOf as rowsOf, hintOf, roadOf } from '../lib/site/drawings.mjs'
 import { readOwn } from '../lib/own/read.mjs'
 import { factsOf } from '../lib/site/facts.mjs'
 import { areasOf, filesOn } from '../lib/site/files.mjs'
@@ -50,7 +50,7 @@ const OLD_WORDS = [
   [/\bjournals?\b/i, 'records'], [/\barchitects?\b/i, 'you, the owner of the node'], [/\b(?:bills?|spend)\b/i, 'cost'],
 ]
 /** What is left of a page for its reader: no code, no address, no mark, no line of the head that is not shown. @param {string} text */
-const readWords = (text) => text.replace(/^(?:next|road|title|cover): .*$/gm, '').replace(/^( *)```(?!road|tree|compare|fan)\w*\n[\s\S]*?^\1```$/gm, '').replace(/^ *```.*$/gm, '').replace(/^((?:[^|\n]*\|){3})[^|\n]*$/gm, '$1').replace(/`[^`\n]*`/g, '').replace(/\bown\/[\w/.-]+|\b[\w-]+\.(?:json|mjs|ts|md)\b/g, '').replace(/\]\([^)]*\)/g, ']').replace(/\{\{[^}]*\}\}/g, '')
+const readWords = (text) => text.replace(/^(?:next|road|title|cover): .*$/gm, '').replace(/^( *)```(?!road|tree|compare|fan|hint)\w*\n[\s\S]*?^\1```$/gm, '').replace(/^ *```.*$/gm, '').replace(/^((?:[^|\n]*\|){3})[^|\n]*$/gm, '$1').replace(/`[^`\n]*`/g, '').replace(/\bown\/[\w/.-]+|\b[\w-]+\.(?:json|mjs|ts|md)\b/g, '').replace(/\]\([^)]*\)/g, ']').replace(/\{\{[^}]*\}\}/g, '')
 /** @param {string} text the file of a page @returns {string[]} */
 export const oldWords = (text) => { const t = readWords(text); return OLD_WORDS.flatMap(([word, instead]) => { const m = word.exec(t); return m ? [`the word “${m[0]}” is not for a reader: ${instead}`] : [] }) }
 
@@ -93,10 +93,10 @@ export function siteWrong(root) {
     // the text
     for (const m of p.body.matchAll(/\{\{[^}]*\}\}|%[A-Z]+%/g)) say(false, `nothing stands behind the mark ${m[0]}: lib/site/facts.mjs knows them all`)
     const asked = questionsOf(p.body)
-    if (p.path === '/') say(p.cover, '«cover» is missing in the head: file | what is seen on it. The home carries the cover of the site')
+    if (p.path === '/' && !p.skeleton) say(p.cover, '«cover» is missing in the head: file | what is seen on it. The home carries the cover of the site')
     if (p.cover) { say(shots.has(p.cover.file), `the picture ${p.cover.file} is not there`); say(p.cover.alt.length >= 40 && p.cover.alt.length <= 160, `the words of the cover have ${p.cover.alt.length} letters: 40 to 160`) }
-    if (p.path === '/') say(p.picture || partsOf(p.body).lead, 'the home begins with a drawing or a picture that explains the subject, before its first heading')
-    if (!legal) {
+    if (p.path === '/' && !p.skeleton) say(p.picture || partsOf(p.body).lead, 'the home begins with a drawing or a picture that explains the subject, before its first heading')
+    if (!legal && !p.skeleton) {
       say(partsOf(p.body).short, 'the part «## In short» is missing')
       say(asked.length >= 3 && asked.length <= 5, `there are ${asked.length} questions, a page has three to five`)
       for (const q of asked) say(q.answer, `the question «${q.question}» has no answer`)
@@ -106,6 +106,7 @@ export function siteWrong(root) {
     for (const h of headingsOf(p.body)) { say(!seen.has(h.id), `two headings have one address: #${h.id}`); seen.add(h.id) }
     for (const d of drawings(p.body)) {
       if (d.kind === 'road') for (const s of roadOf(d.text)) say(s.title && s.words, `a step of a road without words: ${s.title}`)
+      if (d.kind === 'hint') for (const h of hintOf(d.text)) say(h.title && h.words, `a hint without a title or without words: ${h.title || h.words}`)
       if (d.kind === 'files') {
         const numbers = (rows) => rows.flatMap((r) => [...(r.number ? [Number(r.number)] : []), ...numbers(r.inside)])
         const listed = (/^\d+\. .+(?:\n\d+\. .+)*/m.exec(p.body.slice(p.body.indexOf(d.text) + d.text.length))?.[0] ?? '').split('\n').map((l) => parseInt(l, 10))
@@ -166,7 +167,7 @@ export function mapOf(root) {
   const owed = starter || Boolean(home?.own && !home.closed && readOwn(root).groups.some((g) => g.tools.length))
   for (const s of SECTIONS) {
     const page = pageAt(s.path, pages), inside = pages.filter((p) => p.path.startsWith(`${s.path}/`)), by = s.fills ? `, stage ${s.fills} of the skill grow-with-the-architect` : ''
-    if (!page || (s.path === '/' && !page.own && !starter)) { lacks.push(`the section “${s.name}” (${s.path}) is not written: ${s.says}${by}`); continue }
+    if (!page || page.skeleton) { lacks.push(`the section “${s.name}” (${s.path}) is not written: ${s.says}${by}${page?.own ? `. Is it written? Then take the line “skeleton: yes” out of ${page.file}` : ''}`); continue }
     if (page.closed && !home?.closed) lacks.push(`the section “${s.name}” (${s.path}) is closed to a search, “search: no”, and the home is open`)
     if (plain(withoutDrawings(partsOf(page.body).main)).split(/\s+/).length < 40 && !inside.length) lacks.push(`the section “${s.name}” (${s.path}) is almost empty: ${s.says}${by}`)
     // The first page of the chapter may only lead to the functions, each on a page of its own.

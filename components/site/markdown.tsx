@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Children, type ReactElement, type ReactNode } from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { CompareDrawing, ExchangeDrawing, FanDrawing, RoadDrawing } from "@/components/site/drawings"
+import { CompareDrawing, ExchangeDrawing, FanDrawing, HintDrawing, RoadDrawing, VersionsDrawing } from "@/components/site/drawings"
 import { FilesDrawing } from "@/components/site/files"
 import { Picture } from "@/components/site/picture"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -41,7 +41,7 @@ const breaks = (name: ReactNode) => typeof name !== "string" ? name : name.split
 function Block({ children }: { children?: ReactNode }) {
   const code = Children.toArray(children)[0] as ReactElement<{ className?: string; children?: ReactNode }> | undefined
   const text = wordsOf(code?.props.children).replace(/\n$/, "")
-  const Drawn = { "language-tree": Tree, "language-road": RoadDrawing, "language-exchange": ExchangeDrawing, "language-fan": FanDrawing, "language-compare": CompareDrawing, "language-files": FilesDrawing }[code?.props.className ?? ""]
+  const Drawn = { "language-tree": Tree, "language-road": RoadDrawing, "language-exchange": ExchangeDrawing, "language-fan": FanDrawing, "language-compare": CompareDrawing, "language-files": FilesDrawing, "language-hint": HintDrawing, "language-versions": VersionsDrawing }[code?.props.className ?? ""]
   if (Drawn) return <Drawn text={text} />
   // A long line goes on under itself: on a phone nothing says that a box can be moved sideways.
   return <pre data-block={`code${blockOf(text)}`} translate="no" className="my-6 rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap text-sidebar-foreground [overflow-wrap:anywhere] sm:px-5">{breaks(text)}</pre>

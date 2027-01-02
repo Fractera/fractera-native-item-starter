@@ -10,7 +10,9 @@ export type SitePage = {
   answer: string
   order: number
   changed: string | null
-  /** An own page kept away from search engines (`search: no`). */
+  /** An outline of a page that is still to be written (`skeleton: yes`). */
+  skeleton: boolean
+  /** Kept away from search engines: an outline, or an own page with `search: no`. */
   closed: boolean
   picture: { file: string; alt: string } | null
   cover: { file: string; alt: string } | null

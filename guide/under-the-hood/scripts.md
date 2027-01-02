@@ -21,11 +21,17 @@ A new element has no tools, so this example works after you add the tool `count-
 
 You read the text after the word, and a program reads the word itself.
 
-## Find a command
+## The commands of every native element
 
-The list shows what each command of the element takes and what it gives:
+These commands come with the starter. The list shows what each of them takes and what it gives:
 
 {{commands}}
+
+## The commands of this element
+
+These commands exist only here, for work that no other element has:
+
+{{own-commands}}
 
 ## In short
 
@@ -46,4 +52,4 @@ The element is not built, and its site stays as it was. The check says which fil
 
 ### Can a command of a native element be missing from the list of commands?
 
-No, the list of commands is kept in the file `scripts/registry.json` of the element. If a command is not in this file, the build stops.
+No. The commands of every native element are listed in the file `scripts/registry.json`, and those of this element in a second file in the folder `own`. If a command is in neither of them, the build stops.

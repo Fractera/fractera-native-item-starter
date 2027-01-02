@@ -2,7 +2,7 @@
 
 A page is one Markdown file, and its address is its place: `under-the-hood/refusals.md` answers at `/under-the-hood/refusals`. The pages of this element alone lie in `own/guide/`; on the same address the element's own page wins.
 
-- The six sections of the site, in their order: `lib/site/sections.mjs`. A page with `for: starter` in its head stands on the site of the starter alone; an element writes its own page at that address.
+- The six sections of the site, in their order: `lib/site/sections.mjs`. Four of them are outlines here, `skeleton: yes`: headings with a hint under each, until the element writes its own page at that address. The words of the starter's own site lie in `starter/` and are shown on that site alone.
 - `moved.json` leads the old addresses of pages to the new ones.
 - The head of a page and its parts: `lib/site/pages.mjs`.
 - The drawings, written as lines of text: `lib/site/drawings.mjs`.

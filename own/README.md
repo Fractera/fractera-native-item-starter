@@ -10,7 +10,7 @@ Everything outside this folder is the same in every native element, to the byte,
 | `guide/` | the pages of this element's own site |
 | `skills/` | what its agent can do by a phrase in the chat |
 | `development/` | the plan, the steps and the proofs of the work on it |
-| `versions/` | what changed, why, the proof and the way back |
+| `versions/` | what was added, changed and removed, why, the proof and the way back |
 
 Four more places are made only when you need them:
 

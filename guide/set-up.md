@@ -1,81 +1,30 @@
 ---
-for: starter
-title: How to Set Up an AI Tool Server: The Agent and the Keys
-heading: What do you set up in a native element, and how do you check it?
-answer: Sign in to Claude for the agent of the element, and give a key for each paid service once. The element then says which services are open.
+skeleton: yes
+title: How to Set Up %NAME% and Check That It Holds
+heading: What do you set up in %NAME%, and how do you check it?
+answer: This is the outline of the page about setting up %NAME%. It names what you give once and shows how you see that it holds.
 changed: 2027-01-02
-next: /cases, /under-the-hood/services-and-keys, /under-the-hood/add-a-tool
+next: /install, /how-it-works, /under-the-hood/services-and-keys
 ---
-A new element answers requests from the first day. You set up two things: the agent that builds and looks after the element, and the keys of the services that cost money.
+This page is for everything a person does once: a key, a sign-in, a permission. To begin, write to the agent of this element:
 
-The agent is Claude Code that lives in the element. A service is what works behind a tool, for example an AI model or a paid API.
+> “What does a person have to give once, before this element works?”
 
-## Sign in to Claude for the agent
+## What do you need before you begin?
 
-Open the element in the panel of Fractera and choose “Claude Code subscription”. The page shows which Claude account the agent works with and lets you sign in.
-
-To check it, write to the agent in the terminal of the element:
-
-> “Say what this element can do.”
-
-If the agent answers, the sign-in holds. An element without tools says that it has no tool yet.
-
-## Give a key for a paid service
-
-If a tool uses a paid service, its key is given once. The description of the service says who pays: each app with its own key, or you with one key for all.
-
-You do not look for the place yourself. The first request without a key is refused, and the refusal opens the way to the window for the key:
-
-```road
-asks | A request is refused | The refusal says which key is missing and who has to give it.
-works | A window opens | It has one field and says what the key is for.
-back | The person enters the key | The key goes to the data of the element and never through a chat.
-written | The same request goes through | It keeps its number and is not counted twice.
+```hint
+What to have at hand | An account, a key or a device, with the address where a person gets it and its price.
 ```
 
-## Check which services are open
+## What do you do, step by step?
 
-An app can ask at any time which services its keys open. In this real answer the key of `my-app` is missing, and the sign … marks what was left out:
-
-```exchange
-The app asks which services it can use
-GET /api/callers/my-app/access
----
-The service is closed until the app has a key
-200
-{
-  "ok": true,
-  "who": "my-app",
-  "engines": [
-    {
-      "engine": "web-search",
-      "service": "Example Search",
-      "open": false,
-      "groups": ["web"],
-      …
-    }
-  ]
-}
+```hint
+The steps | One action in each step, in the order of the screens. Say where a key is entered and who can see it.
 ```
 
-After the key is entered, `open` becomes `true`. The answer never shows the key. The name Example Search is made up for this guide.
+## How do you check that it holds?
 
-## In short
-
-- The agent needs a Claude account, and you sign in on one page of the panel.
-- A key for a paid service is entered once, in a window with one field.
-- The element says which services are open and never shows a key.
-
-## Questions
-
-### Do I need a key if my tools are made of code alone?
-
-No. A tool that calls no service costs nothing and needs no key, such as the tool that counts the words of a text.
-
-### Can I change a key later?
-
-Yes. Tell the agent which service needs another key, and it opens the same window again.
-
-### Who sees the key I entered?
-
-The element keeps the key in its data, apart from the code. No answer, no record and no page of this site shows it.
+```hint
+The sign of success | The exact words or the picture a person sees when everything is right.
+If it does not hold | The words of the refusal and the next step.
+```

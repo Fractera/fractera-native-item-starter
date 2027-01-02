@@ -19,19 +19,31 @@ You tell the agent, which is Claude Code that lives in the element, what should 
 asks | You describe the change | You write to the agent in Telegram or in its terminal, in your own words.
 works | The agent changes the tool | It changes the program, the description of the tool or both, and raises the number of the tool.
 works | The agent proves the change | The examples of the tool run, and the built element gets a real request for the tool.
-written | The version gets its page | The page says what is new, why, how it was proven and how to go back, and from then on the numbers of the tools are frozen.
+written | The version gets its page | The page lists what was added, changed and removed, then says why, how it was proven and how to go back.
 back | The apps get the news | An app that asked for this event gets a signal and reads what changed since the version it knows.
 ```
 
 If you change a tool and do not give it a new number, the check fails and the element is not built. For this reason an app can rely on the number.
 
+The same check looks at the services, the skills, the commands and the pages of the element. If one of them is new, different or gone and no version says so, the element is not built.
+
 ## What do the two numbers mean?
 
 Each tool has its own number, and the element has one number for all its tools. The number of the element grows with every change that is told to the apps.
 
-The list shows the versions of this element, and the newest one stands first:
+The starter under your element has a number too. So this page has two lists, and the newest version stands first in each.
+
+## What changed in this element?
+
+This list belongs to your element alone, and its agent writes it:
 
 {{versions}}
+
+## What changed in the starter?
+
+Every native element stands on the starter. This list comes with its update:
+
+{{starter-versions}}
 
 ## What does an app read?
 
@@ -53,7 +65,11 @@ The element lists every later version
       "date": "2026-12-30",
       "title": "The first two tools",
       "tools": { "texts/count-words": "1.0.0", "web/find-pages": "1.0.0" },
-      "what": "Two tools: one counts the words of a text, the other finds pages on the web."
+      "what": "Two tools: one counts the words of a text, the other finds pages on the web.",
+      "added": [
+        "tool texts/count-words: counts the words of a text.",
+        "tool web/find-pages: finds pages on the web."
+      ]
     },
     {
       "version": "1.0.0",
@@ -82,7 +98,7 @@ Your tools, services, pages and versions are kept in that folder, so they stay a
 
 ## In short
 
-- Every version has a number, a reason, a proof and a way back.
+- Every version says what was added, changed and removed, and how to go back.
 - The numbers of the tools are checked before every build.
 - An app can read what is new since the version it knows.
 - An update of the starter does not change the folder `own`.

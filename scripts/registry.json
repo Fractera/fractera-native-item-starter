@@ -9,7 +9,7 @@
         "tool:try": { "what": "Leads one example along the whole road of a request without a build.", "takes": "the group and the tool, which example, --write to keep the answer", "gives": "the answer or the refusal" },
         "engine:add": { "what": "Writes the folder of a new engine: an outside service, a program or code.", "takes": "the name, the service, what it does, its address, its price and who pays", "gives": "the files and the steps that are left" },
         "own": { "what": "Gathers the lists of tools, engines, versions and skills out of the folder own.", "takes": "nothing", "gives": "the map of the server, two registries, the card, the skills for the chat" },
-        "own:version": { "what": "Begins the page of a new version, by which the apps learn what changed.", "takes": "the number and a few words about what is new", "gives": "a page with four parts to fill in" },
+        "own:version": { "what": "Begins the page of a new version, by which the apps learn what changed.", "takes": "the number and a few words about what is new", "gives": "a page with the names of what was added, changed and removed, and the parts to fill in" },
         "callers": { "what": "Tells who asked this element, how it ended and what it cost.", "takes": "one app or nobody for all of them, from, to and a time zone", "gives": "the totals in words, by app, group and tool" }
       }
     },

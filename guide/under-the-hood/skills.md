@@ -2,7 +2,7 @@
 name: Skills
 title: AI Agent Skills: What a Native Element Does by a Phrase
 heading: What the agent does when you ask it in the chat
-answer: The agent asks the tools of this element when you write in your own words, and each skill tells the agent how to do one piece of work.
+answer: You write in your own words, and a skill tells the agent how to do that work. Some skills are in every native element, others only in this one.
 order: 30
 changed: 2027-01-02
 next: /under-the-hood/scripts, /under-the-hood/add-a-tool
@@ -10,10 +10,6 @@ next: /under-the-hood/scripts, /under-the-hood/add-a-tool
 ## Ask this element in the chat
 
 A skill is one page that the agent reads when you ask for the work it describes. The agent is Claude Code that lives in the element, which is one program with its own folder, site and agent.
-
-The list below has one skill for every tool of this element, and it is empty until the first tool:
-
-{{own-skills}}
 
 You ask in your own words and in your own language. For a tool that counts words, you can write:
 
@@ -35,17 +31,24 @@ What to say | the way the result or the refusal reaches you
 
 A tool without a skill stops the build, because you could not ask for that tool in the chat.
 
-## What the agent of every native element can do
+## The skills of every native element
 
-The list shows the skills that come with the starter of every native element:
+These skills come with the starter and are the same in every native element:
 
 {{skills}}
+
+## The skills of this element
+
+These skills exist only here, one for each tool of this element:
+
+{{own-skills}}
 
 ## In short
 
 - An app can ask every tool, and you can ask it by a phrase in the chat.
 - The agent reads a skill only when the work needs it.
-- The common skills come with the starter, and an update of the starter renews them.
+- The skills of every native element come with the starter, and its update renews them.
+- The skills of this element grow with its tools, and no update changes them.
 
 ## Questions
 

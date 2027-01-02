@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/. Run by the prebuild and by hand after a change of a tool, engine or version:
 //   npm run own                                 own/index.mjs (the static map of the server), own/refusals.mjs, own/addresses.json, the two registries, the tools, the addresses and the keys in the element's card
-//   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md with today's versions of the tools: what, why, the proof, the way back are written by you
+//   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md: the names of what was added, changed and removed, and today's versions of the tools;
+//                                               the words after each name, what, why, the proof, the way back are written by you
 //                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
 // 🔒 A changed tool cannot keep its old number: its folder is compared with what own/versions/registry.json froze for the last version.
+// 🔒 Nothing of the element changes in silence: what it has is compared with own/versions/own.json (`lib/own/versions.mjs`).
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { newer, readOwn } from '../lib/own/read.mjs'
 import { OWN_GROUP } from '../lib/own/skills.mjs'
+import { between, LISTS, thingsOf, unsaid, withLists } from '../lib/own/versions.mjs'
 import { COMMON } from '../lib/requests/refusals-common.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -19,6 +22,11 @@ const put = (f, text) => { if (read(f).replace(/\r\n/g, '\n') !== text) writeFil
 const pretty = (v) => `${JSON.stringify(v, null, 2)}\n`
 const FROZEN = 'own/versions/registry.json'
 const frozen = () => { try { return JSON.parse(read(FROZEN)) } catch { return {} } }
+const HELD = 'own/versions/own.json'
+/** What the element had at the last two versions; null in an element that has no such file yet. @returns {Record<string, Record<string, string>> | null} */
+const held = () => (existsSync(join(ROOT, HELD)) ? JSON.parse(read(HELD)) : null)
+/** The version before this one and this one: nobody asks about the older ones. */
+const hold = (number, now, was, before) => put(HELD, pretty({ ...(was ? { [was]: before } : {}), [number]: now }))
 
 /** The numbers of the tools against the last version told to the askers. @param {ReturnType<typeof readOwn>} own @returns {string[]} */
 export function versionsWrong(own, held = frozen()) {
@@ -52,7 +60,7 @@ export function mapOf(own) {
   lines.push('}', '', '/** @type {{ tick: (o: { at: Date }) => any } | null} */', `export const CLOCK = ${own.clock ? 'clock' : 'null'}`)
   lines.push('', '/** @type {Record<string, any>} */', 'export const ADDRESSES = {')
   for (const name of own.addresses) lines.push(`  ${JSON.stringify(name)}: ${idOf('address', name)},`)
-  lines.push('}', '', '/** @type {any[]} */', `export const VERSIONS = ${JSON.stringify(own.versions.map(({ version, date, title, tools, what }) => ({ version, date, title, tools, what })))}`, '')
+  lines.push('}', '', '/** @type {any[]} */', `export const VERSIONS = ${JSON.stringify(own.versions.map(({ version, date, title, tools, what, ...v }) => ({ version, date, title, tools, what, ...Object.fromEntries(Object.keys(LISTS).filter((k) => v[k].length).map((k) => [k, v[k].map((c) => [c.what, c.words].filter(Boolean).join(': '))])) })))}`, '')
   return lines.join('\n')
 }
 /** The element's own refusals for the code: a file of its own, for the list of refusals is read by the tools that own/index.mjs brings in. @param {ReturnType<typeof readOwn>} own */
@@ -82,21 +90,25 @@ const registryOf = (own) => ({
 })
 
 /** A version is told to the askers when its page is committed; until then it is a draft. */
-const told = (number) => { try { execFileSync('git', ['cat-file', '-e', `HEAD:./own/versions/${number}.md`], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); return true } catch { return false } }
+const isTold = (number) => { try { execFileSync('git', ['cat-file', '-e', `HEAD:./own/versions/${number}.md`], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); return true } catch { return false } }
 
 function version(number, title) {
-  const own = readOwn(ROOT), last = own.versions[0]?.version, draft = last === number && !told(number)
+  const own = readOwn(ROOT), last = own.versions[0]?.version, draft = last === number && !isTold(number)
   if (!/^\d+\.\d+\.\d+$/.test(number ?? '') || !title) throw new Error('npm run own:version -- <1.1.0> "<what is new, in a few words>"')
   if (last && !draft && newer(number, last) <= 0) throw new Error(`the last version is ${last}: the next one is larger`)
   const tools = own.groups.flatMap((g) => g.tools.map((t) => [`${g.name}/${t.name}`, { version: t.sheet.version, hash: t.hash }])), before = frozen()[(draft ? own.versions[1] : own.versions[0])?.version] ?? {}
   const fresh = tools.filter(([full, t]) => before[full]?.version !== t.version).map(([full, t]) => `${full} ${t.version}`)
+  const now = thingsOf(ROOT, own), all = held(), was = (draft ? own.versions[1] : own.versions[0])?.version
+  // An element that had no such file begins with today: of what it had before, only the tools are known.
+  const had = all ? (all[was ?? ''] ?? {}) : { ...Object.fromEntries(Object.entries(now).filter(([k]) => !k.startsWith('tool '))), ...Object.fromEntries(Object.entries(before).map(([k, t]) => [`tool ${k}`, t.hash])) }
   // @node — the day a version is written, as a UTC date: no person's time zone is involved
   const page = `---\nversion: ${number}\ndate: ${new Date().toISOString().slice(0, 10)}\ntitle: ${title}\ntools: ${fresh.join(', ')}\n---\n\n## What\n\n\n## Why\n\n\n## Proof\n\n\n## The way back\n\n`
   const file = `own/versions/${number}.md`
-  if (existsSync(join(ROOT, file))) put(file, read(file).replace(/\r\n/g, '\n').replace(/^title: .*$/m, `title: ${title}`).replace(/^tools: .*$/m, `tools: ${fresh.join(', ')}`))
-  else writeFileSync(join(ROOT, file), page)
+  const begun = existsSync(join(ROOT, file)) ? read(file).replace(/^title: .*$/m, `title: ${title}`).replace(/^tools: .*$/m, `tools: ${fresh.join(', ')}`) : page
+  writeFileSync(join(ROOT, file), withLists(begun, between(had, now)))
   put(FROZEN, pretty({ ...frozen(), [number]: Object.fromEntries(tools) }))
-  console.log(`${file}: write what, why, the proof and the way back, then npm run own`)
+  hold(number, now, was, had)
+  console.log(`${file}: after each name write in words what became of it, then what, why, the proof and the way back, then npm run own`)
 }
 
 /** The skills of own/ where Claude Code looks for them: a mirror outside git, written whole every time. */
@@ -107,8 +119,12 @@ function mirrorSkills() {
 }
 
 function index() {
-  const own = readOwn(ROOT), wrong = [...own.wrong, ...versionsWrong(own)]
+  const own = readOwn(ROOT), numbers = versionsWrong(own), things = thingsOf(ROOT, own), all = held(), [last, was] = own.versions
+  // The first version is where an element begins, committed or not.
+  const told = !was || isTold(last.version), before = all?.[was?.version ?? ''] ?? {}
+  const wrong = [...own.wrong, ...numbers, ...(all && !numbers.length ? unsaid({ last, before, held: all[last?.version], now: things, told }) : [])]
   if (wrong.length) { for (const w of wrong) console.error(`  ✗ ${w}`); console.error(`===OWN_FAILED=== ${wrong.length}`); process.exit(1) }
+  if (all && !told) hold(last.version, things, was.version, before)
   const r = registryOf(own), card = JSON.parse(read('OWN-SERVICE-PROPS/A2A-CARD.json'))
   put('own/index.mjs', mapOf(own))
   put('own/refusals.mjs', refusalsText(own))

@@ -36,7 +36,7 @@ You are the agent of a native element: a service that does one job for every app
 | An app needs what you cannot do yet, and it is your job | Skill `add-a-tool` |
 | It is not your job | Say so to the core: `npm run tell-core -- "<whose job it is and why>"` |
 | A tool needs an outside service, or the model behind it changes | Skill `add-an-engine` |
-| A tool takes or answers something else than yesterday | A new version: `npm run own:version -- <number> "<what is new>"`. The apps read it by themselves |
+| Anything of yours is new, different or gone: a tool, a skill, a command, a page | A new version that says it in words (skill `write-a-version`). The apps and the site read it by themselves |
 | A page of the guide is missing or no longer true | Skill `write-the-guide` |
 | The element gets a name, or a new one | Google answers a visitor from the site `<the name>.fractera.ai`. The owner of fractera.ai makes that address, so name it to the architect (skill `write-the-guide`, “The address Google is sent to”) |
 | An app was refused and its agent asks why | The code of the refusal says whose care it is. The app's: pass on what to do. The architect's: one question to them. Yours: mend it |

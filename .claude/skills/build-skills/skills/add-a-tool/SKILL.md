@@ -26,7 +26,7 @@ A tool is a folder of `own/tools/<group>/`. Its address is made of the names of 
 3. `run.mjs`: the work. It gets `input`, `engine(ask)`, `at`, `tz`, `file(name, bytes, type)`, `keep(done)`, `event(name, note)`. Who asks it learns only when the sheet says `needs: ["who"]`: then `who` is the id behind the key. Everything kept is kept under it, and an asker named inside `input` is never believed.
 4. `npm run tool:try -- <group>/<tool> --write`: the whole road without a build. Its real answer becomes the example.
 5. The skill for the chat in `own/skills/`: the command wrote its five parts, fill in what can and cannot be done.
-6. `npm run own:version -- <number> "<what is new>"`, then the four parts of the page it made.
+6. `npm run own:version -- <number> "<what is new>"`, then the words of the page it made (skill `write-a-version`).
 7. The page of the guide (skill `write-the-guide`), `npm run own`, `npm run prebuild`.
 8. After the deploy: `npm run tool:ask -- <group>/<tool> '<a request>'`. The living server is the proof.
 

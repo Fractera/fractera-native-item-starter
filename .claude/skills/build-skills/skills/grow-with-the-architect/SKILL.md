@@ -63,9 +63,10 @@ At the end of a stage open these pages (`npm run eyes`) and read them as a stran
 ## The end of a stage
 
 1. What is read of the changed pages from outside is new too: the title, the answer, the day, the facts, the texts for agents, the picture of the link (skill `write-the-guide`, “What a search engine and a messenger read”). Open `<page>/snippet.png` of each and look at it.
-2. Three lines to the architect: what is agreed, what was written down in the guide, what the next stage is.
-3. One question, or one thing to give. Never two.
-4. Their words and the commit go into `own/development/current-step.md`.
+2. The version says what this stage added, changed and removed (skill `write-a-version`).
+3. Three lines to the architect: what is agreed, what was written down in the guide, what the next stage is.
+4. One question, or one thing to give. Never two.
+5. Their words and the commit go into `own/development/current-step.md`.
 
 They return to an earlier stage: go back with them, and name what made after it no longer holds.
 

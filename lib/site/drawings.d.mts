@@ -7,4 +7,7 @@ export function compareOf(text: string): { sides: { title: string; columns: stri
 /** `later`: a place that is empty today and shows its form. */
 export type TreeFile = { name: string; folder: boolean; number: string; note: string; later: boolean; inside: TreeFile[] }
 export function filesOf(text: string): TreeFile[]
+export function hintOf(text: string): { title: string; words: string }[]
+export type Change = { kind: "Added" | "Changed" | "Removed"; what: string; words: string }
+export function versionsOf(text: string): { number: string; day: string; title: string; changes: Change[] }[]
 export function drawingsInWords(body: string): string
