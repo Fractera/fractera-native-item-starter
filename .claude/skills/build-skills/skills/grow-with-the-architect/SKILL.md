@@ -30,6 +30,7 @@ Each stage is a substep of the plan (skill `use-development-docs`). The code beh
 - Write the description first: what the element is, for whom, what a person gets, who pays. Every claim has a source read the same day. The words are written in the texts pass (skills `voice-of-the-guide`, `write-the-guide`).
 - The illustration is the architect's work. Give them the order for it as one text, ready to copy, and go on with the description while they draw. Never draw a stand-in.
 - Show the page itself, by its full address, at 390 and at 1280 points. Until the element does what the page says, its address goes to nobody but the architect.
+- Name the architect the address where Google will look for this site, `<name of the element>.fractera.ai`: it is made by the owner of fractera.ai (skill `write-the-guide`, “The address Google is sent to”).
 
 ### 2. The place
 

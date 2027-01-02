@@ -18,6 +18,7 @@ import { compareOf, exchangeOf, fanOf, filesOf as rowsOf, roadOf } from '../lib/
 import { factsOf, methodsOf } from '../lib/site/facts.mjs'
 import { areasOf, filesOn } from '../lib/site/files.mjs'
 import { anchor, FOLDERS, headingsOf, isLegal, pageAt, partsOf, pictures, questionsOf, readPages } from '../lib/site/pages.mjs'
+import { addressOn } from '../lib/site/own-address.mjs'
 import { screensIn } from '../lib/site/screens.mjs'
 import { filesOf } from './check-tree.mjs'
 
@@ -64,6 +65,8 @@ export function siteWrong(root) {
   for (const k of ['title', 'text', 'get', 'own']) if (!chat.back?.[k]) out.push(`ask.json: «back.${k}» is missing`)
   if (chat.items?.length !== 6 || new Set(chat.items).size !== 6) out.push('ask.json: the chat has six different questions')
   if (!String(chat.prefix).includes('%NAME%') && !String(chat.prefix).includes(name)) out.push('ask.json: «prefix» goes to Google before the question, and it does not name this element')
+  const address = addressOn(root, JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')))
+  if (!/%ADDRESS%/.test(String(chat.prefix)) && !String(chat.prefix).includes(address)) out.push(`ask.json: «prefix» does not say the address of this site. Write %ADDRESS% where it belongs, as in guide/ask.json: it becomes ${address}`)
   if (/[\u0400-\u04FF]/.test(JSON.stringify(chat))) out.push('ask.json: the guide speaks English alone')
   // the tree
   for (const a of areasOf(root)) if (!a.words) out.push(`the folder ${a.at} has no words for the tree of files: the title of its README.md is “# name: what it is for”`)

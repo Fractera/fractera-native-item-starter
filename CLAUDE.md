@@ -38,6 +38,7 @@ You are the agent of a native element: a service that does one job for every app
 | A tool needs an outside service, or the model behind it changes | Skill `add-an-engine` |
 | A tool takes or answers something else than yesterday | A new version: `npm run own:version -- <number> "<what is new>"`. The apps read it by themselves |
 | A page of the guide is missing or no longer true | Skill `write-the-guide` |
+| The element gets a name, or a new one | Google answers a visitor from the site `<the name>.fractera.ai`. The owner of fractera.ai makes that address, so name it to the architect (skill `write-the-guide`, “The address Google is sent to”) |
 | An app was refused and its agent asks why | The code of the refusal says whose care it is. The app's: pass on what to do. The architect's: one question to them. Yours: mend it |
 | You need what you cannot do | `npm run need -- "<what>" --use "<what for>"`. The core's main agent names who does it, you agree a road with it once (skill `use-i2i`), and from then on your code calls it |
 | You do not know how the node works | `.claude/node-knowledge/`, then `npm run ask-core -- "<question>"` |

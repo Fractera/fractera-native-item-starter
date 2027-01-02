@@ -40,11 +40,22 @@ The page Architecture shows the folders as a tree in a frame: a press opens a fo
 
 ## What every page carries
 
-One list: `lib/site/page-parts.mjs`. The menu with its panels, the question, the answer, the day, the two buttons, the cover, “This is a starter”, the drawing, the contents, the text, “In short”, “Try it in action”, the questions, the chat through Google, “Read next”, the foot, the round button. The page is drawn by this list, and `npm run check:parts` looks for each part in the built pages: a page without one of them is never published. Never say that a page is finished before this check is green.
+One list: `lib/site/page-parts.mjs`. The menu with its panels, the question, the answer, the day, the two buttons, the cover, “This is a starter”, the drawing, the contents, the text, “In short”, “Try it in action”, the questions, the chat through Google, the button that downloads the whole guide, “Read next”, the foot, the round button. The page is drawn by this list, and `npm run check:parts` looks for each part in the built pages: a page without one of them is never published. Never say that a page is finished before this check is green.
 
 - **The cover** is the picture of the whole site: `cover: file | what is seen` in the head of the home, a WebP of 1280 × 720 in `pictures/`. A pencil sketch on cream paper with one object in burnt orange that says what the element does. The object stands on the right and the left third is empty: the same picture goes into the picture of the link. You do not draw it. Write the order for the architect as one text, and they bring the picture.
 - **The drawing of the home** explains the subject, it does not decorate. It stands before the first heading, with words under it. `compare` shows one thing before and after.
 - **The chat through Google** has words of its own in every element: `own/guide/ask.json`, by the keys of `guide/ask.json`. `prefix` tells Google which element is meant, what it does and where it is described. `items` are the six questions a person asks before they take it. The logo of Google stands nowhere, and nothing is promised about its answer.
+- **The button “Download the guide”** gives the reader `/llms-full.txt` as a file for their own AI. Its words stand in `site.json`, `take`.
+
+## The address Google is sent to
+
+The architect, 2 January 2027: “you take the name of the element and make it the subdomain”. Google then reads the site of this element and answers a visitor from it, and the answer costs us nothing.
+
+- The address is `<the name of the element>.fractera.ai`, in small letters with hyphens: “Text to Speech” is `text-to-speech.fractera.ai`, “Mail” is `mail.fractera.ai`. The starter itself is `native-item.fractera.ai`, and the whole project is `fractera.ai`.
+- It is made from the name in the passport by `lib/site/own-address.mjs`. In `prefix` write `%ADDRESS%` and never an address by hand. After a new name of the element look at the line again.
+- The address in the network is made by the owner of fractera.ai. At the end of the stage of the home page name it to the architect, in one line, as a thing to make: the address, and that it must show this site. Then open it: until it answers, Google has nothing to read there.
+- An element with a live site at another address, or with a name that has no Latin letters, names its address in `own/guide/site.json`: `"address": "mail.example.com"`.
+- `npm run check:site` is red when the line does not carry the address, and the last step of the build is red when a built page does not.
 
 ## What a search engine and a messenger read
 

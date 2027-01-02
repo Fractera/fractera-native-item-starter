@@ -5,7 +5,7 @@ heading: One AI tool server for all your apps
 answer: A native element is a program on your node that does one kind of work for all your apps, so you connect each service only once.
 order: 0
 cover: switchboard.webp | Pencil sketch of a small wooden switchboard: three cords end in one orange plug, as all your apps reach their services through one AI tool server
-changed: 2026-12-30
+changed: 2027-01-02
 next: /how-it-works, /build, /stay-in-control
 ---
 ```compare
@@ -17,6 +17,12 @@ First app, Second app, Third app -> Native element -> A model, A paid service, A
 ---
 All apps send their requests in the same way. Only the element knows which service works behind a tool, so a new service means one change instead of three.
 ```
+
+## Who is it for?
+
+This starter is for developers who want to build a service or a tool that works in Fractera. It can be a search, a converter or a connection to a paid service that many apps need.
+
+An element built from the starter has the form that the Fractera Marketplace accepts. When your element works, you can offer it there as a starter of your own. You set a one-time price and receive half of each sale. Fractera checks every application before it is published.
 
 ## What is a native element?
 

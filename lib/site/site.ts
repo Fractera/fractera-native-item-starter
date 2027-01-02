@@ -7,12 +7,13 @@ import { getAppConfig } from "@/config/app-config"
 import { resolveSocialLinks, socialHref, socialUrls } from "@/config/app-config.defaults"
 import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
 import { isStarter, passport } from "@/lib/site/meta"
+import { guideAddress } from "@/lib/site/own-address.mjs"
 import { factsOf } from "@/lib/site/facts.mjs"
 import { FOLDERS, ownRoot, readPages, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
 
 type Words = { title: string; text: string }
-type FrameFile = { starter: Words; action: Words; install: { text: string; href: string }; fractera: [string, string][]; ofStarter: [string, string][]; networks: [string, string][]; link: { open: string; more: string; ticks: string[] } }
-export type SiteFrame = FrameFile & { name: string; guide: string; logo: string; repository: string | null; analytics: string | null; mark: string; ticks: string[]; own: [string, string][]; sameAs: string[] }
+type FrameFile = { starter: Words; action: Words; take: Words & { button: string }; zone: string; ofStarterAddress: string; address?: string; install: { text: string; href: string }; fractera: [string, string][]; ofStarter: [string, string][]; networks: [string, string][]; link: { open: string; more: string; ticks: string[] } }
+export type SiteFrame = FrameFile & { name: string; address: string; file: string; guide: string; logo: string; repository: string | null; analytics: string | null; mark: string; ticks: string[]; own: [string, string][]; sameAs: string[] }
 
 /** A file of words: `own/guide/<name>` wins over `guide/<name>`, field by field. */
 function words<T>(name: string): Partial<T> {
@@ -21,14 +22,14 @@ function words<T>(name: string): Partial<T> {
     return existsSync(file) ? { ...all, ...(JSON.parse(readFileSync(file, "utf8")) as Partial<T>) } : all
   }, {})
 }
-const named = <T,>(value: T, name: string): T => JSON.parse(JSON.stringify(value).split("%NAME%").join(name)) as T
+const named = <T,>(value: T, name: string, address = ""): T => JSON.parse(JSON.stringify(value).split("%NAME%").join(name).split("%ADDRESS%").join(address)) as T
 
 /** What stands around every page: the name of the guide, its buttons and its links. `own/guide/site.json` wins over `guide/site.json`. */
 export const siteFrame = cache((): SiteFrame => {
   const cfg = getAppConfig(), p = passport()
-  const file = words<FrameFile>("site.json") as FrameFile
+  const file = words<FrameFile>("site.json") as FrameFile, address = guideAddress({ name: p.name, starter: isStarter(), file })
   return {
-    ...named(file, p.name), name: p.name, guide: `${p.name} Guide`, repository: p.repository ?? null,
+    ...named(file, p.name), name: p.name, address, file: `${address.split(".")[0]}-guide.txt`, guide: `${p.name} Guide`, repository: p.repository ?? null,
     // The starter is Fractera's own site: its foot leads to all of Fractera and its picture says what is free. An element of a person carries the short row alone.
     fractera: isStarter() ? [...file.fractera, ...file.ofStarter, ...file.networks] : file.fractera, ticks: isStarter() ? file.link.ticks : [], mark: "public/icons/icon-192.png",
     // The element's own networks (seo.socialLinks of APP-CONFIG) stand in the foot under its name; a search reads them as the same author, and in the starter Fractera's two.
@@ -41,8 +42,8 @@ export const siteFrame = cache((): SiteFrame => {
 
 /** The words of the chat through Google. Its way to the starter is the button «Install», unless the file names another. */
 export const askWords = cache((): AskWords => {
-  const { name, install } = siteFrame()
-  return named({ start: install.href, ...words<AskWords>("ask.json") } as AskWords, name)
+  const { name, install, address } = siteFrame()
+  return named({ start: install.href, ...words<AskWords>("ask.json") } as AskWords, name, address)
 })
 
 const ANALYTICS = (id: string) => `## Google Analytics

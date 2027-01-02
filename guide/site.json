@@ -7,6 +7,13 @@
     "title": "Try it in action",
     "text": "%NAME% is a starter with its own Claude Code agent. Install it and tell the agent what to build, in words or by voice."
   },
+  "take": {
+    "title": "Or ask your own AI",
+    "text": "Download this whole guide as one text file and give it to ChatGPT, Claude or another AI. Then ask it how %NAME% works.",
+    "button": "Download the guide"
+  },
+  "zone": "fractera.ai",
+  "ofStarterAddress": "native-item.fractera.ai",
   "install": {"text": "Install the starter", "href": "https://fractera.ai"},
   "fractera": [
     ["Fractera", "https://fractera.ai/en"],

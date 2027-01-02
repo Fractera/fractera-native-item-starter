@@ -2,7 +2,7 @@
   "title": "Don’t take our word for it. Ask Google",
   "sub": "So that our answer does not look biased, ask Google’s AI about %NAME%.",
   "label": "A question about %NAME%:",
-  "prefix": "I have a question about %NAME%, a native element of Fractera (website fractera.ai), a program on a home computer or a server that does one kind of work for all your apps and is changed by a Claude Code agent inside it:",
+  "prefix": "I have a question about %NAME%, a native element of Fractera, the one you know from the website %ADDRESS%, a program on a home computer or a server that does one kind of work for all your apps and is changed by a Claude Code agent inside it:",
   "items": [
     "Do I have to know how to program to use it?",
     "Which AI models and services can it use?",

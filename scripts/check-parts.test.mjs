@@ -18,19 +18,19 @@ const DRAWN = {
   illustration: () => `<figure><div>a b x</div><figcaption>${LONG}</figcaption></figure>`, contents: () => a('#one-step') + a('#another-step') + a('#one') + a('#two'),
   body: () => `<div><h2 id="one-step">One step</h2><h2 id="another-step">Another step</h2><h2 id="one">One</h2><h2 id="two">Two</h2><p>${LONG}</p></div>`,
   short: () => `<h2>In short</h2><p>${LONG}</p>`, action: () => `<h2>Try it</h2>${a('https://a.b')}${a('https://c.d')}`, questions: () => '<h2>Questions</h2><h3>Who?</h3><h3>When?</h3><h3>Why?</h3>',
-  ask: () => `<textarea></textarea>${'<button>q</button>'.repeat(6)}${a(`https://www.google.com/search?udm=50&amp;q=${'word+'.repeat(20)}`)}`, next: () => a('/work'),
+  ask: () => `<textarea></textarea>${'<button>q</button>'.repeat(6)}${a(`https://www.google.com/search?udm=50&amp;q=${'word+'.repeat(20)}x.fractera.ai`)}`, take: () => '<h2>Or ask your own AI</h2><a download="x-guide.txt" href="/llms-full.txt">Download</a>', next: () => a('/work'),
   foot: () => `<footer data-part="foot">${a('/privacy')}<div>Powered by Fractera</div></footer>`, corner: () => '<div data-part="corner"></div>',
 }
 const piece = (p, id) => (['menu', 'foot', 'corner'].includes(id) ? DRAWN[id](p) : `<div data-part="${id}">${DRAWN[id](p)}</div>`)
 const SCRIPT = '<script>self.push("{\\"corner\\":\\"Not clear? Ask\\",\\"x\\":\\"data-part=\\"}")</script>'
 const built = (p, ids = partsOn(p).map((x) => x.id)) => `<body>${ids.map((id) => piece(p, id)).join('')}${SCRIPT}</body>`
-const lacks = (html, p) => pageLacks(html, { page: p, pages, repository: true })
+const lacks = (html, p) => pageLacks(html, { page: p, pages, repository: true, address: 'x.fractera.ai' })
 
 test('a whole page of every kind is green', () => { for (const p of pages) assert.deepEqual(lacks(built(p), p), [], p.path) })
 test('every part on the list has its drawing in this test', () => assert.deepEqual(PARTS.map((p) => p.id).filter((id) => !DRAWN[id]), []))
 test('what the owner named is owed by the home whatever its text says', () => {
   const bare = partsOn({ ...HOME, body: '', answer: '' }).map((p) => p.id)
-  for (const id of ['menu', 'heading', 'answer', 'changed', 'buttons', 'cover', 'starter', 'illustration', 'body', 'short', 'action', 'questions', 'ask', 'next', 'foot', 'corner']) assert.ok(bare.includes(id), id)
+  for (const id of ['menu', 'heading', 'answer', 'changed', 'buttons', 'cover', 'starter', 'illustration', 'body', 'short', 'action', 'questions', 'ask', 'take', 'next', 'foot', 'corner']) assert.ok(bare.includes(id), id)
 })
 for (const p of pages) for (const { id } of partsOn(p)) test(`${p.path} without «${id}» is red`, () => {
   assert.match(lacks(built(p).replace(piece(p, id), ''), p).join('\n'), new RegExp(`^${id} is missing`, 'm'))
@@ -40,10 +40,11 @@ for (const { id } of partsOn(HOME)) test(`the home with an empty «${id}» is re
   const html = id === 'corner' ? built(HOME).replace(SCRIPT, '') : built(HOME).replace(piece(HOME, id), empty)
   assert.match(lacks(html, HOME).join('\n'), new RegExp(`^${id}: `, 'm'))
 })
+test('a question that goes to Google without the address of the site is red', () => assert.match(lacks(built(HOME).replace('x.fractera.ai', 'fractera.ai'), HOME).join(), /ask: the question goes to Google without the address/))
 test('a part that stands twice is red', () => assert.match(lacks(built(HOME) + piece(HOME, 'ask'), HOME).join(), /ask stands 2 times/))
 test('another order is red', () => {
   const ids = partsOn(HOME).map((x) => x.id), at = ids.indexOf('ask')
-  ids.splice(at, 2, 'next', 'ask')
+  ids.splice(at, 2, 'take', 'ask')
   assert.match(lacks(built(HOME, ids), HOME).join(), /another order/)
 })
 test('a part nobody listed is red', () => assert.match(lacks(`${built(HOME)}<div data-part="banner">x</div>`, HOME).join(), /banner is on the page and not on the list/))

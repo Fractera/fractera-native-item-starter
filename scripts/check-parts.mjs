@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { factsOf } from '../lib/site/facts.mjs'
 import { PARTS, partsOn } from '../lib/site/page-parts.mjs'
+import { addressOn } from '../lib/site/own-address.mjs'
 import { chapters, headingsOf, isLegal, partsOf, questionsOf, readPages } from '../lib/site/pages.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -33,7 +34,7 @@ export function partsIn(html) {
 
 /**
  * What each part must have in it: null when it is whole, else what it lacks. `scripts` is what the page carries for its islands.
- * @type {Record<string, (o: { html: string, page: any, pages: any[], repository: boolean, scripts: string }) => string | null>}
+ * @type {Record<string, (o: { html: string, page: any, pages: any[], repository: boolean, address: string, scripts: string }) => string | null>}
  */
 const MEASURE = {
   menu: ({ html, pages }) => {
@@ -61,26 +62,28 @@ const MEASURE = {
   short: ({ html }) => (count(html, /<h2\b/g) === 1 && said(html).length > 60 ? null : 'no words'),
   action: ({ html, repository }) => (count(html, /<h2\b/g) === 1 && links(html).length >= (repository ? 2 : 1) ? null : 'a button or the words are missing'),
   questions: ({ html, page }) => { const asked = questionsOf(page.body); return asked.length >= 3 && count(html, /<h3\b/g) === asked.length ? null : 'the questions are not all there' },
-  ask: ({ html }) => {
+  ask: ({ html, address }) => {
     if (!/<textarea\b/.test(html)) return 'no field for a question'
     if (count(html, /<button\b/g) !== 6) return `${count(html, /<button\b/g)} ready questions, there are six`
     const to = links(html).find((h) => h.startsWith('https://www.google.com/search?')), asked = to && new URL(to).searchParams
-    return asked && asked.get('udm') === '50' && (asked.get('q') ?? '').length > 60 ? null : 'the button does not lead to the answers of Google'
+    if (!asked || asked.get('udm') !== '50' || (asked.get('q') ?? '').length <= 60) return 'the button does not lead to the answers of Google'
+    return (asked.get('q') ?? '').includes(address) ? null : `the question goes to Google without the address of this site, ${address}`
   },
+  take: ({ html }) => (count(html, /<h2\b/g) === 1 && /<a\b(?=[^>]*\shref="\/llms-full\.txt")(?=[^>]*\sdownload="[^"]+\.txt")[^>]*>/.test(html) ? null : 'no button that downloads the whole guide'),
   next: ({ html }) => (links(html).length ? null : 'no page to read next'),
   foot: ({ html, pages }) => (pages.filter(isLegal).every((p) => links(html).includes(p.path)) && /Powered by Fractera/.test(html) ? null : 'a legal page or the mark of Fractera is missing'),
   // The round button draws itself after the first screen: in the HTML stands its place, and in the scripts of the page its words.
   corner: ({ scripts }) => (/\\?"corner\\?":\\?"[^"\\]{4,}/.test(scripts) ? null : 'the words of the round button did not come with the page'),
 }
 
-/** What one built page lacks, a line for each. @param {string} whole its HTML @param {{ page: any, pages: any[], repository: boolean }} o */
-export function pageLacks(whole, { page, pages, repository }) {
+/** What one built page lacks, a line for each. @param {string} whole its HTML @param {{ page: any, pages: any[], repository: boolean, address: string }} o */
+export function pageLacks(whole, { page, pages, repository, address }) {
   const scripts = (whole.match(/<script\b[\s\S]*?<\/script>/g) ?? []).join('\n'), html = whole.replace(/<script\b[\s\S]*?<\/script>/g, '')
   const here = partsIn(html), owed = partsOn(page), out = []
   for (const p of owed) {
     const found = here.filter((h) => h.id === p.id)
     if (found.length !== 1) { out.push(`${p.id} ${found.length ? `stands ${found.length} times` : 'is missing'}: ${p.what}`); continue }
-    const lack = MEASURE[p.id] ? MEASURE[p.id]({ html: found[0].html, page, pages, repository, scripts }) : 'no measure in scripts/check-parts.mjs'
+    const lack = MEASURE[p.id] ? MEASURE[p.id]({ html: found[0].html, page, pages, repository, address, scripts }) : 'no measure in scripts/check-parts.mjs'
     if (lack) out.push(`${p.id}: ${lack}`)
   }
   const order = here.map((h) => h.id).filter((id) => owed.some((p) => p.id === id)).join(', '), right = owed.map((p) => p.id).join(', ')
@@ -122,12 +125,12 @@ export function siteLacks(root, dist) {
   const passport = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8'))
   const config = (() => { try { return JSON.parse(readFileSync(join(root, 'APP-CONFIG', 'app-config.json'), 'utf8')) } catch { return {} } })()
   const words = { '%NAME%': config.name || passport.name, '%SITE%': `${config.name || passport.name} Guide`, '{{analytics}}': '', ...factsOf(root) }
-  const pages = readPages(root, words), out = []
+  const pages = readPages(root, words), out = [], address = addressOn(root, passport)
   for (const page of pages) {
     const file = join(root, dist, 'server', 'app', `${page.path === '/' ? 'index' : page.path.slice(1)}.html`)
     if (!existsSync(file)) { out.push(`${page.path}: the page was not built`); continue }
     const html = readFileSync(file, 'utf8')
-    for (const lack of [...pageLacks(html, { page, pages, repository: Boolean(passport.repository) }), ...headLacks(html, page)]) out.push(`${page.path}: ${lack}`)
+    for (const lack of [...pageLacks(html, { page, pages, repository: Boolean(passport.repository), address }), ...headLacks(html, page)]) out.push(`${page.path}: ${lack}`)
   }
   return { pages: pages.length, lacks: out }
 }

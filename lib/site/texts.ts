@@ -9,13 +9,15 @@ import { siteFrame, sitePages } from "@/lib/site/site"
 // (`/<page>/index.md`), and every question with its answer (`/answers.md`). All of it is made from the pages themselves. The legal pages
 // are left out: they say nothing about the element.
 const text = (body: string, type = "text/plain") => new Response(body, { headers: { "Content-Type": `${type}; charset=utf-8` } })
+/** The part of the home that says for whom the element is. An agent reads it among the first lines. */
+const WHO = "Who is it for?"
 const read = () => sitePages().filter((p) => !isLegal(p))
 
 export function shortList(): Response {
-  const frame = siteFrame(), site = siteUrl(), pages = read(), home = pages[0]
+  const frame = siteFrame(), site = siteUrl(), pages = read(), home = pages[0], who = partNamed(home, WHO)
   const line = (p: SitePage, deep = "") => `${deep}- [${p.name}](${site}${p.path === "/" ? "" : p.path}/index.md): ${p.answer}`
   return text([
-    `# ${frame.guide}`, "", `> ${home.answer}`, "", `${frame.starter.title}. ${frame.starter.text}`, "",
+    `# ${frame.guide}`, "", `> ${home.answer}`, "", `${frame.starter.title}. ${frame.starter.text}`, "", ...(who ? [`## ${WHO}`, "", who, ""] : []),
     "## Which file to take", "",
     `- One question of a person: [short answers](${site}/answers.md), a question, its answer and its page on each line`,
     "- One page: the links below, each is the whole page as Markdown with the full addresses of its pictures",
@@ -27,13 +29,14 @@ export function shortList(): Response {
 /** The whole guide for somebody's helper: first what the element is and is not, then where each question is answered, the pages, the
  *  troubles with their cures, the pictures. It gives facts and asks the reading agent for nothing. */
 export function fullText(): Response {
-  const frame = siteFrame(), site = siteUrl(), pages = read(), home = pages[0], not = partNamed(home, "What it does not do")
+  const frame = siteFrame(), site = siteUrl(), pages = read(), home = pages[0], who = partNamed(home, WHO), not = partNamed(home, "What can the element not do?") || partNamed(home, "What it does not do")
   const version = readOwn(siteRoot()).versions[0], changed = pages.map((p) => p.changed ?? "").sort().at(-1)
   const asked = pages.flatMap((p) => [p.heading, ...questionsOf(p.body).map((q) => q.question)].map((q) => `- ${q} ${site}${p.path}`))
   const shown = pages.flatMap((p) => picturesOn(p).map((x) => [`![${x.alt}](${site}/pictures/${x.file})`, `Seen on: ${site}${p.path}`, `Give it when somebody asks: ${p.heading}`, ""].join("\n")))
   return text([
     `# ${frame.guide}: the whole guide in one text`, "",
     "## What it is", "", `${home.answer} ${frame.starter.title}. ${frame.starter.text}`, "",
+    ...(who ? [`## ${WHO}`, "", who, ""] : []),
     ...(not ? ["## What it does not do", "", not, ""] : []),
     "## Questions, and the page that answers each", "", ...asked, "",
     "## The pages", "", pages.map((p) => pageAsText(p, site, sitePages())).join("\n---\n\n"),

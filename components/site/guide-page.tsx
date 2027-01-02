@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { Download } from "lucide-react"
 import { AskSection } from "@/components/ask-google/ask-section"
 import { SiteFoot, SiteHead } from "@/components/site/frame"
 import { GitHubMark } from "@/components/site/github-mark"
@@ -129,6 +130,15 @@ export function GuidePage({ page, prototype }: { page: SitePage; prototype?: str
       </section>
     ),
     ask: <AskSection w={askWords()} />,
+    take: (
+      <section data-block="tk4g1" aria-labelledby="take" className="mt-5 rounded-2xl border bg-card px-5 py-6 sm:px-7">
+        <H2 data-block="tk4g2" id="take">{frame.take.title}</H2>
+        <P data-block="tk4g3" className="mt-3">{frame.take.text}</P>
+        <a data-block="tk4g4" href="/llms-full.txt" download={frame.file} className={cn(buttonVariants({ variant: "outline" }), "mt-5 h-12 rounded-[10px] px-5 font-sans text-base")}>
+          <Download className="size-5" aria-hidden /> {frame.take.button}
+        </a>
+      </section>
+    ),
     next: next.length > 0 && (
       <nav data-block="k5xee" aria-labelledby="next" className="mt-12">
         <H2 data-block="g7hq1" id="next" className="mb-3">Read next</H2>
