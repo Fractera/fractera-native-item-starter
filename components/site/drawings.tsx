@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { compareOf, exchangeOf, fanOf, hintOf, roadOf, versionsOf, type Change, type Tone } from "@/lib/site/drawings.mjs"
 import { blockOf } from "@/lib/site/pages.mjs"
 import { cn } from "@/lib/utils"
@@ -140,9 +141,10 @@ export function HintDrawing({ text }: { text: string }) {
   )
 }
 
+const KINDS: Change["kind"][] = ["Added", "Changed", "Removed"]
 const CHANGED: Record<Change["kind"], string> = { Added: "text-tone-data", Changed: "text-tone-access", Removed: "text-destructive" }
 
-/** What changed from version to version: the number leads, and each change says by its first word what became of the thing. */
+/** What changed from version to version: the number leads, then what was added, what was changed and what was removed. */
 export function VersionsDrawing({ text }: { text: string }) {
   return (
     <ol data-block={`versions${blockOf(text)}`} className="my-6 rounded-xl border bg-card px-4 sm:px-5">
@@ -153,14 +155,22 @@ export function VersionsDrawing({ text }: { text: string }) {
           </p>
           <p data-block="vr3tt" className="mt-0.5 text-[1rem] leading-normal">{v.title}</p>
           {v.changes.length > 0 && (
-            <ul data-block="vr4ch" className="mt-3 grid gap-2.5">
-              {v.changes.map((c, i) => (
-                <li data-block={`change${blockOf(`${c.what} ${c.words}`)}`} key={i} className="grid gap-x-4 text-[0.9375rem] leading-6 sm:grid-cols-[5rem_minmax(0,1fr)]">
-                  <span className={cn("font-sans font-semibold", CHANGED[c.kind])}>{c.kind}</span>
-                  <span>{c.what && <span translate="no" className="block font-mono text-[0.84375rem] font-medium [overflow-wrap:anywhere]">{c.what}</span>}{c.words}</span>
-                </li>
+            <dl data-block="vr4ch" className="mt-3 grid gap-x-4 gap-y-1 text-[0.9375rem] leading-6 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-y-3">
+              {KINDS.map((kind) => [kind, v.changes.filter((c) => c.kind === kind)] as const).filter(([, l]) => l.length > 0).map(([kind, l]) => (
+                <Fragment key={kind}>
+                  <dt className={cn("mt-2 font-sans font-semibold first:mt-0 sm:mt-0", CHANGED[kind])}>{kind}</dt>
+                  <dd>
+                    <ul data-block={`changes${blockOf(kind)}`} className="grid gap-2">
+                      {l.map((c, i) => (
+                        <li data-block={`change${blockOf(`${c.what} ${c.words}`)}`} key={i}>
+                          {c.what && <span translate="no" className="block font-mono text-[0.84375rem] font-medium [overflow-wrap:anywhere]">{c.what}</span>}{c.words}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </Fragment>
               ))}
-            </ul>
+            </dl>
           )}
         </li>
       ))}
