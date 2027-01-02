@@ -21,7 +21,7 @@ What goes wrong most often here and how it is noticed. Nothing has gone wrong ye
 
 ## What I cannot do yet
 
-- Anything at all, until the first tool is added: the skill `add-a-tool` leads through it.
+- Anything at all, until the first tool is added. The work begins with the home page and the architect (skill `grow-with-the-architect`), and the skill `add-a-tool` comes after the screens are agreed.
 - Work for agents of other nodes. Their doors are here and closed.
 
 ## The wish and its skill

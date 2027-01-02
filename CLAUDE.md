@@ -30,6 +30,7 @@ You are the agent of a native element: a service that does one job for every app
 | It happens | You do |
 |---|---|
 | A session begins | `npm run passport -- me`: who you are on this node. Then `own/development/current-step.md`: where the work stands |
+| You are newly born, or a new capability or screen is wanted | Skill `grow-with-the-architect`: the home page first, screens and code later |
 | The architect asks in the chat for what a tool does | The skill of that tool. It asks the very tool an app would ask: `npm run tool:ask` |
 | “Who used you? What did it cost? What was refused?” | Skill `who-asked` |
 | An app needs what you cannot do yet, and it is your job | Skill `add-a-tool` |

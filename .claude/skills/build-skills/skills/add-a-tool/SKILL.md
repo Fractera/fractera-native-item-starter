@@ -13,6 +13,7 @@ A tool is a folder of `own/tools/<group>/`. Its address is made of the names of 
 
 ## Before the first line
 
+- Does a person see something of it? Then its page and its screens are agreed first (skill `grow-with-the-architect`).
 - Is it the job of this element? The part “Who I am” of `own/INSTRUCTION.md` decides. If not: `npm run tell-core`.
 - What does an app send, and what does it want back? Say both to the architect in one sentence each. Everything else follows from them.
 - Which group? A new one only when no group is of that kind.

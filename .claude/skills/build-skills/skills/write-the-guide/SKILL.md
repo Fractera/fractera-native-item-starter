@@ -22,6 +22,17 @@ One Markdown file. Its place is its address: `guide/how-it-works/refusals.md` an
 
 A list the code knows better than you is a mark, never typed by hand: `{{tools}}`, `{{engines}}`, `{{refusals}}`, `{{events}}`, `{{versions}}`, `{{files}}`, `{{areas}}`, `{{own-skills}}`, `{{own-instruction}}`. It is filled at every build.
 
+## A screen and its notes
+
+A screen on a page is an instruction. The reader looks at it, finds the same place on their own phone and knows what to press.
+
+- **Only an agreed screen.** The order of the work is in the skill `grow-with-the-architect`: the home page comes first, and a screen nobody has agreed on is neither drawn nor shown.
+- The picture is a photograph of the real screen, or of the agreed one made with the same parts, 390 points wide, in English.
+- **Yellow numbered marks** stand on it, three to five, each at the words it speaks of and never over them.
+- **The notes** stand to the right of the picture, on a phone under it: the number, the name of the place, one sentence about what it is for or what happens after a press.
+- The screens of a page go in the order of a person's actions, step by step. Between two of them one sentence says what the person did.
+- The words under the picture, for search and for agents, name everything that is seen on it.
+
 ## The tree of files
 
 The page Architecture shows the folders as a tree in a frame: a press opens a folder, down to the last file. It is read from the disk at the build and never typed, and it is never a table. Every group has a number, and a numbered list under the frame says what each area does and what it is for. A new folder of `own/` gets its words from the title of its `README.md`; the words of the common areas stand in `guide/areas.json`.
@@ -36,7 +47,7 @@ One list: `lib/site/page-parts.mjs`. The menu with its panels, the question, the
 
 ## Nothing invented
 
-An example is a real answer of this element, taken the same day, or a live element of the node called by its name. No made-up company, no number that nobody counted.
+An example is a real answer of this element, taken the same day, or a live element of the node called by its name. No made-up company, no number that nobody counted. What an agreed screen shows before its function works is a sample, and the note says so.
 
 ## The words
 

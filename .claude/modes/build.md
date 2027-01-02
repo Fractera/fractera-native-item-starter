@@ -14,6 +14,8 @@ The checks are named here, before the work: a check chosen afterwards proves wha
 
 ## The order of a work
 
+A new element, a new capability with a face, any new screen: first the skill `grow-with-the-architect`. The home page with its illustration comes first, then the place, then what is seen, and the code behind a screen only after that screen is agreed.
+
 1. **Who does it already?** The first that answers ends the search: this element (`npm run passport -- me`), a neighbour named by the core (`npm run need`), someone who solved it before (`skills_find`; the idea is taken, its source is named). Not your job at all: `npm run tell-core`.
 2. **The plan.** A new capability gets a number and a plan in `own/development/` before the first line of code (skill `use-development-docs`): its parts, one result each that can be seen, each with its check. A small work, one tool or one mend, is a line in `current-step.md`.
 3. **The work,** in `own/`. A tool and an engine are born by a command (`npm run tool:add`, `npm run engine:add`) and tried without a build (`npm run tool:try`).

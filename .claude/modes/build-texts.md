@@ -9,7 +9,7 @@ The laws of building (`.claude/modes/build.md`) hold here too. This pass runs on
 
 Every published text goes the same way: written, then `humanizer`, which takes out the signs of a machine and adds no fact and no number, then `copy-editing`. Messages to a person or to an agent go without it.
 
-A page says what works today. What does not exist yet is not promised: the page about it is written when it is built.
+A page says what works today, and nothing is promised for later. The home page of a new element is the one exception: it is written first, in its final form, and its address goes to nobody but the architect until the element does what it says (skill `grow-with-the-architect`).
 
 ## What it never does
 
