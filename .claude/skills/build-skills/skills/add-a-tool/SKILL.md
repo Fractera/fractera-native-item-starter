@@ -13,7 +13,7 @@ A tool is a folder of `own/tools/<group>/`. Its address is made of the names of 
 
 ## Before the first line
 
-- Does a person see something of it? Then its page and its screens are agreed first (skill `grow-with-the-architect`).
+- The page comes first, or the command refuses. Tell the function on a page of `/how-it-works`, name it in the head, `tells: tool <group>/<tool>`, and close the page with `search: no` until the tool works. Does a person see something of it? Then the page and its screens are agreed with the architect first (skill `grow-with-the-architect`).
 - Is it the job of this element? The part “Who I am” of `own/INSTRUCTION.md` decides. If not: `npm run tell-core`.
 - What does an app send, and what does it want back? Say both to the architect in one sentence each. Everything else follows from them.
 - Which group? A new one only when no group is of that kind.
@@ -27,7 +27,7 @@ A tool is a folder of `own/tools/<group>/`. Its address is made of the names of 
 4. `npm run tool:try -- <group>/<tool> --write`: the whole road without a build. Its real answer becomes the example.
 5. The skill for the chat in `own/skills/`: the command wrote its five parts, fill in what can and cannot be done.
 6. `npm run own:version -- <number> "<what is new>"`, then the words of the page it made (skill `write-a-version`).
-7. The page of the guide (skill `write-the-guide`), `npm run own`, `npm run prebuild`.
+7. The page of the guide again: the real answer in the place of the sample, `search: no` out when the site is open (skill `write-the-guide`). Then `npm run own`, `npm run prebuild`.
 8. After the deploy: `npm run tool:ask -- <group>/<tool> '<a request>'`. The living server is the proof.
 
 ## What the common part does not know
@@ -44,7 +44,7 @@ Longer than a minute: the app gets a number at once. After every finished part `
 
 ## A changed tool
 
-Raise `version` in its sheet and make a page of a version. A new field that may be left out is a small step. A field that is gone or now required breaks the apps that ask: write under “The way back” what they must do, and tell the core which apps use it (`npm run callers`).
+Raise `version` in its sheet, change the page that tells this tool and make a page of a version: `npm run own` is red while the page says what it said before. A new field that may be left out is a small step. A field that is gone or now required breaks the apps that ask: write under “The way back” what they must do, and tell the core which apps use it (`npm run callers`).
 
 ## A tool that goes
 

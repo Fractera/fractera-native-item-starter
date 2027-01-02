@@ -19,7 +19,7 @@ One version for one finished piece of work, not for every commit. While its page
 1. `npm run own:version -- <number> "<what is new, in a few words>"`. The command compares the element with the version before and writes the names itself, each in its list.
 2. After every name write in words what became of it.
 3. `What`, `Why`, `Proof`, `The way back`: one to three sentences each.
-4. `npm run own`. It is red while a name has no words or a changed thing is not named, and it says the next command.
+4. `npm run own`. It is red while a name has no words, a changed thing is not named, or a tool or a service changed and its page did not. It says what to do next. When the page is still true, end the line of the tool with “The page stands: <why>”.
 
 The number: 1.2.3 becomes 1.2.4 when something changed, 1.3.0 when something came or went, 2.0.0 when an app has to change because of it.
 

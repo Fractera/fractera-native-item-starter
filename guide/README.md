@@ -3,6 +3,7 @@
 A page is one Markdown file, and its address is its place: `under-the-hood/refusals.md` answers at `/under-the-hood/refusals`. The pages of this element alone lie in `own/guide/`; on the same address the element's own page wins.
 
 - The six sections of the site, in their order: `lib/site/sections.mjs`. Four of them are outlines here, `skeleton: yes`: headings with a hint under each, until the element writes its own page at that address. The words of the starter's own site lie in `starter/` and are shown on that site alone.
+- A page of an element names the functions it explains, `tells: tool texts/count-words`. A tool without such a page, or a changed tool under an old page, stops the build: `lib/own/told.mjs`.
 - `moved.json` leads the old addresses of pages to the new ones.
 - The head of a page and its parts: `lib/site/pages.mjs`.
 - The drawings, written as lines of text: `lib/site/drawings.mjs`.

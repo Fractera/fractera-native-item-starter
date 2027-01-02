@@ -17,6 +17,8 @@ export type SitePage = {
   picture: { file: string; alt: string } | null
   cover: { file: string; alt: string } | null
   next: string[]
+  /** The functions of the element this page explains: `tool texts/count-words`, `service openai`. */
+  tells: string[]
   road: number[]
   body: string
 }

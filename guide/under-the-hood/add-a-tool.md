@@ -19,6 +19,17 @@ The agent is Claude Code that lives in the element. You can tell it in your own 
 
 The agent needs to know what an app sends and what it gets back. Here the app sends a text and gets back the number of its words.
 
+## Write its page first
+
+The agent first explains the tool on the page “How it works” of your element. In the head of the page it names the tool:
+
+```
+tells: tool texts/count-words
+search: no
+```
+
+The second line keeps the page away from search engines until the tool works. You read the page before the work begins, and the next command refuses while no page names the tool.
+
 ## Make the folder of the tool
 
 One command makes the folder, where `texts` is the group and `count-words` is the name of the tool:
@@ -154,6 +165,7 @@ The agent fills in the page of the version: what is new, why, how it was tested 
 
 ## In short
 
+- The page of a tool is written first, and the command refuses without it.
 - One command makes the folder of a tool, and the tool answers at once.
 - The element checks every request before the program receives it.
 - You can try a tool before a build.

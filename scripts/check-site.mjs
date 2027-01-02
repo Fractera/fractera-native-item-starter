@@ -7,6 +7,7 @@
 //   the tree    every file of the element is in it and nothing else, every number has its line under the frame, every area has its words
 //   the code    a file, a command, a door or a refusal named on a page exists in this element
 //   the map     the six sections of `lib/site/sections.mjs` are written, an outline is not; `/how-it-works` shows every function
+//   the growth  a function has its page from its first day: `tells` in the head, also while the site is closed to a search (`lib/own/told.mjs`)
 //   the routes  every address of the element has its words, `// @api …`
 //   the words   English alone, nothing is promised for later, no dash instead of a sentence; the element is «a starter», never «a template»
 // A page of the guide is documentation: when the code moves on, this check says which page has fallen behind.
@@ -18,6 +19,7 @@ import { DOOR } from '../lib/requests/events.mjs'
 import { REFUSALS } from '../lib/requests/refusals.mjs'
 import { compareOf, exchangeOf, fanOf, filesOf as rowsOf, hintOf, roadOf } from '../lib/site/drawings.mjs'
 import { readOwn } from '../lib/own/read.mjs'
+import { functionsOf, tellsWrong, untold } from '../lib/own/told.mjs'
 import { factsOf } from '../lib/site/facts.mjs'
 import { areasOf, filesOn } from '../lib/site/files.mjs'
 import { anchor, FOLDERS, headingsOf, isLegal, pageAt, partsOf, pictures, plain, questionsOf, readPages, starterIn } from '../lib/site/pages.mjs'
@@ -60,7 +62,7 @@ const drawings = (text) => [...text.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].m
 /** What is wrong with the pages of an element, a line for each. @param {string} root @returns {string[]} */
 export function siteWrong(root) {
   const words = { ...factsOf(root), '{{analytics}}': '', '%NAME%': 'Native Element', '%SITE%': 'Native Element Guide' }
-  const pages = readPages(root, words), shots = pictures(root), out = []
+  const pages = readPages(root, words), shots = pictures(root), out = [], own = readOwn(root)
   const commands = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
   const titles = new Map(), name = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')).name
   // the chat through Google
@@ -90,6 +92,7 @@ export function siteWrong(root) {
     say(/^\d{4}-\d{2}-\d{2}$/.test(p.changed ?? ''), '«changed» is the day of the last change, 2026-12-30')
     say(!titles.has(p.title), `the title is the same as in ${titles.get(p.title)}`)
     titles.set(p.title, p.file)
+    for (const w of p.own ? tellsWrong(own, p) : []) say(false, w)
     // the text
     for (const m of p.body.matchAll(/\{\{[^}]*\}\}|%[A-Z]+%/g)) say(false, `nothing stands behind the mark ${m[0]}: lib/site/facts.mjs knows them all`)
     const asked = questionsOf(p.body)
@@ -159,21 +162,26 @@ export function siteWrong(root) {
 const shows = (page) => screensIn(withoutDrawings(page.body)).length > 0 || drawings(page.body).some((d) => d.kind === 'exchange')
 /**
  * The map of the site against `sections.mjs`. An element that works, its own home open to a search and a tool in it, owes every section: what lacks is red.
- * While it is being built the same lines only say what is still to be written. The starter owes them always.
- * @param {string} root @returns {{ owed: boolean, lacks: string[] }}
+ * While it is being built the cases and the rest only say what is still to be written. The starter owes them always.
+ * `due` is red today. A function never waits for the opening: from the first one on, the home, its page and, for a service with a key, `/set-up` are due.
+ * @param {string} root @returns {{ owed: boolean, due: string[], lacks: string[] }}
  */
 export function mapOf(root) {
-  const pages = readPages(root), home = pageAt('/', pages), starter = starterIn(root), lacks = []
-  const owed = starter || Boolean(home?.own && !home.closed && readOwn(root).groups.some((g) => g.tools.length))
+  const pages = readPages(root), home = pageAt('/', pages), starter = starterIn(root), lacks = [], early = [], own = readOwn(root), functions = functionsOf(own)
+  const needed = new Set(functions.length ? ['/', ...functions.map((f) => f.at)] : [])
+  const owed = starter || Boolean(home?.own && !home.closed && own.groups.some((g) => g.tools.length))
   for (const s of SECTIONS) {
+    const from = lacks.length
     const page = pageAt(s.path, pages), inside = pages.filter((p) => p.path.startsWith(`${s.path}/`)), by = s.fills ? `, stage ${s.fills} of the skill grow-with-the-architect` : ''
-    if (!page || page.skeleton) { lacks.push(`the section “${s.name}” (${s.path}) is not written: ${s.says}${by}${page?.own ? `. Is it written? Then take the line “skeleton: yes” out of ${page.file}` : ''}`); continue }
+    if (!page || page.skeleton) { lacks.push(`the section “${s.name}” (${s.path}) is not written: ${s.says}${by}${page?.own ? `. Is it written? Then take the line “skeleton: yes” out of ${page.file}` : ''}`); if (needed.has(s.path)) early.push(...lacks.slice(from)); continue }
     if (page.closed && !home?.closed) lacks.push(`the section “${s.name}” (${s.path}) is closed to a search, “search: no”, and the home is open`)
     if (plain(withoutDrawings(partsOf(page.body).main)).split(/\s+/).length < 40 && !inside.length) lacks.push(`the section “${s.name}” (${s.path}) is almost empty: ${s.says}${by}`)
     // The first page of the chapter may only lead to the functions, each on a page of its own.
     if (s.path === '/how-it-works') for (const p of inside.length ? inside : [page]) if (!shows(p)) lacks.push(`${p.file}: a function is told and not shown. It needs a screen with its numbered notes, or a real request with its answer when apps alone meet it`)
+    if (needed.has(s.path)) early.push(...lacks.slice(from))
   }
-  return { owed, lacks }
+  const quiet = starter ? [] : untold(own, pages)
+  return { owed, due: [...(owed ? lacks : early), ...quiet], lacks: [...lacks, ...quiet] }
 }
 
 /**
@@ -193,7 +201,7 @@ function touchedIn(root) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = process.argv[2] ?? ROOT, id = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')).id
-  const map = mapOf(root), wrong = [...siteWrong(root), ...(map.owed ? map.lacks : []), ...oldDays(readPages(root), touchedIn(root), Date.now(), id === 'item')]
+  const map = mapOf(root), wrong = [...siteWrong(root), ...map.due, ...oldDays(readPages(root), touchedIn(root), Date.now(), id === 'item')]
   if (wrong.length) { console.log(`The guide has fallen behind (${wrong.length}):\n${wrong.map((w) => `  ${w}`).join('\n')}`); process.exit(1) }
   if (map.lacks.length) console.log(`The element is still being built. Its site waits for (${map.lacks.length}):\n${map.lacks.map((w) => `  ${w}`).join('\n')}`)
   console.log(`check-site: ${readPages(root).length} pages are whole and true`)

@@ -10,6 +10,7 @@ The newest version stands first. A part begins with its number, its day and its 
 - The page Routes lists every address of the element, taken from its code.
 - Each version says what was added, changed and removed, and the site shows it.
 - An element is not built when something of it changed and no version says so.
+- A function and its page grow together: a tool is not made before its page, and a changed tool is not built under an old page.
 
 ### Changed
 - The pages for developers stand under the hood, and their old addresses lead to the new ones.

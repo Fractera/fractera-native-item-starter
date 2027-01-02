@@ -23,7 +23,7 @@ A page comes before a screen, and a screen comes before the code behind it. One 
 | 5 | **The use** after the connection: the daily actions, a refusal, an empty place | Their word | How it works, `/how-it-works` |
 | 6 | **The cases**: one person, one wish, from their phrase to the result, one page each | The cases, in their words | Cases, `/cases` |
 
-The six sections of the site and the order inside a function: skill `map-of-the-site`. An agreed screen stands in its section the same day. `npm run check:site` lists the sections nobody has written yet; when the home is open to a search and the element has a tool, a missing one stops the build.
+The six sections of the site and the order inside a function: skill `map-of-the-site`. An agreed screen stands in its section the same day. `npm run check:site` lists the sections nobody has written yet. A function without its page stops the build from the first one on, and `npm run tool:add` makes no tool before its page (skill `map-of-the-site`, “A function and its page are tied by one line”).
 
 Each stage is a substep of the plan (skill `use-development-docs`). The code behind a screen is planned after that screen is agreed and starts after its own yes.
 

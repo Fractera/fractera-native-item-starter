@@ -5,10 +5,14 @@
 //   npm run engine:add -- <engine> "<the program or the code>" --what "<what it does>" --payer nobody
 // What they write works at once: a tool gives back its text, an engine asks its service and words every refusal from one shared list.
 // The work itself is written into the folder afterwards.
+// A tool comes after its page: the command refuses until a page of `/how-it-works` tells it (`lib/own/told.mjs`).
 // A name that is taken is refused before a single file is written.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { pageFirst } from '../lib/own/told.mjs'
+import { readPages } from '../lib/site/pages.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const NAME = /^[a-z][a-z0-9-]{0,38}$/
@@ -148,6 +152,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     // @node — the day a sheet is written, as a UTC date: no person's time zone is involved
     const { files, next } = (kind === 'engine' ? newEngine : newTool)(ROOT, args, new Date().toISOString().slice(0, 10))
+    const early = kind === 'engine' ? null : pageFirst(ROOT, args.slice(0, 2).join('/'), readPages(ROOT))
+    if (early) stop(early)
     for (const [f, body] of Object.entries(files)) {
       mkdirSync(dirname(join(ROOT, f)), { recursive: true })
       writeFileSync(join(ROOT, f), body)

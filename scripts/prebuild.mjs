@@ -45,6 +45,7 @@ export const CHECKS = [
   "lib/requests/addresses.test.mjs",
   "lib/own/read.test.mjs",
   "lib/own/versions.test.mjs",
+  "lib/own/told.test.mjs",
   "lib/cron/own-clock.test.mjs",
   "scripts/prebuild.test.mjs",
   "lib/node-key.test.mjs",

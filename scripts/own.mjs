@@ -5,6 +5,7 @@
 //                                               the words after each name, what, why, the proof, the way back are written by you
 //                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
 // 🔒 A changed tool cannot keep its old number: its folder is compared with what own/versions/registry.json froze for the last version.
+// 🔒 A function does not change without its page: `lib/own/told.mjs`.
 // 🔒 Nothing of the element changes in silence: what it has is compared with own/versions/own.json (`lib/own/versions.mjs`).
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -12,8 +13,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { newer, readOwn } from '../lib/own/read.mjs'
 import { OWN_GROUP } from '../lib/own/skills.mjs'
+import { pagesBehind } from '../lib/own/told.mjs'
 import { between, LISTS, thingsOf, unsaid, withLists } from '../lib/own/versions.mjs'
 import { COMMON } from '../lib/requests/refusals-common.mjs'
+import { readPages } from '../lib/site/pages.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const EXT = 'https://fractera.ai/a2a/ext/node/v1'
@@ -25,8 +28,8 @@ const frozen = () => { try { return JSON.parse(read(FROZEN)) } catch { return {}
 const HELD = 'own/versions/own.json'
 /** What the element had at the last two versions; null in an element that has no such file yet. @returns {Record<string, Record<string, string>> | null} */
 const held = () => (existsSync(join(ROOT, HELD)) ? JSON.parse(read(HELD)) : null)
-/** The version before this one and this one: nobody asks about the older ones. */
-const hold = (number, now, was, before) => put(HELD, pretty({ ...(was ? { [was]: before } : {}), [number]: now }))
+/** The version before this one and this one: nobody asks about the older ones. `from` is the version this record began with: what the pages were before it, nobody knows. */
+const hold = (number, now, was, before, from) => put(HELD, pretty({ ...(from ? { from } : {}), ...(was ? { [was]: before } : {}), [number]: now }))
 
 /** The numbers of the tools against the last version told to the askers. @param {ReturnType<typeof readOwn>} own @returns {string[]} */
 export function versionsWrong(own, held = frozen()) {
@@ -107,7 +110,7 @@ function version(number, title) {
   const begun = existsSync(join(ROOT, file)) ? read(file).replace(/^title: .*$/m, `title: ${title}`).replace(/^tools: .*$/m, `tools: ${fresh.join(', ')}`) : page
   writeFileSync(join(ROOT, file), withLists(begun, between(had, now)))
   put(FROZEN, pretty({ ...frozen(), [number]: Object.fromEntries(tools) }))
-  hold(number, now, was, had)
+  hold(number, now, was, had, all ? all.from : number)
   console.log(`${file}: after each name write in words what became of it, then what, why, the proof and the way back, then npm run own`)
 }
 
@@ -122,9 +125,9 @@ function index() {
   const own = readOwn(ROOT), numbers = versionsWrong(own), things = thingsOf(ROOT, own), all = held(), [last, was] = own.versions
   // The first version is where an element begins, committed or not.
   const told = !was || isTold(last.version), before = all?.[was?.version ?? ''] ?? {}
-  const wrong = [...own.wrong, ...numbers, ...(all && !numbers.length ? unsaid({ last, before, held: all[last?.version], now: things, told }) : [])]
+  const wrong = [...own.wrong, ...numbers, ...(all && !numbers.length ? unsaid({ last, before, held: all[last?.version], now: things, told }) : []), ...(all && !numbers.length && was && /** @type {any} */ (all).from !== last.version ? pagesBehind(last, between(before, told ? all[last.version] ?? {} : things), readPages(ROOT)) : [])]
   if (wrong.length) { for (const w of wrong) console.error(`  ✗ ${w}`); console.error(`===OWN_FAILED=== ${wrong.length}`); process.exit(1) }
-  if (all && !told) hold(last.version, things, was.version, before)
+  if (all && !told) hold(last.version, things, was.version, before, /** @type {any} */ (all).from)
   const r = registryOf(own), card = JSON.parse(read('OWN-SERVICE-PROPS/A2A-CARD.json'))
   put('own/index.mjs', mapOf(own))
   put('own/refusals.mjs', refusalsText(own))

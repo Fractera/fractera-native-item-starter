@@ -91,6 +91,18 @@ Under the head you write plain text with headings, lists and tables.
 
 A page about work that does not run yet gets one more line in the head, `search: no`. Search engines then leave the page out, and you take the line away when the work runs.
 
+## A function and its page
+
+One more line of the head says which functions the page explains:
+
+```
+tells: tool texts/count-words, service openai
+```
+
+The page comes before the function. The command that adds a tool refuses until a page names that tool, and a service with a key needs its place in `/set-up`.
+
+When a function changes later, its page changes in the same version. If the page is still true, the version says why it stays as it is.
+
 ## A screen stands beside its notes
 
 To explain a screen, put numbered marks on its picture and write a numbered list right after it. Each line of the list begins with a name in bold:
@@ -152,6 +164,7 @@ The check looks for these problems in every page:
 
 ```tree
 A section that is missing in a working element | a reader would not find the answer
+A tool or a service that no page explains | nobody would know that it is there
 A link, a picture, a file or a command that is not there | the page is older than the code
 A page without a summary, or with fewer than three questions | the page is not finished
 A title longer than 60 letters | a search would cut the title
@@ -172,7 +185,7 @@ For example, you can tell any agent: “Read the guide of this element and help 
 - A page is one text file, and the place of the file gives its address.
 - Drawings are lines of text, and lists come from the code.
 - Words and pictures of your own pages reach the site without a build.
-- A page that is older than the code stops the build.
+- A function without its page stops the build, and so does a page that is older than the code.
 
 ## Questions
 

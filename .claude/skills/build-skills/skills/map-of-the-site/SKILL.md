@@ -37,6 +37,21 @@ A function that apps alone meet has no screen: in the place of the pictures stan
 
 ## When a section is missing
 
-`npm run check:site` lists the sections nobody has written. While the home is closed to a search, or the element has no tool, the list only reminds. When the home is open and a tool is there, a missing section stops the build: a person who came for the answer would not find it.
+`npm run check:site` lists the sections nobody has written. While the element has no function, the list only reminds. What is due grows with the element, and a missing part stops the build:
+
+| The element has | Then these are written, also while the site is closed to a search |
+|---|---|
+| its first tool | the home and `/how-it-works`, where this tool is told and shown |
+| one more tool | its own place on a page of `/how-it-works` |
+| a service with a key | `/set-up`, where this service is told |
+| a tool, and the home is open to a search | all six sections |
+
+## A function and its page are tied by one line
+
+In the head of the page write which functions it explains: `tells: tool texts/count-words, service openai`. By this line the check knows that a function has its page.
+
+- The page comes first: `npm run tool:add` makes no tool until a page names it. Close that page with `search: no` until the function works.
+- A changed function changes its page in the same version, or `npm run own` is red. When the page is still true, the line of the version ends with “The page stands: <why>”. Never write this to get past the check: the sentence is shown on the site.
+- The check sees that the page is there and was touched. Whether its words are true and a person understands them is seen by you and by the architect.
 
 How a page is written: skill `write-the-guide`. In which order the sections grow: skill `grow-with-the-architect`.
