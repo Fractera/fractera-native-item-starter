@@ -16,6 +16,7 @@ import { compareOf, exchangeOf, fanOf, filesOf as rowsOf, roadOf } from '../lib/
 import { factsOf, methodsOf } from '../lib/site/facts.mjs'
 import { areasOf, filesOn } from '../lib/site/files.mjs'
 import { anchor, FOLDERS, headingsOf, isLegal, pageAt, partsOf, pictures, questionsOf, readPages } from '../lib/site/pages.mjs'
+import { screensIn } from '../lib/site/screens.mjs'
 import { filesOf } from './check-tree.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -119,6 +120,7 @@ export function siteWrong(root) {
         if (to && hash) say(headingsOf(to.body).some((h) => h.id === anchor(hash)), `there is no heading #${hash} on ${path}`)
       }
     }
+    for (const s of screensIn(prose)) say(s.notes.every((n, i) => n.startsWith(`${i + 1}. **`) && /^\d+\. \*\*[^*]+\*\* \S/.test(n)), `the notes of the screen ${s.file} are 1. **The name.** One sentence. and go by the numbers on the picture`)
     if (p.picture) { say(shots.has(p.picture.file), `the picture ${p.picture.file} is not there`); say(p.picture.alt.length > 12, `the picture ${p.picture.file} is not described in words`) }
     for (const path of p.next) say(pageAt(path, pages), `«next» names ${path}, and there is no such page`)
     // the code

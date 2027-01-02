@@ -32,6 +32,8 @@
   --color-ring: var(--ring);
   --color-warning: var(--warning);
   --color-recording: var(--recording);
+  --color-mark: var(--mark);
+  --color-mark-foreground: var(--mark-foreground);
   --color-tone-reach: var(--tone-reach);
   --color-tone-access: var(--tone-access);
   --color-tone-data: var(--tone-data);

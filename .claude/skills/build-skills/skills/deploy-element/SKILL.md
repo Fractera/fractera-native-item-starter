@@ -10,7 +10,8 @@ description: >
 
 ## What needs a build
 
-- Words of the guide pages: `npm run pages:refresh`, or wait 5 minutes. On an own domain the Cloudflare copy stays old until «Deploy», or «Update copies» on the core's «Domain activation».
+- Words and pictures of your own pages (`own/guide/`): no build. `npm run pages:refresh` checks them and shows them; without it they appear by themselves within 5 minutes, so save only what may be read today. A page with a new address waits for the next deploy, and until then nothing leads to it. The common pages (`guide/`) come with a deploy. On an own domain the Cloudflare copy stays old until «Deploy», or «Update copies» on the core's «Domain activation».
+- A page about work that does not run yet: `search: no` in its head keeps search engines away. Take the line out when it runs.
 - Code (tool, engine, component, style, road): only «Deploy», or «Preview» then «Accept».
 
 ## Where to look

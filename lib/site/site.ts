@@ -8,7 +8,7 @@ import { resolveSocialLinks, socialHref, socialUrls } from "@/config/app-config.
 import { logoIconUrl, usesLogoIcons } from "@/lib/logo-icons"
 import { isStarter, passport } from "@/lib/site/meta"
 import { factsOf } from "@/lib/site/facts.mjs"
-import { FOLDERS, readPages, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
+import { FOLDERS, ownRoot, readPages, siteRoot, type SitePage } from "@/lib/site/pages.mjs"
 
 type Words = { title: string; text: string }
 type FrameFile = { starter: Words; action: Words; install: { text: string; href: string }; fractera: [string, string][]; ofStarter: [string, string][]; networks: [string, string][]; link: { open: string; more: string; ticks: string[] } }
@@ -17,7 +17,7 @@ export type SiteFrame = FrameFile & { name: string; guide: string; logo: string;
 /** A file of words: `own/guide/<name>` wins over `guide/<name>`, field by field. */
 function words<T>(name: string): Partial<T> {
   return FOLDERS.reduce<Partial<T>>((all, f) => {
-    const file = join(siteRoot(), f.dir, name)
+    const file = join(f.own ? ownRoot() : siteRoot(), f.dir, name)
     return existsSync(file) ? { ...all, ...(JSON.parse(readFileSync(file, "utf8")) as Partial<T>) } : all
   }, {})
 }
@@ -54,5 +54,5 @@ Until you press “Accept” nothing of Google is loaded. After it Google sets t
 /** The pages with every empty place filled: the name of the element, the name of its site, what the legal pages say of analytics, what the code says of itself. */
 export const sitePages = cache((): SitePage[] => {
   const f = siteFrame()
-  return readPages(siteRoot(), { "%NAME%": f.name, "%SITE%": f.guide, "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "", ...factsOf(siteRoot()) })
+  return readPages(siteRoot(), { "%NAME%": f.name, "%SITE%": f.guide, "{{analytics}}": f.analytics ? ANALYTICS(f.analytics) : "", ...factsOf(siteRoot()) }, ownRoot())
 })

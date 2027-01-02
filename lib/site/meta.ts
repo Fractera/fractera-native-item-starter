@@ -23,9 +23,9 @@ export const siteUrl = (): string => (getAppConfig().url ?? "").replace(/\/+$/, 
 
 /**
  * May a search engine keep this page. The pages that come with every native element are open on the starter's own site alone: in a
- * hundred elements the same words would stand a hundred times. An element's own pages are always open.
+ * hundred elements the same words would stand a hundred times. An element's own pages are open, but for one that says `search: no`.
  */
-export const isIndexed = (page: SitePage): boolean => page.own || isStarter()
+export const isIndexed = (page: SitePage): boolean => !page.closed && (page.own || isStarter())
 
 export const pathOf = (page: SitePage, tail: string): string => `${page.path === "/" ? "" : page.path}/${tail}`
 

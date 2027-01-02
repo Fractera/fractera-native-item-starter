@@ -30,6 +30,9 @@
   --tone-access: #994607;
   --tone-data: #0d6b45;
   --tone-code: #57544d;
+  /* The numbered marks on a picture of a screen, and the same numbers beside its notes. */
+  --mark: #facc15;
+  --mark-foreground: #141413;
   --warning: #92560a;
   --recording: #b42343;
 

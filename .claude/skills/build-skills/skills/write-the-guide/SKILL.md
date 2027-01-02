@@ -30,6 +30,7 @@ A screen on a page is an instruction. The reader looks at it, finds the same pla
 - The picture is a photograph of the real screen, or of the agreed one made with the same parts, 390 points wide, in English.
 - **Yellow numbered marks** stand on it, three to five, each at the words it speaks of and never over them.
 - **The notes** stand to the right of the picture, on a phone under it: the number, the name of the place, one sentence about what it is for or what happens after a press.
+- On the page it is plain Markdown: the picture on a line of its own, an empty line, then a numbered list, `1. **The name.** One sentence.` The site puts them side by side and paints the numbers as the marks; any other form stays a picture with a list under it.
 - The screens of a page go in the order of a person's actions, step by step. Between two of them one sentence says what the person did.
 - The words under the picture, for search and for agents, name everything that is seen on it.
 

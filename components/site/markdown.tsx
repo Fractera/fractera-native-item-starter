@@ -8,6 +8,7 @@ import { Picture } from "@/components/site/picture"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { H2, H3, H4, P } from "@/components/ui/typography"
 import { anchor, blockOf, PICTURES } from "@/lib/site/pages.mjs"
+import { screensTogether } from "@/lib/site/screens.mjs"
 
 /** The words of a piece of the page, without its marks. */
 const wordsOf = (node: ReactNode): string =>
@@ -46,6 +47,17 @@ function Block({ children }: { children?: ReactNode }) {
   return <pre data-block={`code${blockOf(text)}`} translate="no" className="my-6 rounded-xl bg-sidebar px-4 py-4 font-mono text-[0.84375rem] leading-relaxed whitespace-pre-wrap text-sidebar-foreground [overflow-wrap:anywhere] sm:px-5">{breaks(text)}</pre>
 }
 
+/** The notes of a screen: a number as it stands on the picture, the name of the place, one sentence under it. */
+const Notes = ({ children }: { children?: ReactNode }) => <ol data-block={`notes${blockOf(wordsOf(children))}`} className="grid content-start gap-4">{children}</ol>
+function Note({ number, children }: { number: string; children?: ReactNode }) {
+  return (
+    <li data-block={`note${blockOf(wordsOf(children))}`} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 text-[1rem] leading-normal">
+      <span aria-hidden className="grid size-7 place-items-center rounded-full bg-mark font-sans text-sm font-semibold text-mark-foreground tabular-nums">{number}</span>
+      <div data-block="nt4wd" className="[&_strong]:block [&_strong]:leading-7">{children}</div>
+    </li>
+  )
+}
+
 // `data-block` is made of the first words of a block: the core names it when the architect points at it, and an agent finds it in the file by them.
 const parts: Components = {
   h2: ({ children }) => <H2 data-block={blockOf(wordsOf(children))} id={anchor(wordsOf(children))} className="mt-14 mb-4 first:mt-0">{children}</H2>,
@@ -53,8 +65,10 @@ const parts: Components = {
   h4: ({ children }) => <H4 data-block={blockOf(wordsOf(children))} id={anchor(wordsOf(children))} className="mt-6 mb-1">{children}</H4>,
   p: ({ children }) => <P data-block={`text${blockOf(wordsOf(children))}`} className="mt-4 first:mt-0">{children}</P>,
   ul: ({ children }) => <ul data-block={`list${blockOf(wordsOf(children))}`} className="mt-4 list-disc space-y-1.5 ps-5 marker:text-tone-reach">{children}</ul>,
-  ol: ({ children }) => <ol data-block={`steps${blockOf(wordsOf(children))}`} className="mt-4 list-decimal space-y-1.5 ps-6 marker:font-sans marker:text-[0.9em] marker:font-semibold marker:text-tone-reach">{children}</ol>,
-  li: ({ children }) => <li data-block={`line${blockOf(wordsOf(children))}`} className="ps-1 leading-(--type-leading)">{children}</li>,
+  ol: ({ children, ...o }) => "data-notes" in o ? <Notes>{children}</Notes> : <ol data-block={`steps${blockOf(wordsOf(children))}`} className="mt-4 list-decimal space-y-1.5 ps-6 marker:font-sans marker:text-[0.9em] marker:font-semibold marker:text-tone-reach">{children}</ol>,
+  li: ({ children, ...o }) => "data-note" in o ? <Note number={String(o["data-note"])}>{children}</Note> : <li data-block={`line${blockOf(wordsOf(children))}`} className="ps-1 leading-(--type-leading)">{children}</li>,
+  // A screen and its notes (`lib/site/screens.mjs`): side by side, on a phone one under the other. The picture keeps its 456 points.
+  figure: ({ children }) => <figure data-block={`screen${blockOf(wordsOf(children))}`} className="my-8 grid items-start gap-x-7 gap-y-5 md:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)]">{children}</figure>,
   a: ({ href = "", children }) => {
     const look = "text-tone-reach underline decoration-1 underline-offset-[0.18em] hover:decoration-2"
     return href.startsWith("/") || href.startsWith("#") ? <Link href={href} className={look}>{children}</Link> : <a href={href} rel="noopener" className={look}>{children}</a>
@@ -78,5 +92,5 @@ const parts: Components = {
 
 /** A text of the guide in Markdown, dressed by the primitives of the element. No script goes to the reader. */
 export function Markdown({ text }: { text: string }) {
-  return <ReactMarkdown remarkPlugins={[remarkGfm]} components={parts}>{text}</ReactMarkdown>
+  return <ReactMarkdown remarkPlugins={[remarkGfm, screensTogether]} components={parts}>{text}</ReactMarkdown>
 }
