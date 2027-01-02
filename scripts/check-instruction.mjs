@@ -21,8 +21,8 @@ const MOST = { common: 12_000, own: 8_000, mode: 9_000, skill: 9_000, about: 440
 const HEADS = ['Who I am', 'What comes in and what goes out', 'In which order I work', 'What to watch', 'What I cannot do yet', 'The wish and its skill', 'Evolution']
 const KIND = { 'Builder skill': 'build', 'Work skill': 'working', 'Both natures': 'both' }
 const PASSES = ['main', 'design', 'texts', 'study']
-/** Files that are lawful to name and are not in git: what the machine keeps beside the code, and what the node keeps. */
-const BESIDE = /^(\.env\.local|cron\.json|core-report\.json|secrets\.env|runtime\.json|domain\.json|settings\.json|settings\.local\.json|tree-exceptions\.json|commands\.json|DESIGN\.md|prototype\.json|tokens\.json|SOURCE\.md|SKILL\.md|README\.md|page\.tsx|route\.ts)$/
+/** Files that are lawful to name and are not in git: what the machine keeps beside the code, what the node keeps, and what an element makes only when it needs it. */
+const BESIDE = /^(\.env\.local|cron\.json|core-report\.json|secrets\.env|runtime\.json|domain\.json|settings\.json|settings\.local\.json|tree-exceptions\.json|refusals\.json|checks\.json|commands\.json|DESIGN\.md|prototype\.json|tokens\.json|SOURCE\.md|SKILL\.md|README\.md|page\.tsx|route\.ts)$/
 const FILE = /(?<![\w/.:<>*-])((?:[\w@.()[\]-]+\/)*[\w.[\]-]+\.(?:tsx?|m?js|cjs|jsonl?|md|css|sh))\b/g
 
 /** What a text names and is not there. @param {string} where @param {string} text @param {{ commands: Set<string>, names: Set<string>, skills: Set<string>, has: (f: string) => boolean }} known */

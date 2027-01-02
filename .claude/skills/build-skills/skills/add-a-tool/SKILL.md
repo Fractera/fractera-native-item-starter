@@ -29,6 +29,14 @@ A tool is a folder of `own/tools/<group>/`. Its address is made of the names of 
 7. The page of the guide (skill `write-the-guide`), `npm run own`, `npm run prebuild`.
 8. After the deploy: `npm run tool:ask -- <group>/<tool> '<a request>'`. The living server is the proof.
 
+## What the common part does not know
+
+`own/README.md` has four more places, each made only when it is needed; `npm run own` puts them to work, and the common part stays untouched.
+- A refusal that no native element has: `own/refusals.json`, then `throw new Refusal("<code>")` in the tool. Look into the common list first: most cases are there.
+- A test of this tool alone: beside it in `own/`, its line in `own/checks.json`, or the prebuild does not run it.
+- Work every minute without waking an agent: `own/clock.mjs`. What it must remember lies on the disk or in the database, never in a variable.
+- An address that apps knew before this element had tools: `own/addresses/<name>.mjs`. A new app never gets one: it asks the tool.
+
 ## A long work
 
 Longer than a minute: the app gets a number at once. After every finished part `await keep(<what is done>)`: after a power cut `run` begins again and finds it in `kept`. A file has the same name each time, so a part is never made twice.
