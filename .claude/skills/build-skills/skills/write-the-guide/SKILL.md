@@ -46,6 +46,22 @@ One list: `lib/site/page-parts.mjs`. The menu with its panels, the question, the
 - **The drawing of the home** explains the subject, it does not decorate. It stands before the first heading, with words under it. `compare` shows one thing before and after.
 - **The chat through Google** has words of its own in every element: `own/guide/ask.json`, by the keys of `guide/ask.json`. `prefix` tells Google which element is meant, what it does and where it is described. `items` are the six questions a person asks before they take it. The logo of Google stands nowhere, and nothing is promised about its answer.
 
+## What a search engine and a messenger read
+
+The architect, 2 January 2027: a page came to them new, and its card in the chat still had the old picture. Whatever changes on a page changes at the same moment in everything that is read of it from outside.
+
+| You change | Look again at |
+|---|---|
+| What the page says | `title`, `answer`, `heading`: are they still true? `changed`: today |
+| A question or its answer | `changed`; the facts for a search engine take the words from the page |
+| The cover | its words in the head of the page; the picture of the link draws itself anew |
+| An address | every link to it, `next` of its neighbours |
+
+- The head of the page, the facts, `index.md`, `llms.txt`, `llms-full.txt`, the short answers and the picture of the link are made of the same file. Never write one of them by hand.
+- The picture of the link carries a mark in its address, `/snippet.png?v=…`. New content, new mark: whoever reads the page again takes the new picture.
+- `npm run check:site` is red when the words are new and the day is old. The last step of the build is red when the head of a page says something else than the page.
+- **A messenger keeps the card of an address it has seen.** So look at the picture itself, `<page>/snippet.png`, and not at the card in the chat. When you send the architect a page they have had before, put a new tail on the address, `?v=2`, and the card is made anew.
+
 ## Nothing invented
 
 An example is a real answer of this element, taken the same day, or a live element of the node called by its name. No made-up company, no number that nobody counted. What an agreed screen shows before its function works is a sample, and the note says so.

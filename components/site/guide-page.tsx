@@ -11,7 +11,8 @@ import { Eyebrow, H1, H2, H3, Lead, P, Small } from "@/components/ui/typography"
 import { getAppConfig } from "@/config/app-config"
 import { article, breadcrumbs, organization, questions, software, website } from "@/lib/jsonld"
 import { partsOn, type ArticlePart } from "@/lib/site/page-parts.mjs"
-import { pathOf, siteUrl } from "@/lib/site/meta"
+import { snippetOf } from "@/lib/site/link"
+import { siteUrl } from "@/lib/site/meta"
 import { blockOf, crumbs, headingsOf, isLegal, pageAt, partsOf, questionsOf, type SitePage } from "@/lib/site/pages.mjs"
 import { askWords, sitePages, siteFrame, type SiteFrame } from "@/lib/site/site"
 import { cn } from "@/lib/utils"
@@ -74,7 +75,7 @@ function facts(page: SitePage, pages: SitePage[], frame: SiteFrame): object[] {
   const site = siteUrl()
   if (!site) return []
   const url = `${site}${page.path === "/" ? "/" : page.path}`, asked = questionsOf(page.body)
-  const image = `${site}${pathOf(page, "snippet.png")}`
+  const image = `${site}${snippetOf(page)}`
   const way = [{ name: frame.guide, url: `${site}/` }, ...crumbs(page, pages).map((p) => ({ name: p.name, url: `${site}${p.path}` })), { name: page.name, url }]
   return [
     ...(page.path === "/"

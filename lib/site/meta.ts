@@ -29,9 +29,10 @@ export const isIndexed = (page: SitePage): boolean => !page.closed && (page.own 
 
 export const pathOf = (page: SitePage, tail: string): string => `${page.path === "/" ? "" : page.path}/${tail}`
 
-export function pageMetadata(page: SitePage): Metadata {
+/** `image` is the address of the picture of its link, with the mark (`snippetOf`). */
+export function pageMetadata(page: SitePage, image: string): Metadata {
   const meta = constructMetadata({
-    title: page.title, description: page.answer, pathname: page.path, image: pathOf(page, "snippet.png"), noIndex: !isIndexed(page),
+    title: page.title, description: page.answer, pathname: page.path, image, noIndex: !isIndexed(page),
   })
   return { ...meta, title: { absolute: page.title }, alternates: { ...meta.alternates, types: { "text/markdown": pathOf(page, "index.md") } } }
 }

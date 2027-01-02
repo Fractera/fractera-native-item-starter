@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { GuidePage } from "@/components/site/guide-page"
+import { snippetOf } from "@/lib/site/link"
 import { pageMetadata } from "@/lib/site/meta"
 import { pageAt } from "@/lib/site/pages.mjs"
 import { sitePages } from "@/lib/site/site"
@@ -15,7 +16,7 @@ const asked = async ({ params }: Props) => pageAt(`/${((await params).slug ?? []
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const page = await asked(props)
-  return page ? pageMetadata(page) : {}
+  return page ? pageMetadata(page, snippetOf(page)) : {}
 }
 
 export default async function Page(props: Props) {

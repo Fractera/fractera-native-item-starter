@@ -1,5 +1,6 @@
 // THE PAGES OF THE SITE ARE WHOLE AND TRUE: node scripts/check-site.mjs
 //   the head    name, title (60 letters at most), heading, answer (160 at most), order, the day in «changed»
+//   the day     a page with new words carries the day they were written: a search engine reads that day
 //   the text    no mark is left unfilled, every drawing can be drawn, «In short» and three to five questions on every page but the legal ones
 //   the links   an address of the site is a living page, a picture is there and is described in words
 //   the chat    `ask.json` has every word of the chat through Google, six questions, and the name of the element in the line that goes to Google
@@ -7,6 +8,7 @@
 //   the code    a file, a command, a door or a refusal named on a page exists in this element
 //   the words   English alone, nothing is promised for later, no dash instead of a sentence; the element is «a starter», never «a template»
 // A page of the guide is documentation: when the code moves on, this check says which page has fallen behind.
+import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -142,8 +144,24 @@ export function siteWrong(root) {
   return out
 }
 
+/**
+ * Pages changed since the last commit under an old day. An element answers for its own pages alone: the common ones come with their day.
+ * @param {{ file: string, own: boolean, changed: string | null }[]} pages @param {string[]} touched files that differ from the last commit @param {number} now @param {boolean} starter
+ */
+export function oldDays(pages, touched, now, starter = false) {
+  // @node — the day of whoever writes is at most one away from the day of UTC
+  const near = [-1, 0, 1].map((d) => new Date(now + d * 86_400_000).toISOString().slice(0, 10))
+  return pages.filter((p) => (p.own || starter) && touched.includes(p.file) && !near.includes(p.changed ?? '')).map((p) => `${p.file}: the words are new and «changed» still says ${p.changed}`)
+}
+/** @param {string} root */
+function touchedIn(root) {
+  const git = (...a) => execFileSync('git', ['-C', root, '-c', 'core.quotepath=off', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
+  try { return [...git('diff', '--relative', '--name-only', 'HEAD', '--', 'guide', 'own/guide'), ...git('ls-files', '--others', '--exclude-standard', '--', 'guide', 'own/guide')] } catch { return [] }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const wrong = siteWrong(process.argv[2] ?? ROOT)
+  const root = process.argv[2] ?? ROOT, id = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8')).id
+  const wrong = [...siteWrong(root), ...oldDays(readPages(root), touchedIn(root), Date.now(), id === 'item')]
   if (wrong.length) { console.log(`The guide has fallen behind (${wrong.length}):\n${wrong.map((w) => `  ${w}`).join('\n')}`); process.exit(1) }
   console.log(`check-site: ${readPages(ROOT).length} pages are whole and true`)
 }

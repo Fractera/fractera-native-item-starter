@@ -1,6 +1,7 @@
 // EVERY PART OF EVERY PAGE STANDS ON THE BUILT SITE. The last step of `npm run build`; by hand: node scripts/check-parts.mjs
 // The list of the parts is `lib/site/page-parts.mjs`, the same one the page is drawn by. This check reads no source of a page: it opens the HTML that
 // was built and looks for each part of the list, once, in its place and with something in it. One part missing, and the build is red.
+// The same for what nobody sees on the page: the head that a search engine and a messenger read says what the page says (`headLacks`).
 //   check-site.mjs    the text of a page is whole and true        this one    the page a visitor gets has everything a page must have
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -89,6 +90,33 @@ export function pageLacks(whole, { page, pages, repository }) {
   return out
 }
 
+const text = (s = '') => s.replace(/&[#\w]+;/g, (e) => LETTERS[e] ?? e)
+/** What the head of a built page says otherwise than the page itself, a line for each. @param {string} html @param {any} page */
+export function headLacks(html, page) {
+  const head = html.slice(0, html.indexOf('<body') < 0 ? undefined : html.indexOf('<body')), out = [], tail = page.path === '/' ? '' : page.path
+  const meta = (name) => text(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`).exec(head)?.[1])
+  const facts = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])), of = (...kinds) => facts.find((f) => kinds.includes(f['@type']))
+  const same = (where, is, should) => { if (is !== should) out.push(`${where} says «${is ?? ''}», the page says «${should}»`) }
+  same('<title>', text(/<title>([^<]*)<\/title>/.exec(head)?.[1]), page.title)
+  for (const name of ['og:title', 'twitter:title']) same(name, meta(name), page.title)
+  if (page.answer) for (const name of ['description', 'og:description', 'twitter:description']) same(name, meta(name), page.answer)
+  const shown = meta('og:image')
+  if (!new RegExp(`${tail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/snippet\\.png\\?v=[0-9a-f]{10}$`).test(shown)) out.push(`og:image is «${shown}»: the picture of the link of this page, with the mark of what it is made of`)
+  same('twitter:image', meta('twitter:image'), shown)
+  // Without a permanent address a page gives a search engine nothing: there is no canonical and there are no facts.
+  const address = text(/<link rel="canonical" href="([^"]*)"/.exec(head)?.[1])
+  if (!address) return out
+  if (!address.endsWith(tail)) out.push(`the canonical address is «${address}»`)
+  same('og:url', meta('og:url'), address)
+  const fact = of('Article', 'SoftwareApplication'), asked = questionsOf(page.body)
+  if (!fact) return [...out, 'the facts for a search engine are not on the page']
+  same('the picture in the facts', fact.image, shown)
+  same('the description in the facts', fact.description, page.answer)
+  if (fact['@type'] === 'Article') { same('the headline in the facts', fact.headline, page.heading); same('the day in the facts', fact.dateModified, page.changed ?? undefined) }
+  same('the questions in the facts', (of('FAQPage')?.mainEntity ?? []).map((q) => `${q.name} ${q.acceptedAnswer.text}`).join(' '), asked.map((q) => `${q.question} ${q.answer}`).join(' '))
+  return out
+}
+
 /** Every page of a build against the list. @param {string} root @param {string} dist */
 export function siteLacks(root, dist) {
   const passport = JSON.parse(readFileSync(join(root, 'OWN-SERVICE-PROPS', 'OWN-SERVICE-PROPS.json'), 'utf8'))
@@ -98,7 +126,8 @@ export function siteLacks(root, dist) {
   for (const page of pages) {
     const file = join(root, dist, 'server', 'app', `${page.path === '/' ? 'index' : page.path.slice(1)}.html`)
     if (!existsSync(file)) { out.push(`${page.path}: the page was not built`); continue }
-    for (const lack of pageLacks(readFileSync(file, 'utf8'), { page, pages, repository: Boolean(passport.repository) })) out.push(`${page.path}: ${lack}`)
+    const html = readFileSync(file, 'utf8')
+    for (const lack of [...pageLacks(html, { page, pages, repository: Boolean(passport.repository) }), ...headLacks(html, page)]) out.push(`${page.path}: ${lack}`)
   }
   return { pages: pages.length, lacks: out }
 }
@@ -106,5 +135,5 @@ export function siteLacks(root, dist) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { pages, lacks } = siteLacks(ROOT, process.env.NEXT_DIST_DIR || '.next')
   if (lacks.length) { console.error(`✗ scripts/check-parts.mjs\nThe built pages have lost something (${lacks.length}):\n${lacks.map((l) => `  ${l}`).join('\n')}`); process.exit(1) }
-  console.log(`check-parts: ${pages} built pages carry every part of the list`)
+  console.log(`check-parts: ${pages} built pages carry every part of the list, and their heads say what they say`)
 }

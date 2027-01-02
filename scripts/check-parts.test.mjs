@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { PARTS, partsOn } from '../lib/site/page-parts.mjs'
-import { pageLacks } from './check-parts.mjs'
+import { headLacks, pageLacks } from './check-parts.mjs'
 
 const LONG = 'A native element does one kind of work for all your apps, and every request ends with a result or with a reason. '.repeat(3)
 const BODY = `\`\`\`compare\nBefore\na, b -> x\n---\nAfter\na, b -> hub -> x\n---\nwords\n\`\`\`\n\n## One step\n\n${LONG}\n\n## Another step\n\n${LONG}\n\n## In short\n\n- ${LONG}\n\n## Questions\n\n### Who?\n\nYou.\n\n### When?\n\nNow.\n\n### Why?\n\nSo.`
@@ -49,3 +49,16 @@ test('another order is red', () => {
 test('a part nobody listed is red', () => assert.match(lacks(`${built(HOME)}<div data-part="banner">x</div>`, HOME).join(), /banner is on the page and not on the list/))
 test('a page that lost one link in the menu is red', () => assert.match(lacks(built(HOME).replace(a('/work/keys'), ''), HOME).join(), /menu: no link to \/work\/keys/))
 test('a head of plain links is red', () => assert.match(lacks(built(HOME).replace('data-slot="navigation-menu-trigger"', ''), HOME).join(), /menu: no panels that open/))
+
+/** The head of a page as it is built: what a search engine and a messenger read. */
+const SITE = 'https://x.dev', TITLED = { ...CHAPTER, title: 'Work & keys' }
+const head = (p, { title = p.title, answer = p.answer, image = `${SITE}${p.path}/snippet.png?v=0123456789`, day = p.changed, who = 'You.' } = {}) => {
+  const t = title.replace('&', '&amp;'), fact = (o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`
+  return `<head><title>${t}</title><meta name="description" content="${answer}"/><link rel="canonical" href="${SITE}${p.path}"/><meta property="og:title" content="${t}"/><meta property="og:description" content="${answer}"/><meta property="og:url" content="${SITE}${p.path}"/><meta property="og:image" content="${image}"/><meta name="twitter:title" content="${t}"/><meta name="twitter:description" content="${answer}"/><meta name="twitter:image" content="${image}"/></head><body>${fact({ '@type': 'Article', headline: p.heading, description: p.answer, image: `${SITE}${p.path}/snippet.png?v=0123456789`, dateModified: day })}${fact({ '@type': 'FAQPage', mainEntity: [['Who?', who], ['When?', 'Now.'], ['Why?', 'So.']].map(([name, text]) => ({ name, acceptedAnswer: { text } })) })}</body>`
+}
+test('a head that says what its page says is green', () => assert.deepEqual(headLacks(head(TITLED), TITLED), []))
+for (const [what, more, line] of [
+  ['an old title', { title: 'Old' }, /<title> says «Old»/], ['an old description', { answer: 'Old.' }, /og:description says «Old\.»/],
+  ['a picture with no mark', { image: `${SITE}/work/snippet.png` }, /og:image is/], ['the picture of another page', { image: `${SITE}/snippet.png?v=0123456789` }, /og:image is/],
+  ['an old day', { day: '2026-01-01' }, /the day in the facts/], ['an old answer to a question', { who: 'Nobody.' }, /the questions in the facts/],
+]) test(`a head with ${what} is red`, () => assert.match(headLacks(head(TITLED, more), TITLED).join('\n'), line))

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { factsOf } from '../lib/site/facts.mjs'
-import { oldWords } from './check-site.mjs'
+import { oldDays, oldWords } from './check-site.mjs'
 
 test('a page that speaks of a sheet is red, and the line names the word that stands instead', () => {
   const wrong = oldWords('Every tool has a sheet with its price.\n')
@@ -30,4 +30,13 @@ test('the page of the instruction says that a private part is there and prints n
   assert.ok(!page('Before.\n<!-- private -->\nМарина\n').includes('Марина'), 'a mark that is not closed hides the rest')
   assert.ok(page('Марина\n').includes('Марина'), 'the control: without the marks everything is printed')
   rmSync(root, { recursive: true, force: true })
+})
+
+test('new words under an old day are red, for the pages an element answers for', () => {
+  const now = Date.parse('2027-01-02T12:00:00Z'), page = (file, own, changed) => ({ file, own, changed })
+  const pages = [page('own/guide/a.md', true, '2026-12-20'), page('own/guide/b.md', true, '2027-01-02'), page('own/guide/c.md', true, '2026-12-20'), page('guide/d.md', false, '2026-12-20')]
+  const touched = ['own/guide/a.md', 'own/guide/b.md', 'guide/d.md']
+  assert.deepEqual(oldDays(pages, touched, now).map((l) => l.split(':')[0]), ['own/guide/a.md'])
+  assert.deepEqual(oldDays(pages, touched, now, true).map((l) => l.split(':')[0]), ['own/guide/a.md', 'guide/d.md'])
+  assert.deepEqual(oldDays(pages, [], now), [])
 })
