@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // WHAT THIS ELEMENT IS, WRITTEN OUT OF THE FOLDERS OF own/. Run by the prebuild and by hand after a change of a tool, engine or version:
-//   npm run own                                 own/index.mjs (the static map of the server), own/refusals.mjs, own/addresses.json, the two registries, the tools and the keys in the element's card
+//   npm run own                                 own/index.mjs (the static map of the server), own/refusals.mjs, own/addresses.json, the two registries, the tools, the addresses and the keys in the element's card
 //   npm run own:version -- 1.1.0 "<title>"      a new page own/versions/1.1.0.md with today's versions of the tools: what, why, the proof, the way back are written by you
 //                                               the same command once more freezes a version anew while its page is not committed: nobody has got it yet
 // 🔒 A changed tool cannot keep its old number: its folder is compared with what own/versions/registry.json froze for the last version.
@@ -59,16 +59,19 @@ export function mapOf(own) {
 export const refusalsText = (own) => `// Written by \`npm run own\` out of own/refusals.json. Do not edit.\n/** @type {Record<string, any>} */\nexport const OWN_REFUSALS = ${JSON.stringify(own.refusals, null, 2)}\n`
 const idOf = (...parts) => parts.join('_').replace(/-/g, '$')
 
-/** The tools and the keys of the engines in the element's card: the node finds an element by its card, and the window of a key reads who pays from it. @param {any} card @param {ReturnType<typeof readOwn>} own */
+/** The tools, the addresses known before them and the keys of the engines in the element's card: the node finds an element by its card, and the window of a key reads who pays from it. @param {any} card @param {ReturnType<typeof readOwn>} own */
 export function cardOf(card, own) {
-  const p = card.capabilities.extensions.find((e) => e.uri === EXT).params, mine = (x) => String(x ?? '').startsWith('tool:')
+  const p = card.capabilities.extensions.find((e) => e.uri === EXT).params, mine = (x) => /^(?:tool|address):/.test(String(x ?? ''))
   const errors = Object.fromEntries(Object.entries({ ...own.refusals, ...COMMON }).map(([code, r]) => [code, r.means]))
   const tools = own.groups.flatMap((g) => g.tools.map((t) => ({ g, t, id: `tool:${g.name}/${t.name}`, path: `/api/callers/:who/tools/${g.name}/${t.name}` })))
   card.skills = [...card.skills.filter((s) => !mine(s.id)), ...tools.map(({ g, t, id, path }) => ({
     id, name: `${g.name}: ${t.name}`, description: `${t.sheet.what} Not over A2A: an HTTP door — POST ${path.replace(':who', '<your id>')} with your key in X-Node-Key.`,
     tags: ['http-door', 'tool', g.name], examples: t.examples.map((x) => x.when),
+  })), ...own.addresses.map((name) => ({
+    id: `address:${name}`, name: `/api/${name}`, description: `An address known before the tools, kept for those who ask it already. Whoever comes now asks the tool itself. Not over A2A: an HTTP door — ${own.methods[name].join(', ')} /api/${name} with your key in X-Node-Key.`,
+    tags: ['http-door', 'address'], examples: [`${own.methods[name][0]} /api/${name}`],
   }))]
-  p.doors = [...p.doors.filter((d) => !mine(d.skill)), ...tools.map(({ t, id, path }) => ({ skill: id, protocol: 'http', method: 'POST', path, key: 'X-Node-Key', input: t.examples[0]?.ask ?? {}, output: { ok: true, answer: t.examples[0]?.answer }, errors, callers: ['*'] }))]
+  p.doors = [...p.doors.filter((d) => !mine(d.skill)), ...tools.map(({ t, id, path }) => ({ skill: id, protocol: 'http', method: 'POST', path, key: 'X-Node-Key', input: t.examples[0]?.ask ?? {}, output: { ok: true, answer: t.examples[0]?.answer }, errors, callers: ['*'] })), ...own.addresses.flatMap((name) => own.methods[name].map((method) => ({ skill: `address:${name}`, protocol: 'http', method, path: `/api/${name}`, key: 'X-Node-Key', ...(method === 'GET' ? {} : { input: {} }), output: {}, errors, callers: ['*'] })))]
   p.process = [...(p.process ?? []).filter((x) => x.kind !== 'integration'), ...own.engines.filter((e) => e.sheet.payer !== 'nobody').map(({ sheet: s }) => ({ kind: 'integration', service: s.service, env: s.env, what: s.what, payer: s.payer, ...(s.fallback ? { fallback: s.fallback } : {}), ...(s.keys ? { keys: s.keys } : {}) }))]
   return card
 }

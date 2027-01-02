@@ -72,7 +72,7 @@ for (const { f, url } of at) {
   if (!/(^|\/)api(\/|$)/.test(url)) continue
   checked++
   if (url === '/api/a2a' || named.includes(url) || hidden.some((h) => url === h || url.startsWith(`${h}/`))) continue
-  errors.push(`door ${url} (${f.split(sep).join('/')}) is not named in the card: run npm run door:add, or add a line to private if it is not for neighbours`)
+  errors.push(`door ${url} (${f.split(sep).join('/')}) is not named in the card: npm run own writes the tools and the addresses of own/ into it; any other door gets a line in doors, or in private if it is not for neighbours`)
 }
 console.log(`doors in app: ${checked}`)
 

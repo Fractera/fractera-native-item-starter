@@ -8,7 +8,9 @@ One road for every native element. A tool and an engine come from `own/`, everyt
 | `requests.mjs` | the road: the envelope, the sheet, the key, the tool, the answer, the line |
 | `envelope.mjs` | what a request and an answer look like |
 | `schema.mjs` | the check of an input against the sheet of its tool |
-| `refusals.mjs` | the one dictionary of refusals |
+| `refusals-common.mjs` | the refusals every native element has |
+| `refusals.mjs` | the one dictionary of refusals: the common ones and the element's own, from `own/refusals.json` |
+| `addresses.mjs` | an address others knew before the tools, `own/addresses/<name>.mjs`: the old request goes to a tool, the answer leaves in its old form |
 | `keys.mjs` | whose key pays |
 | `service.mjs` | a call to an outside service, its status in our words |
 | `keeper.mjs` | a request as a file: one number is one request, a cut loses nothing |
