@@ -1,7 +1,7 @@
 ---
 title: How to Install an AI Tool Server on Your Own Node
 heading: How do you install %NAME%?
-answer: Install Fractera on your computer or server once. Then ask the agent of your node for the element, and it makes the folder, the address and the site.
+answer: Install Fractera once, and you have a node. Then ask the agent of the node for the element, and it makes the folder, the address and the site.
 changed: 2027-01-02
 next: /set-up, /how-it-works, /under-the-hood/build
 ---
@@ -16,11 +16,11 @@ back | You check that it answers | The element says at one address that it works
 
 ## Install Fractera once
 
-If Fractera already works on your computer or server, go to the next step.
+If you already have a node, go to the next step.
 
-Fractera is installed by Claude Code from your own copy of its repository. Make a fork of [the Fractera repository](https://github.com/Fractera/web4-node-starter-kit) on GitHub, then give the link to the fork to Claude Code on your computer and write:
+Fractera is installed by Claude Code from your own copy of its repository. Make a fork of [the Fractera repository](https://github.com/Fractera/web4-node-starter-kit) on GitHub, then open Claude Code on the machine that will be the node, give it the link to the fork and write:
 
-> “Install Fractera on this computer.”
+> “Install Fractera from this link.”
 
 A window with the installation opens in your browser and leads you from there. The page of the repository describes every step.
 
