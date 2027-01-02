@@ -2,25 +2,42 @@
 name: Build your own
 title: How to Build an AI Tool Server of Your Own, Step by Step
 heading: How the starter becomes your own native element
-answer: Name the job to the agent of your node. It creates a new element from the starter, then you add tools one at a time and accept the result.
+answer: Name the job to the agent of your node. It creates an element from the starter, then you agree on its pages and screens before the code is written.
 order: 520
-changed: 2026-12-30
+changed: 2027-01-02
 next: /build/add-a-tool, /build/connect-a-service, /build/write-its-guide
 ---
 ## From the starter kit to a working native element
 
 An element is one program of your node with its own folder, site and agent. The node is the computer or the server where Fractera is installed, and the agent is Claude Code that lives in the element.
 
-The starter has no tools, so you add them in these steps:
+The starter has no tools, so you build yours in these steps. The guide of the element grows together with the element, and you see each step on a page of its site:
 
 ```road
 asks | You name the job | You tell the agent of your node which work the new element should do for your apps.
 works | A new element is created | It is a copy of the starter with its own address and its own agent, and with no tools.
-works | The first tool is added | The agent of the new element creates it and tries it before anything is built.
-works | The service is connected | If the tool needs a service, its description names the price and who pays.
-written | The page is written | It says what the element does, for people and for agents.
+written | The home page is written | It says what the element will do and for whom. You give the picture and say what to change.
+asks | You choose the place and the screens | The agent shows where people meet the element and what they see. Nothing works behind these screens yet.
+works | The tools are added | The agent writes the code after you agree on the screens. If a tool needs a service, its description names the price and who pays.
 back | You look and accept | The new version stands beside the working one until you agree.
 ```
+
+## Why does the page come before the code?
+
+If you read on the page what the element will do, you can change it with one sentence. When the code is ready, the same change takes a new version.
+
+The work goes in stages, and each stage ends with your word:
+
+| The stage | What you decide |
+|---|---|
+| The home page | What the element is, for whom it works and how the page looks |
+| The place | Where a person meets the element, for example in the settings of an app |
+| The screens | What a person sees, from the first action to the last |
+| The connection | How a person gives a key or a permission once |
+| The daily use | What happens every day, and what a refusal looks like |
+| The cases | One person, one wish and the way to the result |
+
+An agreed screen goes into the guide on the same day, with numbered notes beside it. Until the element works as the home page says, give the address of the page to nobody.
 
 ## What to say
 
@@ -79,6 +96,7 @@ The command `npm run prebuild` runs every check in about fifteen seconds. If a c
 ## In short
 
 - A new element is a copy of the starter with its own address and agent.
+- The home page is written first, then you agree on the screens, and the code comes after them.
 - The new element has no tools until you ask for the first one.
 - Everything you build is in one folder, `own`.
 - A new version replaces the working one only after you agree.

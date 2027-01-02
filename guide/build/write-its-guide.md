@@ -4,7 +4,7 @@ title: How to Write a Guide That People and AI Agents Can Follow
 heading: How to write a page about your element
 answer: Write one text file in the folder own/guide that answers one question, or ask Claude Code inside the element to write it.
 order: 30
-changed: 2026-12-30
+changed: 2027-01-02
 next: /under-the-hood/architecture, /how-it-works
 ---
 ## One page answers one question
@@ -54,6 +54,27 @@ The table shows where a reader sees each field of the head:
 | `changed` | In the date under the heading |
 
 Under the head you write plain text with headings, lists and tables.
+
+A page about work that does not run yet gets one more line in the head, `search: no`. Search engines then leave the page out, and you take the line away when the work runs.
+
+## A screen stands beside its notes
+
+To explain a screen, put numbered marks on its picture and write a numbered list right after it. Each line of the list begins with a name in bold:
+
+```
+![The chat with the button Start](/pictures/start.webp)
+
+1. **Start.** This button opens the first step.
+2. **Your answer.** Write it here, in your own words.
+```
+
+The site puts the notes to the right of the picture. On a phone the notes go under it.
+
+## See the change on the site
+
+The words and the pictures of your own pages need no build. The command `npm run pages:refresh` checks the pages and then shows the new version.
+
+If you do not run the command, the site shows the change by itself within five minutes. A page with a new address waits for the next build, and until then no link leads to it.
 
 ## A drawing is a few lines of text
 
@@ -114,6 +135,7 @@ For example, you can tell any agent: “Read the guide of this element and help 
 
 - A page is one text file, and the place of the file gives its address.
 - Drawings are lines of text, and lists come from the code.
+- Words and pictures of your own pages reach the site without a build.
 - A page that is older than the code stops the build.
 
 ## Questions
@@ -132,4 +154,4 @@ The agent of the element puts the file into the folder `pictures` beside your pa
 
 ### Can a search find the same guide pages in many elements?
 
-The pages that come with the starter are open to search only on the site of the starter. The pages that you write for your element are always open to search.
+The pages that come with the starter are open to search only on the site of the starter. The pages that you write for your element are open to search, unless the head of a page says `search: no`.
